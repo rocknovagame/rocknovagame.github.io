@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='45';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='46';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -782,7 +782,8 @@ function refresh(){
  {const nx=S.tut>=3?nextUnlock():null,k=nx?nx[0]+nx[1]:'',el=$('nxu');if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=nx?`Next: <span class="nxn">${nx[0]}</span> at stage ${nx[1]}`:'';el.hidden=!nx}}
  if(zdS!==S.stage){zdS=S.stage;const pos=(S.stage-1)%5;$('zd').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<pos?'d':i===pos?'c':''}${i===4?' b':''}"></i>`).join('')}
  {const ev=evt(),e=$('evt');e.hidden=!ev||titleOn;if(ev)e.textContent=ev==='rush'?'Weekend Gem Rush ×2':'Comet Night (Wednesday)'}
- {const tv={shop:S.best>=3||Object.keys(S.iap).length>0,nova:S.best>=40||S.coresTotal>0,quest:S.best>=4||S.st.novas>0,ach:achN()>0,exp:expOn()};for(const k in tv){const el=document.querySelector('.tab[data-tab='+k+']');if(!el)continue;el.hidden=!tv[k];if(!tv[k]&&tab===k)setTab('up');if(tv[k]&&!S.unl[k]){S.unl[k]=1;if(!titleOn)toast(({shop:'New: the Store is open! Check out pickaxe skins.',nova:'New: Supernova unlocked! Reach stage 100 to use it.',quest:'New: Daily quests unlocked!',ach:'New: Trophies unlocked!',exp:'New: Expeditions! Send a ship out to find relics.'})[k])}}}
+ {const tv={shop:S.best>=3||Object.keys(S.iap).length>0,nova:S.best>=40||S.coresTotal>0,quest:S.best>=4||S.st.novas>0,ach:S.best>=3||achN()>0||Object.keys(S.iap).length>0,exp:expOn()};for(const k in tv){const el=document.querySelector('.tab[data-tab='+k+']');if(!el)continue;el.hidden=!tv[k];if(!tv[k]&&tab===k)setTab('up');if(tv[k]&&!S.unl[k]){S.unl[k]=1;if(k==='ach')S.unl.inv=1;if(!titleOn)toast(({shop:'New: the Store is open! Check out pickaxe skins.',nova:'New: Supernova unlocked! Reach stage 100 to use it.',quest:'New: Daily quests unlocked!',ach:'New: Inventory! Your pickaxes, relics and trophies are here.',exp:'New: Expeditions! Send a ship out to find relics.'})[k])}}}
+ if(S.unl.ach&&!S.unl.inv&&!titleOn){S.unl.inv=1;toast('Trophies, pickaxes and relics are now in Inventory.')}
  $('meter').classList.toggle('on',frenLeft>0);
  $('fbar').style.width=(frenLeft>0?frenLeft/frenDur(lv('fren'))*100:fren/fNeed()*100)+'%';
  const cb=$('combo');cb.textContent=frenLeft>0?'FRENZY ×1.5':combo>1?`Combo ${combo} ×${comboMult().toFixed(2)}`:'Build frenzy';cb.className='combo'+(frenLeft>0||combo>=50?' t3':combo>=25?' t2':combo>=10?' t1':'');
@@ -804,7 +805,7 @@ function refresh(){
  if(tab==='quest'&&qDirty){qDirty=false;renderQuests()}
  if(tab==='shop'&&storeDirty){storeDirty=false;renderStore()}
  $('bd-shop').textContent=shopN?String(shopN):S.unl.shopSeen?'':'!';
- if(tab==='ach'&&aDirty){aDirty=false;renderAch()}
+ if(tab==='ach'&&aDirty){aDirty=false;renderInv()}
  if(tab==='exp'){if(expDirty){expDirty=false;renderExplore()}else exTick()}else if(now-lastSlow>800)exTick();
  if(now-lastSlow>800){lastSlow=now;ensureQuests();if(!titleOn)checkAch();unlockToasts();if(tab==='set')renderStats();if(tab==='quest'){const m=new Date();m.setHours(24,0,0,0);$('qreset').textContent='New quests in '+hm((m-Date.now())/1000)}}
  refreshAb();
@@ -813,7 +814,7 @@ function refresh(){
 /* ---------- bottom tab bar + full-screen panels ---------- */
 const shopEl=$('shop'),tabsEl=shopEl.querySelector('.tabs'),appEl=document.querySelector('.app');
 const sideMQ=matchMedia('(min-width:900px),(orientation:landscape) and (max-height:520px)');
-const TABN={up:'Upgrades',shop:'Store',nova:'Supernova',exp:'Explore',quest:'Quests and events',ach:'Trophies',set:'Settings'};
+const TABN={up:'Upgrades',shop:'Store',nova:'Supernova',exp:'Explore',quest:'Quests and events',ach:'Inventory',set:'Settings'};
 let navOn=false,navOpen=false;
 function navLayout(){navOn=!sideMQ.matches;shopEl.classList.toggle('nav',navOn);appEl.classList.toggle('sheetmode',navOn);appEl.style.setProperty('--tabh',tabsEl.offsetHeight+'px');if(!navOn){navOpen=false;shopEl.classList.remove('open');setTab(tab)}else if(!navOpen)markTabs()}
 function markTabs(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',navOpen&&b.dataset.tab===tab?'true':'false'))}
@@ -1049,10 +1050,10 @@ function renderStore(){const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!
  $('featured').innerHTML=!st?'':`<div class="feat pk${st.pack}"><span class="ribbon">${st.pack===1?'One time':st.pack===7?'Final pack':'Pack '+st.pack}</span><svg class="big" viewBox="0 0 40 40"><use href="#core"/></svg><b>${st.name}</b><small>${st.cores.toLocaleString('en-US')} Star Cores, ${['','a big','a huge','a massive','a giant','a galaxy-sized','a titanic','an infinite'][st.pack]} gem haul and the ${SKINS.find(k=>k.id===st.skin).name} pickaxe (${SKINS.find(k=>k.id===st.skin).bt})${st.pack<7?'. Buying it unlocks the next pack.':'. The final pack.'}</small>${buyBtn(st)}</div>`;
  $('boosts').innerHTML=PRODUCTS.filter(p=>['rocknova.doubler','rocknova.cargo','rocknova.aim','rocknova.skins.all'].includes(p.id)).map(p=>`<div class="pr"${p.wide?' style="grid-column:1/3"':''}>${icoH(p.ic,p.id==='rocknova.cargo'?'#c98a4a':p.id==='rocknova.doubler'?'#5ff2d6':p.id==='rocknova.aim'?'#7dff3a':'#ff9ac6')}<b>${p.name}</b><small>${p.desc}</small>${buyBtn(p)}</div>`).join('');
  $('corepacks').innerHTML=PRODUCTS.filter(p=>p.n).map(p=>`<div class="pr">${p.tag?`<span class="tag">${p.tag}</span>`:''}${icoH('core','#ffd84d')}<b>${p.name}</b><small>${S.cdmg[p.id]?'Cores to spend on star perks':`+${p.n*10}% damage forever (first buy), cores to spend`}</small><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');
- const nextPk=(st&&st.pack)||6;$('skins').innerHTML=SKINS.filter(k=>!k.pk||k.pk<=nextPk||skinOwned(k)).map(k=>{const own=skinOwned(k),on=S.skin===k.id||(!curSkin()&&k.id==='classic'),pp=k.pid&&PRODUCTS.find(p=>p.id===k.pid);return `<button class="sk${on?' on':''}${own?'':' lock'}" data-skin="${k.id}">${skinSvg(k)}<b>${k.name}</b><small class="skb">${k.bt}</small><small>${on?'Equipped':own?'Tap to equip':k.how==='pid'&&!k.pk?priceOf(pp):k.how==='pass'?'Nova Pass':k.txt}</small></button>`}).join('')}
+ const nextPk=(st&&st.pack)||6;$('skins').innerHTML=SKINS.filter(k=>(k.how==='pid'||k.how==='pass')&&(!k.pk||k.pk<=nextPk||skinOwned(k))).map(k=>{const own=skinOwned(k),on=S.skin===k.id||(!curSkin()&&k.id==='classic'),pp=k.pid&&PRODUCTS.find(p=>p.id===k.pid);return `<button class="sk${on?' on':''}${own?'':' lock'}" data-skin="${k.id}">${skinSvg(k)}<b>${k.name}</b><small class="skb">${k.bt}</small><small>${on?'Equipped':own?'Tap to equip':k.how==='pid'&&!k.pk?priceOf(pp):k.how==='pass'?'Nova Pass':k.txt}</small></button>`}).join('')}
 $('p-shop').addEventListener('click',e=>{const ad=e.target.closest('[data-ad]');if(ad){A('init');if(ad.dataset.ad==='chest')adChest();else if(ad.dataset.ad==='pass')passClaim();else if(ad.dataset.ad==='vault')vaultOpen();else adGem();return}
  const b=e.target.closest('[data-buy]');if(b){A('init');const pp=PRODUCTS.find(p=>p.id===b.dataset.buy);IAP.buy(pp);return}
- const k=e.target.closest('[data-skin]');if(k){A('init');const sk=SKINS.find(x=>x.id===k.dataset.skin);if(skinOwned(sk)){S.skin=sk.id;A('buy');toast(sk.name+' equipped');axes.push({x:W/2,y:CY,t:0,side:1});storeDirty=true;save()}else if(sk.how==='pid'&&!sk.pk)IAP.buy(PRODUCTS.find(p=>p.id===sk.pid));else if(sk.how==='pass')IAP.buy(PRODUCTS.find(p=>p.id===PASS_ID));else toast(sk.txt+' to unlock')}});
+ const k=e.target.closest('[data-skin]');if(k){A('init');const sk=SKINS.find(x=>x.id===k.dataset.skin);if(skinOwned(sk)){S.skin=sk.id;A('buy');toast(sk.name+' equipped');axes.push({x:W/2,y:CY,t:0,side:1});storeDirty=true;aDirty=true;save()}else if(sk.how==='pid'&&!sk.pk)IAP.buy(PRODUCTS.find(p=>p.id===sk.pid));else if(sk.how==='pass')IAP.buy(PRODUCTS.find(p=>p.id===PASS_ID));else toast(sk.txt+' to unlock')}});
 $('restore').addEventListener('click',()=>{A('init');IAP.restore()});
 let tbP=null,trArm=false,trT=0;
 function testBuy(p){if(!p)return;tbP=p;$('tbname').textContent=p.name;$('tbdesc').textContent=p.type==='sub'?'Test mode: starts a 30-day test Nova Pass. '+p.desc:p.desc||(p.n?`+${p.n} Star Cores${S.cdmg[p.id]?' to spend on star perks':` and +${p.n*10}% damage forever`}`:'');$('tbprice').textContent=priceOf(p);$('tb').hidden=false}
@@ -1132,9 +1133,28 @@ function renderRelics(){const n=relN();$('relhead').innerHTML=`<div class="exh">
  const tot={};for(const k in RV)tot[k]=RV[k];
  $('relsum').innerHTML=Object.keys(tot).length?Object.keys(tot).map(k=>`<span>${RKF[k](Math.round(tot[k]*1000)/1000)}</span>`).join(''):'';$('relsum').hidden=!Object.keys(tot).length;
  $('relsets').innerHTML=RSETS.map((st,i)=>{const d=setDone(i);return `<div class="rs${d?' done':''}" style="--sc:${st.c}"><div class="rsh"><b>${st.n}</b><small>${d?'✓ ':''}Set bonus: ${RKF[st.k](st.v)}</small></div><div class="rsg">${RELS.filter(r=>r.s===i).map(q=>`<button class="rlb" data-rel="${q.id}">${relTile(q)}<small>${rlv(q.id)?q.n:'???'}</small></button>`).join('')}</div></div>`}).join('')}
-function renderExplore(){renderExp();renderRelics()}
+function renderExplore(){renderExp()}
 $('p-exp').addEventListener('click',e=>{const b=e.target.closest('[data-exl],[data-exc],[data-exh],[data-rel]');if(!b)return;A('init');
  if(b.dataset.exl!=null)exLaunch(+b.dataset.exl);else if(b.dataset.exc!=null)exCollect(+b.dataset.exc);else if(b.dataset.exh!=null)exHalf(+b.dataset.exh);else if(b.dataset.rel)relInfo(b.dataset.rel);expDirty=true;refresh()});
+
+/* ---------- inventory: pickaxes, relics, trophies ---------- */
+let invT='pick';
+function pkStatus(k){if(k.how==='pid'&&!k.pk){const pp=PRODUCTS.find(p=>p.id===k.pid);return pp?priceOf(pp):k.txt}return k.how==='pass'?'Nova Pass':k.txt}
+function pkProg(k){if(k.how==='ach')return `${Math.min(achN(),k.need)} / ${k.need}`;if(k.how==='novas'||k.how==='nova'){const need=k.need||1;return `${fmt(Math.min(S.st.novas,need))} / ${fmt(need)}`}if(k.how==='pid'||k.how==='pass')return 'In the Store';return ''}
+function renderPicks(){const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!S.iap[p.id]),nextPk=(st&&st.pack)||6;
+ const L=SKINS.filter(k=>!k.pk||k.pk<=nextPk||skinOwned(k)),own=L.filter(skinOwned),eq=k=>S.skin===k.id||(!curSkin()&&k.id==='classic');
+ const sorted=[...L].sort((a,b)=>(eq(b)-eq(a))||(skinOwned(b)-skinOwned(a)));
+ $('pksum').textContent=`${own.length} of ${L.length} pickaxes`;
+ $('pkgrid').innerHTML=sorted.map(k=>{const o=skinOwned(k),on=eq(k),pg=o?'':pkProg(k);return `<button class="sk${on?' on':''}${o?'':' lock'}" data-pick="${k.id}">${skinSvg(k,'iv-')}<b>${k.name}</b><small class="skb">${k.bt}</small><small>${on?'Equipped':o?'Tap to equip':pkStatus(k)}</small>${pg?`<small class="skp">${pg}</small>`:''}</button>`}).join('')}
+function renderInv(){document.querySelectorAll('#invseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.inv===invT?'true':'false'));
+ $('inv-pick').hidden=invT!=='pick';$('inv-rel').hidden=invT!=='rel';$('inv-tro').hidden=invT!=='tro';
+ if(invT==='pick')renderPicks();else if(invT==='rel'){$('rellock').hidden=expOn();renderRelics()}else renderAch()}
+$('p-ach').addEventListener('click',e=>{const sg=e.target.closest('[data-inv]');if(sg){A('init');invT=sg.dataset.inv;renderInv();$('p-ach').scrollTop=0;return}
+ const r=e.target.closest('[data-rel]');if(r){A('init');relInfo(r.dataset.rel);return}
+ const k=e.target.closest('[data-pick]');if(!k)return;A('init');const sk=SKINS.find(x=>x.id===k.dataset.pick);
+ if(skinOwned(sk)){S.skin=sk.id;A('buy');toast(sk.name+' equipped');axes.push({x:W/2,y:CY,t:0,side:1});storeDirty=true;renderPicks();save()}
+ else if(sk.how==='pid'||sk.how==='pass'){if(navOn)openPanel('shop');else setTab('shop')}
+ else toast(sk.txt+' to unlock')});
 
 /* ---------- jackpot rock: a rare slot-machine geode, about every 45s ---------- */
 const jackOn=()=>S.best>=12&&(lv('drone')>=3||S.st.novas>0);

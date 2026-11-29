@@ -156,6 +156,10 @@ button{font:inherit;color:inherit}
 .sk b{font:400 14px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;white-space:nowrap}
 .sk small{font-size:11px;color:var(--mute);font-weight:800;text-align:center;line-height:1.2;min-height:2.4em}
 .sk small.skb{color:var(--gem);min-height:0}
+.sk small.skp{color:var(--gold);min-height:0}
+.invseg{margin:0 0 12px}.invseg button{flex:1;padding:0 6px}
+#inv-rel .relhead{margin-top:0}
+#skinv{margin-top:10px}
 .feat.pk6{background:radial-gradient(circle at 15% 40%,rgba(255,255,255,.3),transparent 45%),linear-gradient(135deg,#ffd84d,#c96a00 50%,#3a1a00);color:#fff}
 .feat.pk6 .buy,.feat.pk7 .buy{color:#2a1300}
 .feat.pk7{background:radial-gradient(circle at 15% 40%,rgba(255,255,255,.35),transparent 45%),conic-gradient(from 200deg at 70% 50%,#00e0c0,#5fb8ff,#ff6fe0,#ffd84d,#00e0c0);color:#1c0411}
@@ -523,7 +527,7 @@ button{font:inherit;color:inherit}
       <button class="tab" role="tab" data-tab="nova" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.4 9.6 22.5 12 14.4 14.4 12 22.5 9.6 14.4 1.5 12 9.6 9.6Z"/></svg>Supernova<span class="badge" id="bd-nova"></span></button>
       <button class="tab" role="tab" data-tab="exp" aria-selected="false" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.2c3.6 2.8 5.2 7.2 4.5 13H7.5c-.7-5.8.9-10.2 4.5-13Zm0 5.3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8Z" fill-rule="evenodd"/><path d="M7.3 10.8 3.6 15.4v3.4l4.2-2.2ZM16.7 10.8l3.7 4.6v3.4l-4.2-2.2ZM9.6 15.3h4.8L12 22.8Z"/></svg>Explore<span class="badge" id="bd-exp"></span></button>
       <button class="tab" role="tab" data-tab="quest" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 2.5h12a1.5 1.5 0 0 1 1.5 1.5v16.5A1.5 1.5 0 0 1 18 22H6a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 6 2.5Z"/><path d="m8.5 10 2.2 2.2 4.8-4.8M8.5 16.5h7" stroke="#361125" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Quests<span class="badge" id="bd-quest"></span></button>
-      <button class="tab" role="tab" data-tab="ach" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#cup"/></svg>Trophies</button>
+      <button class="tab" role="tab" data-tab="ach" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M9 2.5h6A1.5 1.5 0 0 1 16.5 4v1.5h1A3 3 0 0 1 20.5 8.5v11a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5v-11a3 3 0 0 1 3-3h1V4A1.5 1.5 0 0 1 9 2.5Zm.5 1.75v1.25h5V4.25ZM7.5 11v2.5h9V11Zm3 4.5v2h3v-2Z"/></svg>Inventory</button>
       <button class="tab settab" role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z"/><circle cx="12" cy="12" r="3.3" fill="#361125"/></svg>Settings</button>
     </div>
     <div class="panel" id="p-up"><div class="buyrow"><button class="autob" id="autob" hidden aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M18 2v5h-5M6 22v-5h5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Auto-buy</button>Buy<div class="seg" id="buyn"><button data-n="1">×1</button><button data-n="10">×10</button><button data-n="max">Max</button></div></div><div class="grid" id="grid"></div></div>
@@ -540,6 +544,7 @@ button{font:inherit;color:inherit}
       <div class="pgrid" id="corepacks"></div>
       <div class="sec">Pickaxe skins</div>
       <div class="sgrid" id="skins"></div>
+      <p class="note" id="skinv">Pickaxes you earn by playing are in Inventory.</p>
       <button class="restore" id="restore">Restore purchases</button>
       <button class="restore" id="treset" hidden>Reset test purchases</button>
       <p class="note">Payments are handled by Apple. Videos are always optional, and there are no loot boxes: you always see exactly what you get.</p>
@@ -559,9 +564,7 @@ button{font:inherit;color:inherit}
       <div id="exslots"></div>
       <div class="sec">Pick a trip</div>
       <div id="exboard"></div>
-      <div id="relhead" class="relhead"></div>
-      <div class="relsum" id="relsum" hidden></div>
-      <div id="relsets"></div>
+      <p class="note" id="exrel">Relics you find are kept in Inventory.</p>
     </div>
     <div class="panel" id="p-quest" hidden>
       <div id="evcard"></div>
@@ -572,8 +575,10 @@ button{font:inherit;color:inherit}
       <p class="note" id="qreset"></p>
     </div>
     <div class="panel" id="p-ach" hidden>
-      <p class="note" id="achsum" style="margin:0 2px 8px"></p>
-      <div class="tgrid" id="alist"></div>
+      <div class="seg invseg" id="invseg"><button data-inv="pick" aria-pressed="true">Pickaxes</button><button data-inv="rel" aria-pressed="false">Relics</button><button data-inv="tro" aria-pressed="false">Trophies</button></div>
+      <div id="inv-pick"><p class="note" id="pksum" style="margin:0 2px 8px"></p><div class="sgrid" id="pkgrid"></div></div>
+      <div id="inv-rel" hidden><p class="note" id="rellock" hidden>Relics are found on expeditions, which unlock at stage 15.</p><div id="relhead" class="relhead"></div><div class="relsum" id="relsum" hidden></div><div id="relsets"></div></div>
+      <div id="inv-tro" hidden><p class="note" id="achsum" style="margin:0 2px 8px"></p><div class="tgrid" id="alist"></div></div>
     </div>
     <div class="panel" id="p-set" hidden>
       <div class="srow"><label for="vm">Music</label><input type="range" id="vm" min="0" max="100"></div>
