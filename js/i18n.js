@@ -18,7 +18,7 @@ function key(s){const nouns=[],nums=[];let k=s;
  return {k:k.replace(/\u0001/g,'@').replace(/\u0002/g,'#'),nouns,nums}}
 function fill(t,nouns,nums){let ni=0,ui=0;
  return t.replace(/([@#])(\d?)/g,(m,c,i)=>{if(c==='#'){const v=i?nums[+i-1]:nums[ui++];return v==null?m:v}const v=i?nouns[+i-1]:nouns[ni++];return v==null?m:tr(v)})}
-function tr(s){if(!s||lang==='en'&&!window.RN_COLLECT)return s;if(ONLYNUM.test(s))return s;
+function tr(s){if(!s||lang==='en'&&!window.RN_COLLECT)return s;if(!/[A-Za-z\u00C0-\uFFFF]/.test(s.replace(NUM,'')))return s;
  const c=cache.get(s);if(c!==undefined)return c;
  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];let out=core;
  if(window.RN_COLLECT){const K=key(core);(window.__keys=window.__keys||new Set()).add(core in (D||{})?core:K.k)}
