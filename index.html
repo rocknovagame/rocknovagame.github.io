@@ -201,6 +201,10 @@ button{font:inherit;color:inherit}
 .nm{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);opacity:.62}
 .nm.done{opacity:1;background:linear-gradient(90deg,rgba(180,139,255,.18),rgba(255,255,255,.04));border-color:rgba(180,139,255,.45)}
 .nm .ico,.nsnew .ico{width:40px;height:40px}.nm b{display:block;font-size:14px}.nm small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.skico svg{width:38px;height:38px}
+.nm.leg{opacity:.92;border:1.5px solid transparent;background:linear-gradient(90deg,#3a0f2c,#26082a) padding-box,linear-gradient(90deg,#ff4f6a,#ffd84d,#5ff2d6,#7a8aff,#ff6fe0,#ff4f6a) border-box;background-size:100% 100%,300% 100%;animation:lgb 6s linear infinite}
+@keyframes lgb{to{background-position:0 0,300% 0}}
+@media(prefers-reduced-motion:reduce){.nm.leg{animation:none}}
 .nm i{font-style:normal;font-weight:800;font-size:12px;color:var(--mute);white-space:nowrap}.nm.done i{color:#7dff3a;font-size:18px}
 .nsum{text-align:center}
 .nstag{display:inline-block;padding:3px 12px;border-radius:12px;background:rgba(180,139,255,.25);border:1px solid rgba(180,139,255,.6);color:#e2ccff;font:400 15px/1.4 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;letter-spacing:.5px}
