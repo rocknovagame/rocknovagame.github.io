@@ -83,8 +83,8 @@ button{font:inherit;color:inherit}
 .tap{font:800 18px Nunito,sans-serif;color:#fff;text-shadow:0 2px 6px #000;animation:bl 1.2s ease-in-out infinite}
 .tsub{color:var(--mute);font-weight:800;font-size:14px;margin-top:-8px}
 @keyframes bl{50%{opacity:.4}}
-.troph{position:absolute;left:50%;top:calc(80px + env(safe-area-inset-top,0px));z-index:6;display:flex;gap:10px;align-items:center;padding:8px 16px 8px 8px;border-radius:16px;background:linear-gradient(#3e3412,#1c170a);border:2px solid var(--gold);box-shadow:0 0 26px rgba(255,216,77,.5),0 8px 24px #000;transform:translate(-50%,-260%);transition:transform .45s cubic-bezier(.2,1.5,.4,1);pointer-events:none;max-width:calc(100% - 24px)}
-.troph.on{transform:translate(-50%,0)}
+.troph{position:absolute;left:50%;top:calc(80px + env(safe-area-inset-top,0px));z-index:6;display:flex;gap:10px;align-items:center;padding:8px 16px 8px 8px;border-radius:16px;background:linear-gradient(#3e3412,#1c170a);border:2px solid var(--gold);box-shadow:0 0 26px rgba(255,216,77,.5),0 8px 24px #000;transform:translate(-50%,calc(-100% - 110px - env(safe-area-inset-top,0px)));opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .3s,visibility 0s linear .45s;pointer-events:none;max-width:calc(100% - 24px)}
+.troph.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .15s,visibility 0s}
 .troph>svg{width:40px;height:40px;flex:none}.trmed{flex:none}
 .troph small{display:block;color:var(--gold);font-weight:800;font-size:13px}
 .troph b{display:block;font:400 18px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

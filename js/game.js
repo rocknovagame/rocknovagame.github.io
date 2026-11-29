@@ -399,7 +399,7 @@ const twinkle=(x,y,s)=>parts.push({k:'twk',x,y,s,t:0,life:.5});
 const TR=x=>window.RN_T?window.RN_T(x):x;
 function float(x,y,txt,c,s,cr){floats.push({x:x+(Math.random()-.5)*20,y,txt:TR(txt),c,s,t:0,cr})}
 function banner(t){const b=$('banner');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
-const BUILD='40';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='41';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
