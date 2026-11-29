@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='44';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='45';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -972,7 +972,7 @@ $('nsad').addEventListener('click',async()=>{A('init');const g=nsAdG;if(!g||adBu
  const give=x=>{x=Math.floor(x);if(x<1)return;S.cores+=x;S.coresTotal+=x;nsAnim={g:g+x,t:0};$('nsm').textContent=`${dmgB(nsMb)} → ${dmgB(novaML())}`;ringFx(W/2,CY,200,'#ffd84d',10);aDirty=true;storeDirty=true;save()};
  const used=await watchAd(()=>give(g),()=>give(Math.max(1,g*.25)));if(!used){nsAdG=g;$('nsad').hidden=false}});
 /* ---------- Nova Pass ---------- */
-const PASS_ID='rocknova.pass',EULA_URL='https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',PRIVACY_URL='https://REPLACE-WITH-YOUR-PRIVACY-POLICY-URL';
+const PASS_ID='rocknova.pass',EULA_URL='https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',PRIVACY_URL='https://huntcollectivellc.com/rocknova/privacy';
 const privUrl=()=>PRIVACY_URL.indexOf('REPLACE')<0?PRIVACY_URL:'store/privacy.html';
 const STARI='<svg class="pl" viewBox="0 0 12 12"><path d="M6 .6l1.5 3.6 3.9.3-3 2.5.9 3.8L6 8.8 2.7 10.8l.9-3.8-3-2.5 3.9-.3Z" fill="currentColor"/></svg>';
 let ofrOpen=false,passK='',cdT=0;
