@@ -410,7 +410,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='55';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='56';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -427,7 +427,7 @@ let qDirty=true,aDirty=true;
 function bump(k,v){if(!S.qd||!Array.isArray(S.qd.list))return;for(const q of S.qd.list)if(q.k===k&&!q.claimed){const np=k==='combo'?Math.max(q.p,v):q.p+(v||1);if(Math.min(q.n,np)!==q.p){q.p=Math.min(q.n,np);qDirty=true}}}
 
 /* ---------- game ---------- */
-function spawnStage(){if(S.stage<startStage()&&!ttFree){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage)}const s=S.stage,boss=isBoss(s),z=zone(s);type=TYPES[z];if(s%5>=3)preBg((z+1)%12);if(z!==curZone){curZone=z;makeBg(z);document.documentElement.style.setProperty('--acc',type.acc);document.documentElement.style.setProperty('--zn',ZB[z].neb[0]);A('setZone',z%8)}stageH=hpFor(s);
+function spawnStage(){if(S.stage<startStage()&&!ttFree){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage)}const s=S.stage,boss=isBoss(s),z=zone(s);type=TYPES[z];if(s%5>=3)preBg((z+1)%12);if(z!==curZone){curZone=z;makeBg(z);document.documentElement.style.setProperty('--acc',type.acc);document.documentElement.style.setProperty('--zn',ZB[z].neb[0]);document.documentElement.style.setProperty('--zn2',ZB[z].neb[1]);document.documentElement.style.setProperty('--zn3',ZB[z].neb[2]);A('setZone',z%8)}stageH=hpFor(s);
  const gold=!boss&&Math.random()<.04*luck()*(evIs('gold')?3:1)*(1+(RV.goldc||0)),chest=!boss&&!gold&&S.stage>=5&&Math.random()<.035*luck();
  const r=Math.max(24,Math.min(W,(PB-hudB)*1.1)*(boss?.27:.22)),p=rock(W/2,CY,r,boss?4:3,stageH*(boss?0.8:1),gold?'gold':chest?'chest':'');p.spawn=0;pieces=[p];hazards=[];
  ringFx(W/2,CY,r*1.6,type.acc,6);flashFx(W/2,CY,r*2.2,type.acc,.4);
@@ -1333,7 +1333,17 @@ if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')
  for(const k in AB){P(AB[k].name);P('New ability: '+AB[k].name+'! Tap it to use it.');P('Tap '+AB[k].name+' on the right!')}for(const d of EXD){P(d.l);P(d.l+' trip');P(d.l+' trip · back with loot!')}
  return o},icon:id=>ICONS[id],get RV(){return RV},axe:(x,y)=>axes.push({x,y,t:.03,side:1}),get etH(){return etH},set etH(v){etH=v},get jack(){return jack},get reel(){return reel},get jackT(){return jackT},jackSpawn,jackHit,exLaunch,exCollect,relRoll,relCalc,showLoot,get lootQ(){return lootQ},get pieces(){return pieces},get hazards(){return hazards},get comet(){return comet},get rushT(){return rushT},boss(st){S.stage=st;spawnStage()},nova:startNova,tap:hit,set noEvt(v){noEvt=!!v},medal:id=>medalSvg(id,true),ach:()=>ACH.map(a=>[a[0],a[1],a[2]]),grant:id=>grantP(PRODUCTS.find(p=>p.id===id)),panel:t=>t?openPanel(t):closePanel(),fx:k=>{if(k==='gb')gemBoostT=Math.min(180,gemBoostT+30);if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='hole')holeCd=0;if(k==='orbit')orbitCd=0;if(k==='storm'){AB.storm.go();abCd.storm=AB.storm.cd}if(k==='over'){AB.over.go();abCd.over=AB.over.cd}},get ufo(){return ufo},art:{ICONS,icoH,ACH,medalSvg,skinSvg,SKINS},get bossT(){return bossT},set bossT(v){bossT=v},get adBusy(){return adBusy},get offEarn(){return offEarn},gemM:()=>gemM(),vcap:()=>vaultCap(),get hole(){return hole},get shower(){return shower}};
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
-function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}try{if(NP().Preferences){const loc=localStorage.getItem('shatter-v1');let ls=null;try{ls=loc?JSON.parse(loc):null}catch(e){}const r=nat('Preferences','get',{key:'shatter-v1'});if(r&&r.then)r.then(x=>{if(!x||!x.value)return;let ps=null;try{ps=JSON.parse(x.value)}catch(e){return}if(!ps||typeof ps!=='object')return;const newer=!ls||((+ps.saved||0)>(+ls.saved||0)+10000&&(+ps.total||0)>=(+ls.total||0));if(newer&&(+ps.total||0)>(+S.total||0)){noSave=true;localStorage.setItem('shatter-v1',x.value);location.reload()}})}}catch(e){}
+function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}
  load(data);relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
-start({});
+/* On the phone, the save also lives in native storage (Preferences), which iOS never clears.
+   Read it before the game starts and keep whichever copy is newer, so a cleared web storage
+   never sends a returning player back to the tutorial. */
+function boot(){let done=false;const go=()=>{if(done)return;done=true;start({})};
+ try{const P=NP().Preferences;if(!P||typeof P.get!=='function'){go();return}
+  setTimeout(go,2500);
+  P.get({key:'shatter-v1'}).then(x=>{try{const raw=x&&x.value;const ps=raw?JSON.parse(raw):null;let ls=null;try{ls=JSON.parse(localStorage.getItem('shatter-v1')||'null')}catch(e){}
+   const ok=o=>o&&typeof o==='object'&&('gems' in o||'stage' in o);
+   if(ok(ps)&&(!ok(ls)||(+ps.saved||0)>(+ls.saved||0)))localStorage.setItem('shatter-v1',raw);
+   else if(ok(ls)&&!ok(ps))P.set({key:'shatter-v1',value:JSON.stringify(ls)})}catch(e){}go()},()=>go())}catch(e){go()}}
+boot();
 }
