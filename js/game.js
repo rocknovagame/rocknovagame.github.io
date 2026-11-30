@@ -410,7 +410,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='56';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='57';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -716,7 +716,7 @@ const ACHM={a1:['rock',1],a2:['rock',2],a3:['rock',3],a4:['rock',4],a5:['flag',1
 const TIERC=[0,['#ffc48a','#b0612a','#6a3410'],['#ffffff','#ccaeb9','#5a6478'],['#fff3a0','#e0a20f','#8a5a0a'],['#ffd0fa','#ff6fe0','#6a1aa8']];
 function medalSvg(id,got){const [em,t]=ACHM[id]||['crit',1],c=TIERC[t],g=got?'':'filter:grayscale(1) brightness(.45)';return `<svg viewBox="0 0 40 44" style="${g}"><defs><linearGradient id="md-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><path d="M11 30 7 43l6-3 4 4 3-12Z" fill="${t===4?'#8a1aff':'#ff4f6a'}" stroke="#2c0e1e" stroke-width="1.4" stroke-linejoin="round"/><path d="M29 30l4 13-6-3-4 4-3-12Z" fill="${t===4?'#ff6fe0':'#3a6fd8'}" stroke="#2c0e1e" stroke-width="1.4" stroke-linejoin="round"/><circle cx="20" cy="19" r="17" fill="url(#md-${id})" stroke="#2c0e1e" stroke-width="2"/><circle cx="20" cy="19" r="13" fill="#3b1127" stroke="#2c0e1e" stroke-width="1.2"/><path d="M8 13a13 13 0 0 1 9-8.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>${t>=3?`<path d="M20 1.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4Z" fill="#fff6c0" stroke="#2c0e1e" stroke-width=".8"/>`:''}<svg x="8.5" y="7.5" width="23" height="23" viewBox="0 0 32 32">${ICONS[em]}</svg></svg>`}
 function renderAch(){const n=achN();$('achsum').textContent=`${n} of ${ACH.length} unlocked · each trophy adds 2% gems (now +${n*2}%)`;$('alist').innerHTML=ACH.map(([id,nm,ds])=>{const g=!!S.ach[id],t=(ACHM[id]||[0,1])[1];return `<div class="tr${g?' got t'+t:''}">${medalSvg(id,g)}<b>${nm}</b><small>${ds}</small></div>`}).join('')}
-function renderSet(){ttSync();$('ofl').checked=!!S.opt.flash;$('onot').checked=!!S.opt.notif;$('nrow').hidden=!NP().LocalNotifications;$('vm').value=S.opt.music;$('vs').value=S.opt.sfx;$('osh').checked=!!S.opt.shake;$('aimrow').hidden=!S.iap['rocknova.aim'];$('oaim').checked=S.opt.aim!==false;$('ohp').checked=!!S.opt.hap;document.querySelectorAll('#oq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.opt.q?'true':'false'))}
+function renderSet(){ttSync();{const n=$('bknote');if(n){const t=NP().RNCloud?'Your progress is saved to iCloud, so it comes back if you reinstall the game or switch iPhones. You can also copy a save code.':'Your progress is saved on this device. Copy a save code to keep it safe or move it to another device.';if(n.dataset.t!==t){n.dataset.t=t;n.textContent=t}}}$('ofl').checked=!!S.opt.flash;$('onot').checked=!!S.opt.notif;$('nrow').hidden=!NP().LocalNotifications;$('vm').value=S.opt.music;$('vs').value=S.opt.sfx;$('osh').checked=!!S.opt.shake;$('aimrow').hidden=!S.iap['rocknova.aim'];$('oaim').checked=S.opt.aim!==false;$('ohp').checked=!!S.opt.hap;document.querySelectorAll('#oq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.opt.q?'true':'false'))}
 const vol=()=>A('setVolumes',{music:S.opt.music/100,sfx:S.opt.sfx/100});
 $('vm').addEventListener('input',e=>{S.opt.music=+e.target.value;A('init');vol()});
 $('vs').addEventListener('input',e=>{S.opt.sfx=+e.target.value;A('init');vol()});
@@ -761,14 +761,14 @@ $('bkcopy').addEventListener('click',()=>{save();const code=enc(S),ta=$('savecod
 let pasted=false,rsArm=false,rsT=0;$('savecode').addEventListener('input',()=>{pasted=true;rsArm=false});
 $('bkload').addEventListener('click',()=>{const ta=$('savecode');if(ta.hidden||!pasted||!ta.value.trim()){ta.hidden=false;ta.value='';pasted=false;ta.focus();toast('Paste your save code, then tap Restore again');return}
  if(!rsArm){rsArm=true;$('bkload').textContent='Tap again to overwrite';clearTimeout(rsT);rsT=setTimeout(()=>{rsArm=false;$('bkload').textContent='Restore from code'},4000);return}
- try{const d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!d||typeof d.gems!=='number')throw 0;d.saved=Date.now();noSave=true;localStorage.setItem('shatter-v1',JSON.stringify(d));toast('Save restored!');setTimeout(()=>location.reload(),600)}catch(e){toast('That code did not work. Check it and try again.')}});
+ try{const d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!d||typeof d.gems!=='number')throw 0;d.saved=Date.now();noSave=true;{const j=JSON.stringify(d);localStorage.setItem('shatter-v1',j);nat('Preferences','set',{key:'shatter-v1',value:j});nat('RNCloud','set',{key:CLOUD_KEY,value:j})}toast('Save restored!');setTimeout(()=>location.reload(),600)}catch(e){toast('That code did not work. Check it and try again.')}});
 $('oq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.opt.q=b.dataset.q;renderSet();save()});
 const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
 function renderStats(){const st=S.st,rows=[['Rocks smashed',fmt(S.smashed)],['Taps',fmt(st.taps)],['Crits',fmt(st.crits)],['Best combo',fmt(st.maxCombo)],['Bosses beaten',fmt(st.bosses)],['Comets caught',fmt(st.comets)],['Golden rocks',fmt(st.gold)],['TNT set off',fmt(st.tnt)],['Meteors blocked',fmt(st.haz)],['Supernovas',fmt(st.novas)],['UFOs shot down',fmt(st.ufo)],['Treasure rocks',fmt(st.chest)],['Storms called',fmt(st.storm)],['Best stage',fmt(S.best)],['Play time',hm(st.time)]];
  $('stats').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
 let armed=false,armT=0;
 $('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Tap again to erase everything';clearTimeout(armT);armT=setTimeout(()=>{armed=false;$('reset').textContent='Reset all progress'},3000);return}
- const opt=S.opt;S=fresh();S.opt=opt;ensureQuests();armed=false;$('reset').textContent='Reset all progress';combo=0;fren=0;frenLeft=0;gemsF=[];shown=0;droneCd=[];prevDr=0;novaT=0;clearT=0;save();spawnStage();aDirty=true;qDirty=true;hint('Tap the asteroid to crack it');refresh()});
+ const opt=S.opt;S=fresh();S.opt=opt;ensureQuests();armed=false;$('reset').textContent='Reset all progress';combo=0;fren=0;frenLeft=0;gemsF=[];shown=0;droneCd=[];prevDr=0;novaT=0;clearT=0;save('wipe');spawnStage();aDirty=true;qDirty=true;hint('Tap the asteroid to crack it');refresh()});
 
 /* trophies */
 const trQ=[];let trBusy=false;
@@ -1223,10 +1223,16 @@ window.RN_NOUNS=[...TYPES.map(t=>t.n),...BOSS,...UPS.map(u=>u.name),...PERKS.map
 /* ---------- save & loop ---------- */
 let noSave=false,lastBak=0,hiddenAt=0;
 let saveAt=0,saveTm=0;
-function save(force){if(noSave)return;const now=Date.now();if(force!==true&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem('shatter-v1',j);nat('Preferences','set',{key:'shatter-v1',value:j});if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem('shatter-v1-bak',j)}}catch(e){}}
+let cloudAt=0,cloudOk=false,cloudLast=null;const CLOUD_KEY='rocknova-save';
+/* Never let this phone overwrite better progress in iCloud: wait until we know what iCloud holds
+   (read at start, a change from iCloud, or 2 minutes with nothing there), and skip the push while
+   iCloud has more progress than this phone. A reset or a restored save code always goes through. */
+function cloudPush(j,wipe){if(!NP().RNCloud)return;if(!wipe&&(!cloudOk||(cloudLast&&svAhead(cloudLast,S))))return;
+ cloudAt=Date.now();cloudLast=null;try{cloudLast=JSON.parse(j)}catch(e){}nat('RNCloud','set',{key:CLOUD_KEY,value:j})}
+function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem('shatter-v1',j);nat('Preferences','set',{key:'shatter-v1',value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem('shatter-v1-bak',j)}}catch(e){}}
 function notifSchedule(){if(!S.opt.notif)return;const list=[];if(lv('drone')>0||pk('auto')>0)list.push({id:1,title:TR('Cargo hold full!'),body:TR('Your drones filled up on gems. Come collect them.'),schedule:{at:new Date(Date.now()+(8+4*pk('cargo'))*3600e3)}});const t=new Date();t.setDate(t.getDate()+1);t.setHours(10,0,0,0);list.push({id:2,title:TR('New daily quests'),body:TR('Fresh quests and your daily reward are waiting.'),schedule:{at:t}});{const n=nextEv();if(n&&n.at>Date.now()+3600e3)list.push({id:3,title:TR(n.e.name+' starts now!'),body:TR('A 3-day event with an exclusive pickaxe. Tap to jump in.'),schedule:{at:new Date(n.at+10*3600e3)}})}{const sl=S.ex&&S.ex.slots.filter(x=>x.end>Date.now()+60e3).sort((a,b)=>a.end-b.end)[0];if(sl)list.push({id:4,title:TR('Your ship is back!'),body:TR('Back from the '+TYPES[sl.z].n+' with loot. Tap to collect.'),schedule:{at:new Date(sl.end)}})}nat('LocalNotifications','schedule',{notifications:list})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save(true);notifSchedule();gcW(true)}else{IAP.refresh();nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3},{id:4}]});expDirty=true;if(hiddenAt){const away=(Date.now()-hiddenAt)/1000;hiddenAt=0;const e=offlineCalc(away);if(e>=1&&away>60){offEarn+=e;$('wbamt').textContent=fmt(offEarn);if(!titleOn)$('wb').hidden=false}else if(!titleOn)checkDaily()}last=performance.now()}});
-setInterval(()=>save(),5000);addEventListener('pagehide',()=>save(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save('hard');notifSchedule();gcW(true)}else{IAP.refresh();nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3},{id:4}]});expDirty=true;if(hiddenAt){const away=(Date.now()-hiddenAt)/1000;hiddenAt=0;const e=offlineCalc(away);if(e>=1&&away>60){offEarn+=e;$('wbamt').textContent=fmt(offEarn);if(!titleOn)$('wb').hidden=false}else if(!titleOn)checkDaily()}last=performance.now()}});
+setInterval(()=>save(),5000);addEventListener('pagehide',()=>save('hard'));
 
 
 let last=performance.now(),lastUI=0;
@@ -1335,15 +1341,36 @@ if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}
  load(data);relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
-/* On the phone, the save also lives in native storage (Preferences), which iOS never clears.
-   Read it before the game starts and keep whichever copy is newer, so a cleared web storage
-   never sends a returning player back to the tutorial. */
-function boot(){let done=false;const go=()=>{if(done)return;done=true;start({})};
- try{const P=NP().Preferences;if(!P||typeof P.get!=='function'){go();return}
-  setTimeout(go,2500);
-  P.get({key:'shatter-v1'}).then(x=>{try{const raw=x&&x.value;const ps=raw?JSON.parse(raw):null;let ls=null;try{ls=JSON.parse(localStorage.getItem('shatter-v1')||'null')}catch(e){}
-   const ok=o=>o&&typeof o==='object'&&('gems' in o||'stage' in o);
-   if(ok(ps)&&(!ok(ls)||(+ps.saved||0)>(+ls.saved||0)))localStorage.setItem('shatter-v1',raw);
-   else if(ok(ls)&&!ok(ps))P.set({key:'shatter-v1',value:JSON.stringify(ls)})}catch(e){}go()},()=>go())}catch(e){go()}}
+/* On the phone the save lives in three places: web storage, native storage (Preferences, which
+   iOS never clears) and the player's iCloud (key-value storage, which survives deleting the app).
+   Before the game starts, read all of them (up to 3 seconds). Between the two copies on this phone the
+   newer one wins. Against iCloud the save with more progress wins (lifetime gems, then Star Cores,
+   then the newer), so a reinstall that started fresh before iCloud answered can never replace real
+   progress. If iCloud answers late, the first two minutes still check and bring the progress back. */
+const svOk=o=>o&&typeof o==='object'&&!Array.isArray(o)&&('gems' in o||'stage' in o);
+const svParse=r=>{try{const o=typeof r==='string'?JSON.parse(r):null;return svOk(o)?o:null}catch(e){return null}};
+const svAhead=(a,b)=>{if(!svOk(a))return false;if(!svOk(b))return true;const f=(o,k)=>{const v=+o[k];return isFinite(v)?v:0};
+ for(const k of ['total','coresTotal'])if(f(a,k)!==f(b,k))return f(a,k)>f(b,k);return f(a,'saved')>f(b,'saved')};
+let bootAt=0,cloudSeen=false;
+function cloudAdopt(raw){const c=svParse(raw);if(c){cloudOk=true;cloudLast=c}if(!c||noSave||Date.now()-bootAt>120000||!svAhead(c,S))return false;
+ noSave=true;try{localStorage.setItem('shatter-v1',raw)}catch(e){}nat('Preferences','set',{key:'shatter-v1',value:raw});
+ toast('Welcome back! Loading your progress from iCloud');setTimeout(()=>location.reload(),1200);return true}
+function cloudLate(){const C=NP().RNCloud;if(!C||typeof C.get!=='function')return;
+ const check=()=>{if(noSave||Date.now()-bootAt>120000)return;try{C.get({key:CLOUD_KEY}).then(x=>{if(x&&x.value)cloudAdopt(x.value)},()=>{})}catch(e){}};
+ try{if(typeof C.addListener==='function'){const r=C.addListener('change',check);if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+ if(!cloudSeen)for(const t of [2e3,5e3,12e3,30e3,60e3,100e3])setTimeout(check,t);
+ setTimeout(()=>{if(!cloudOk){cloudOk=true;save('hard')}},121000)}
+function boot(){let done=false;const go=()=>{if(done)return;done=true;bootAt=Date.now();start({});cloudLate()};
+ const N=NP(),P=N.Preferences,C=N.RNCloud,can=(o)=>o&&typeof o.get==='function';
+ if(!can(P)&&!can(C)){go();return}
+ setTimeout(go,3000);
+ const ask=(o,key)=>can(o)?Promise.resolve().then(()=>o.get({key})).then(x=>x&&x.value||null,()=>null):Promise.resolve(null);
+ Promise.all([ask(P,'shatter-v1'),ask(C,CLOUD_KEY)]).then(([pRaw,cRaw])=>{if(done)return;try{
+  let lRaw=null;try{lRaw=localStorage.getItem('shatter-v1')}catch(e){}
+  const ls=svParse(lRaw),ps=svParse(pRaw),cs=svParse(cRaw);if(cs){cloudSeen=true;cloudOk=true;cloudLast=cs}
+  let raw=lRaw,cur=ls;if(ps&&(!ls||(+ps.saved||0)>(+ls.saved||0))){raw=pRaw;cur=ps}
+  if(cs&&svAhead(cs,cur)){raw=cRaw;cur=cs}
+  if(cur){if(raw!==lRaw)localStorage.setItem('shatter-v1',raw);if(raw!==pRaw&&can(P))nat('Preferences','set',{key:'shatter-v1',value:raw});if(cs&&raw!==cRaw&&can(C)){cloudLast=cur;nat('RNCloud','set',{key:CLOUD_KEY,value:raw})}}
+ }catch(e){}go()},()=>go())}
 boot();
 }

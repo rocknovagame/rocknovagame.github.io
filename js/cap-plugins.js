@@ -7,7 +7,7 @@
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   C.Plugins = C.Plugins || {};
-  ['Haptics', 'LocalNotifications', 'CapacitorGameConnect', 'SplashScreen', 'Preferences', 'Purchases', 'AdMob', 'InAppReview'].forEach(function (n) {
+  ['Haptics', 'LocalNotifications', 'CapacitorGameConnect', 'SplashScreen', 'Preferences', 'Purchases', 'AdMob', 'InAppReview', 'RNCloud'].forEach(function (n) {
     try {
       if (!C.Plugins[n] && typeof C.registerPlugin === 'function' &&
           (!C.isPluginAvailable || C.isPluginAvailable(n))) {
