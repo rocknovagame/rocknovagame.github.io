@@ -410,7 +410,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='57';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='58';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -1223,10 +1223,12 @@ window.RN_NOUNS=[...TYPES.map(t=>t.n),...BOSS,...UPS.map(u=>u.name),...PERKS.map
 /* ---------- save & loop ---------- */
 let noSave=false,lastBak=0,hiddenAt=0;
 let saveAt=0,saveTm=0;
-let cloudAt=0,cloudOk=false,cloudLast=null;const CLOUD_KEY='rocknova-save';
+let cloudAt=0,cloudOk=false,cloudLast=null,hadSave=false;const CLOUD_KEY='rocknova-save';
 /* Never let this phone overwrite better progress in iCloud: wait until we know what iCloud holds
    (read at start, a change from iCloud, or 2 minutes with nothing there), and skip the push while
-   iCloud has more progress than this phone. A reset or a restored save code always goes through. */
+   iCloud has more progress than this phone. A save that was already on this phone and is past the
+   tutorial is real progress, so it is backed up right away. A reset or a restored save code always
+   goes through. */
 function cloudPush(j,wipe){if(!NP().RNCloud)return;if(!wipe&&(!cloudOk||(cloudLast&&svAhead(cloudLast,S))))return;
  cloudAt=Date.now();cloudLast=null;try{cloudLast=JSON.parse(j)}catch(e){}nat('RNCloud','set',{key:CLOUD_KEY,value:j})}
 function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem('shatter-v1',j);nat('Preferences','set',{key:'shatter-v1',value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem('shatter-v1-bak',j)}}catch(e){}}
@@ -1315,7 +1317,7 @@ function offlineCalc(sec){const cp=S.iap&&S.iap['rocknova.cargo']?1:0;sec=Math.m
 function load(data){let d=data&&typeof data.gems==='number'?data:null;
  const ok=o=>o&&typeof o==='object'&&!Array.isArray(o)&&('gems' in o||'stage' in o);
  if(!ok(d)){d=null;for(const key of ['shatter-v1','shatter-v1-bak']){try{d=JSON.parse(localStorage.getItem(key)||'null')}catch(e){d=null}if(ok(d))break;d=null}}
- if(!d)return;
+ if(!d)return;hadSave=true;
  const f=fresh();S=Object.assign(f,d);const lvl=(o,list)=>{const r={};if(o&&typeof o==='object')for(const u of list){const v=Math.floor(+o[u.id]);if(isFinite(v)&&v>0)r[u.id]=Math.min(v,u.max>=999?u.max:u.max+(u.mx2||0)+(u.id==='drone'?40:20))}return r};S.ups=lvl(d.ups,UPS);S.perks=lvl(d.perks,PERKS);S.ach=d.ach&&typeof d.ach==='object'?d.ach:{};S.st=defSt();if(d.st&&typeof d.st==='object')for(const k in S.st){const v=+d.st[k];if(isFinite(v)&&v>=0)S.st[k]=v}S.opt=Object.assign(defOpt(),d.opt&&typeof d.opt==='object'?d.opt:{});if(!['auto','high','low'].includes(S.opt.q))S.opt.q='auto';for(const k of ['music','sfx'])S.opt[k]=Math.max(0,Math.min(100,+S.opt[k]||0));if(![1,10,'max'].includes(S.opt.buy))S.opt.buy=1;S.login=Object.assign({last:'',streak:0},d.login||{});S.tips=d.tips||{};S.unl=d.unl||{};
  for(const k of ['gems','total','cores','coresTotal','smashed']){const v=+S[k];S[k]=isFinite(v)&&v>=0?Math.min(v,1e300):0}const st3=v=>Math.min(1e6,Math.max(1,Math.floor(+v)||1));S.stage=st3(S.stage);S.best=Math.max(S.stage,st3(S.best));S.runBest=Math.max(S.stage,st3(S.runBest));S.tut=[0,1,2,3].includes(+S.tut)?+S.tut:3;
  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};S.unl=obj(d.unl);S.tips=obj(d.tips);S.coach=d.coach&&typeof d.coach==='object'?obj(d.coach):(S.tut>=3?{done:1}:{});{const mig=o=>{const r={};for(const k in o)r[k.replace(/^shatter\./,'rocknova.')]=o[k];return r};d.iap=mig(obj(d.iap));d.cdmg=mig(obj(d.cdmg));const io=obj(d.iap);S.iap={};for(const p of PRODUCTS)if(p.type==='once'&&io[p.id]===true)S.iap[p.id]=true;const cd=obj(d.cdmg);S.cdmg={};for(const p of PRODUCTS)if(p.n&&cd[p.id])S.cdmg[p.id]=1}S.skin=SKINS.some(k=>k.id===d.skin)?d.skin:'classic';S.ach=obj(d.ach);const lg=obj(d.login);S.login={last:typeof lg.last==='string'?lg.last:'',streak:Math.max(0,Math.floor(+lg.streak)||0)};
@@ -1340,7 +1342,7 @@ if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')
  return o},icon:id=>ICONS[id],get RV(){return RV},axe:(x,y)=>axes.push({x,y,t:.03,side:1}),get etH(){return etH},set etH(v){etH=v},get jack(){return jack},get reel(){return reel},get jackT(){return jackT},jackSpawn,jackHit,exLaunch,exCollect,relRoll,relCalc,showLoot,get lootQ(){return lootQ},get pieces(){return pieces},get hazards(){return hazards},get comet(){return comet},get rushT(){return rushT},boss(st){S.stage=st;spawnStage()},nova:startNova,tap:hit,set noEvt(v){noEvt=!!v},medal:id=>medalSvg(id,true),ach:()=>ACH.map(a=>[a[0],a[1],a[2]]),grant:id=>grantP(PRODUCTS.find(p=>p.id===id)),panel:t=>t?openPanel(t):closePanel(),fx:k=>{if(k==='gb')gemBoostT=Math.min(180,gemBoostT+30);if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='hole')holeCd=0;if(k==='orbit')orbitCd=0;if(k==='storm'){AB.storm.go();abCd.storm=AB.storm.cd}if(k==='over'){AB.over.go();abCd.over=AB.over.cd}},get ufo(){return ufo},art:{ICONS,icoH,ACH,medalSvg,skinSvg,SKINS},get bossT(){return bossT},set bossT(v){bossT=v},get adBusy(){return adBusy},get offEarn(){return offEarn},gemM:()=>gemM(),vcap:()=>vaultCap(),get hole(){return hole},get shower(){return shower}};
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}
- load(data);relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
+ load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
 /* On the phone the save lives in three places: web storage, native storage (Preferences, which
    iOS never clears) and the player's iCloud (key-value storage, which survives deleting the app).
    Before the game starts, read all of them (up to 3 seconds). Between the two copies on this phone the
