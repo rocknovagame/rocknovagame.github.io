@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='52';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='53';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -738,7 +738,7 @@ $('oaim').addEventListener('change',e=>{S.opt.aim=e.target.checked;save()});
   wkreset:()=>{S.wk=null;wkCheck();renderQuests();toast('Weekly race reset')},
   vfill:()=>{S.vault=vaultCap();S.vfull=1;storeDirty=true;save();toast('Vault filled')},
   nofill:()=>{ttNoFill=!ttNoFill;toast(ttNoFill?'Videos now fail to load (tests the fallback bonus)':'Videos load normally again')},
-  adreset:()=>{S.ad={gemUntil:0,chest:''};storeDirty=true;save();toast('Video rewards reset')},
+  adreset:()=>{S.ad={gemUntil:0,chest:'',warp:0};storeDirty=true;save();toast('Video rewards reset')},
   nvundo:()=>{let snap=null;try{snap=JSON.parse(localStorage.getItem('rocknova-prenova')||'null')}catch(e){}if(!snap){toast('No Supernova to undo yet');return}snap.saved=Date.now();load(snap);localStorage.removeItem('rocknova-prenova');ttFree=false;pieces=[];hazards=[];gemsF=[];bossT=0;clearing=false;clearT=0;novaT=0;rushT=0;nsAnim=null;$('ns').hidden=true;ufo=null;shower=[];hole=null;orbit=null;comet=null;offEarn=0;$('wb').hidden=true;spawnStage();toast('Supernova undone: back to stage '+S.stage+' (test)')},
   cores:()=>{S.cores+=1e6;S.coresTotal+=1e6;toast('+1M Star Cores (test)')},gems:()=>{S.gems+=1e9;S.total+=1e9;toast('+1B gems (test)')},
   exdone:()=>{if(!S.ex||!S.ex.slots.length){toast('No ships out. Launch one first.');return}for(const x of S.ex.slots)x.end=Date.now()-1;expDirty=true;save();toast('All ships are back (test)')},
@@ -916,7 +916,7 @@ const IAP={objs:{},prices:{},ready:false,busy:false,
  async restore(){if(!this.avail()){toast(testMode()?'Test mode: your test purchases are saved on this device':'The store is not set up yet');return}try{const r=await this.P().restorePurchases();const wp=passOn(),n=this.apply(r&&r.customerInfo,true);toast(n||(!wp&&passOn())?'Purchases restored!':'Nothing new to restore')}catch(e){toast('Could not restore right now. Try again soon.')}}
 };
 /* ---------- rewarded videos (opt-in only, never forced) ---------- */
-const ADMOB_REWARDED='ca-app-pub-REPLACE_WITH_REWARDED_AD_UNIT_ID';
+const ADMOB_REWARDED='ca-app-pub-3651966969093544/5214271298';
 const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5Z" fill="currentColor"/></svg>';
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
 const ADS={prep:null,inited:false,attAsked:false,
@@ -954,9 +954,18 @@ const chestR=()=>({g:baseGem(Math.max(S.stage,10))*40*offM(),c:S.st.novas>=1?2:0
 function adChest(){if(adBusy||S.ad.chest===dayKey())return;const R=chestR();
  const give=(g,c)=>{S.ad.chest=dayKey();S.gems+=g;S.total+=g;spawnGems(W/2,CY,1e-9,12);ringFx(W/2,CY,160,'#ffd84d',8);if(c){S.cores+=c;S.coresTotal+=c}A('fanfare');banner('DAILY CHEST!');toast('+'+fmt(g)+' gems'+(c?` and +${c} Star Cores`:''));storeDirty=true;aDirty=true;save()};
  watchAd(()=>give(R.g,R.c),()=>give(R.g/2,0))}
+const WARP_CD=24*3600e3,WARP_S=1800;let warpTo=0;
+const warpG=()=>Math.max(offlineCalc(WARP_S),baseGem(Math.max(S.stage,10))*15*offM());
+function adWarp(){if(adBusy)return;const now=Date.now();if(now-(S.ad.warp||0)<WARP_CD)return;
+ const give=f=>{const t=Date.now();S.ad.warp=t;const g=warpG()*f;S.gems+=g;S.total+=g;let n=0;
+  for(const s of ((S.ex&&S.ex.slots)||[]))if(s&&s.end>t){s.end=Math.max(t,s.end-WARP_S*1000*f);n++}
+  spawnGems(W/2,CY,1e-9,12);ringFx(W/2,CY,160,'#5ff2d6',8);A('fanfare');banner('TIME WARP!');toast('+'+fmt(g)+' gems from 30 minutes of mining');if(n)setTimeout(()=>toast('Your ships are 30 minutes closer'),1200);
+  storeDirty=true;expDirty=true;save()};
+ watchAd(()=>give(1),()=>give(.5))}
 function renderFree(){const on=vOn()||passOn();$('freesec').hidden=$('freebies').hidden=!on;if(!on)return;const R=chestR(),rd=S.ad.chest!==dayKey(),left=S.ad.gemUntil-Date.now();
  $('freebies').innerHTML=`<div class="pr free">${icoH('chest','#ffd84d')}<b>Daily chest</b><small>${fmt(R.g)} gems${R.c?` + ${R.c} Star Cores`:''}</small>${rd?`<button class="buy adb" data-ad="chest">${vIc()}Free</button>`:'<button class="buy owned" disabled>Back tomorrow</button>'}</div>`+
- `<div class="pr free">${icoH('greed','#5ff2d6')}<b>×2 gems</b><small>${left>0?clk(left/1000)+' left. ':''}+10 min per video, up to 4 hours</small>${left>AD_GCAP-AD_GSTEP+1000?'<button class="buy owned" disabled>Maxed</button>':`<button class="buy adb" data-ad="gem">${vIc()}Free</button>`}</div>`+passDrop()}
+ `<div class="pr free">${icoH('greed','#5ff2d6')}<b>×2 gems</b><small>${left>0?clk(left/1000)+' left. ':''}+10 min per video, up to 4 hours</small>${left>AD_GCAP-AD_GSTEP+1000?'<button class="buy owned" disabled>Maxed</button>':`<button class="buy adb" data-ad="gem">${vIc()}Free</button>`}</div>`+
+ (()=>{const wl=WARP_CD-(Date.now()-(S.ad.warp||0));clearTimeout(warpTo);if(wl>0)warpTo=setTimeout(()=>{storeDirty=true},Math.min(wl,60e3)+50);return `<div class="pr free">${icoH('hourglass','#5ff2d6')}<b>Time warp</b><small>Skip ahead 30 minutes: ${fmt(warpG())} gems from mining, and ships come back sooner</small>${wl>0?`<button class="buy owned" disabled>Back in ${Math.floor(Math.ceil(wl/60e3)/60)}h ${Math.ceil(wl/60e3)%60}m</button>`:`<button class="buy adb" data-ad="warp">${vIc()}Free</button>`}</div>`})()+passDrop()}
 const vaultCap=()=>Math.round(50+.4*(S.vgain||0)),vMin=()=>Math.max(5,Math.ceil(vaultCap()*.2));
 function vaultAdd(x){const cap=vaultCap(),was=S.vault;S.vault=Math.min(cap,(S.vault||0)+x);if(S.vault>=cap&&was<cap&&!S.vfull){S.vfull=1;if(vOn())setTimeout(()=>toast('Your Core Vault is full! Break it open in the Store'),900)}storeDirty=true}
 function vaultOpen(){if(adBusy)return;if(S.vault<vMin()){toast('The vault needs '+fmt(vMin())+' cores first');return}
@@ -1051,7 +1060,7 @@ function renderStore(){const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!
  $('boosts').innerHTML=PRODUCTS.filter(p=>['rocknova.doubler','rocknova.cargo','rocknova.aim','rocknova.skins.all'].includes(p.id)).map(p=>`<div class="pr"${p.wide?' style="grid-column:1/3"':''}>${icoH(p.ic,p.id==='rocknova.cargo'?'#c98a4a':p.id==='rocknova.doubler'?'#5ff2d6':p.id==='rocknova.aim'?'#7dff3a':'#ff9ac6')}<b>${p.name}</b><small>${p.desc}</small>${buyBtn(p)}</div>`).join('');
  $('corepacks').innerHTML=PRODUCTS.filter(p=>p.n).map(p=>`<div class="pr">${p.tag?`<span class="tag">${p.tag}</span>`:''}${icoH('core','#ffd84d')}<b>${p.name}</b><small>${S.cdmg[p.id]?'Cores to spend on star perks':`+${p.n*10}% damage forever (first buy), cores to spend`}</small><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');
  const nextPk=(st&&st.pack)||6;$('skins').innerHTML=SKINS.filter(k=>(k.how==='pid'||k.how==='pass')&&(!k.pk||k.pk<=nextPk||skinOwned(k))).map(k=>{const own=skinOwned(k),on=S.skin===k.id||(!curSkin()&&k.id==='classic'),pp=k.pid&&PRODUCTS.find(p=>p.id===k.pid);return `<button class="sk${on?' on':''}${own?'':' lock'}" data-skin="${k.id}">${skinSvg(k)}<b>${k.name}</b><small class="skb">${k.bt}</small><small>${on?'Equipped':own?'Tap to equip':k.how==='pid'&&!k.pk?priceOf(pp):k.how==='pass'?'Nova Pass':k.txt}</small></button>`}).join('')}
-$('p-shop').addEventListener('click',e=>{const ad=e.target.closest('[data-ad]');if(ad){A('init');if(ad.dataset.ad==='chest')adChest();else if(ad.dataset.ad==='pass')passClaim();else if(ad.dataset.ad==='vault')vaultOpen();else adGem();return}
+$('p-shop').addEventListener('click',e=>{const ad=e.target.closest('[data-ad]');if(ad){A('init');if(ad.dataset.ad==='chest')adChest();else if(ad.dataset.ad==='pass')passClaim();else if(ad.dataset.ad==='vault')vaultOpen();else if(ad.dataset.ad==='warp')adWarp();else adGem();return}
  const b=e.target.closest('[data-buy]');if(b){A('init');const pp=PRODUCTS.find(p=>p.id===b.dataset.buy);IAP.buy(pp);return}
  const k=e.target.closest('[data-skin]');if(k){A('init');const sk=SKINS.find(x=>x.id===k.dataset.skin);if(skinOwned(sk)){S.skin=sk.id;A('buy');toast(sk.name+' equipped');axes.push({x:W/2,y:CY,t:0,side:1});storeDirty=true;aDirty=true;save()}else if(sk.how==='pid'&&!sk.pk)IAP.buy(PRODUCTS.find(p=>p.id===sk.pid));else if(sk.how==='pass')IAP.buy(PRODUCTS.find(p=>p.id===PASS_ID));else toast(sk.txt+' to unlock')}});
 $('restore').addEventListener('click',()=>{A('init');IAP.restore()});
