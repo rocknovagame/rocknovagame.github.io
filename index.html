@@ -62,6 +62,7 @@ button{font:inherit;color:inherit}
 @keyframes bn{0%{opacity:0;transform:scale(.4) rotate(-6deg)}14%{opacity:1;transform:scale(1.15) rotate(2deg)}28%{transform:scale(1) rotate(0)}75%{opacity:1}100%{opacity:0;transform:scale(1.05) translateY(-24px)}}
 .hint{position:absolute;left:74px;right:74px;bottom:calc(var(--vis,0px) + 62px);text-align:center;font:400 19px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);pointer-events:none;transition:opacity .5s}
 .hint[data-off="1"]{opacity:0}
+.tprof{display:inline-flex;align-items:center;gap:6px;justify-self:center;margin-top:-6px;padding:5px 13px 5px 7px;border-radius:999px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:800;font-size:14px;max-width:calc(100vw - 40px)}.tprof[hidden]{display:none}.tprof svg{width:20px;height:20px;flex:none}.tprof b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold)}.prof{display:flex;align-items:center;gap:12px;padding:6px 2px 10px}.pav{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(color-mix(in srgb,var(--zn) 70%,#fff),color-mix(in srgb,var(--zn) 60%,#222));border:2px solid #05060c;box-shadow:0 3px 0 #05060c;font:400 24px "Lilita One","Arial Rounded MT Bold","Avenir Next",sans-serif;color:#fff;text-shadow:0 2px 0 #000}.pinfo{display:flex;flex-direction:column;min-width:0}.pinfo b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pinfo small{color:var(--mute);font-weight:700;font-size:13px}#profsec[hidden],#gcopen[hidden]{display:none}
 .coach{position:fixed;inset:0;pointer-events:none;z-index:8}.coach[hidden]{display:none}.coach.hold{background:radial-gradient(circle at var(--hx) var(--hy),transparent var(--hr),rgba(0,0,0,.6) calc(var(--hr) + 70px));animation:chold .3s ease-out}@keyframes chold{from{opacity:0}}
 .cwrap{position:absolute;left:0;top:0;width:40px;height:48px;will-change:transform}
 .cwrap svg{width:40px;height:48px;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));animation:cbob .6s ease-in-out infinite alternate}
@@ -524,6 +525,7 @@ button{font:inherit;color:inherit}
       </svg></div>
       <div class="tap">Tap to start smashing</div>
       <div class="tsub" id="tsub"></div>
+      <div class="tprof" id="tprof" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5" fill="#ffd84d" stroke="#05060c" stroke-width="2"/><path d="M3.5 21c.8-4.6 4.3-7 8.5-7s7.7 2.4 8.5 7Z" fill="#ffd84d" stroke="#05060c" stroke-width="2" stroke-linejoin="round"/></svg><span>Playing as</span> <b id="tprofn" data-noi18n></b></div>
     </div>
   </div>
 <div class="coach" id="coach" hidden aria-live="polite"><div class="cwrap" id="cwrap"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M13 3h14v20h9L20 45 4 23h9Z" fill="#ffd84d" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M17 7v18" stroke="#fff6c2" stroke-width="3" stroke-linecap="round"/></svg></div><div class="cbub" id="cbub"></div></div>
@@ -590,6 +592,10 @@ button{font:inherit;color:inherit}
       <div id="inv-tro" hidden><p class="note" id="achsum" style="margin:0 2px 8px"></p><div class="tgrid" id="alist"></div></div>
     </div>
     <div class="panel" id="p-set" hidden>
+      <div id="profsec" hidden><div class="sec" style="margin-top:2px">Profile</div>
+      <div class="prof"><span class="pav" id="pav" data-noi18n>?</span><div class="pinfo"><b id="pname" data-noi18n></b><small id="psub"></small></div></div>
+      <p class="note" id="gcnote" hidden style="margin-top:0">Sign in from your iPhone's Settings app, under Game Center, then reopen RockNova.</p>
+      <div class="mini" style="margin-top:0"><button id="gcopen">Open Game Center</button></div></div>
       <div class="srow"><label for="vm">Music</label><input type="range" id="vm" min="0" max="100"></div>
       <div class="srow"><label for="vs">Sound effects</label><input type="range" id="vs" min="0" max="100"></div>
       <div class="srow"><label for="osh">Screen shake</label><input type="checkbox" class="sw" id="osh"></div>

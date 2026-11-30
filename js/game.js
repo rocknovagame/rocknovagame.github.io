@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='50';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='51';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -523,7 +523,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();nat('CapacitorGameConnect','signIn');if(offEarn>0)$('wb').hidden=false;else checkDaily()}
+function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(offEarn>0)$('wb').hidden=false;else checkDaily()}
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 let dlN=0;const dayGem=i=>baseGem(Math.max(S.stage,5))*25*i*gemM();
 function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login.last===k)return;const y=new Date();y.setDate(y.getDate()-1);dlN=S.login.last===dk(y)?S.login.streak+1:1;const d=(dlN-1)%7+1;
@@ -1231,6 +1231,14 @@ function introTick(){
  {const m=shower.find(on);if(m)q('shower','Meteor shower! Tap the meteors for gems',()=>shower.includes(m)&&{x:m.x,y:m.y,r:m.r+10})}
  if(on(jack))q('jack','Jackpot rock! Tap it before it drifts away to spin for gems or Star Cores',()=>jack&&{x:jack.x,y:jack.y,r:jack.r+6});
  return!!intro}
+/* ---------- player profile (Game Center) ---------- */
+let gcState=0;// 0 signing in, 1 signed in, 2 not signed in
+const gcOn=()=>!testMode()||!!window.__gcSim;
+function gcAuth(){if(!gcOn())return;const r=window.__gcSim?(window.__gcSim.fail?Promise.reject(0):Promise.resolve(window.__gcSim)):nat('CapacitorGameConnect','signIn');if(!r||!r.then){gcState=2;profUI();return}
+ r.then(u=>{const n=u&&String(u.player_name||'').trim();if(n){S.gc={n:n.slice(0,40),id:String(u.player_id||'')};gcState=1;save()}else gcState=2;profUI()}).catch(()=>{gcState=2;profUI()})}
+function profUI(){const on=gcOn(),nm=S.gc&&typeof S.gc.n==='string'?S.gc.n:'',out=gcState===2;$('profsec').hidden=!on;$('tprof').hidden=!(on&&nm&&!out);$('tprofn').textContent=nm||'';
+ $('pname').textContent=out?'Guest':(nm||'Game Center');$('pav').textContent=out||!nm?'?':[...nm][0].toUpperCase();$('psub').textContent=out?'Not signed in to Game Center':gcState===1?'Signed in with Game Center':'Signing in';$('gcnote').hidden=!out;$('gcopen').hidden=out}
+$('gcopen').addEventListener('click',()=>{A('init');nat('CapacitorGameConnect','showAchievements')});
 function coachTick(){
  if(S.tut>=3&&!S.coach.done){const C=S.coach,now=performance.now();
   if(!C.goal){if(!coachGS){coachGS=S.stage;coachGT=now}else if(S.stage!==coachGS&&now-coachGT>4000)C.goal=1}
@@ -1288,7 +1296,7 @@ function load(data){let d=data&&typeof data.gems==='number'?data:null;
  const away=(Date.now()-(+d.saved||Date.now()))/1000,earn=offlineCalc(away);if(earn>=1&&away>60){offEarn=earn;$('wbamt').textContent=fmt(earn)}
  if(pk('start')&&S.stage===startStage()&&!Object.keys(S.ups).length&&S.hsRun!==S.st.novas&&S.gems<hsGems(1,S.stage)*.05)giveHS(1,S.stage);
  $('tsub').textContent=S.best>1?`Best stage ${S.best}${S.coresTotal?` · ${fmt(S.coresTotal)} star cores`:''}`:''}
-if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')cometNext=0;if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='jack')jackNext=0},get intro(){return intro&&intro.id},goto:n=>{S.stage=n;S.runBest=n;pieces=[];hazards=[];bossT=0;clearing=false;spawnStage()},get ents(){return {comet:comet&&[comet.x|0,comet.y|0],cn:cometNext|0,ufo:ufo&&ufo.st,un:ufoNext|0,jack:jack&&(jack.x|0),jn:jackNext|0,sh:shower.length,sn:showerNext|0,W,hudB:hudB|0,ofr:ofrOpen,ad:adBusy,cl:clearing,nav:navOpen}},get dprCap(){return dprCap},dmgB,look:m=>{LOOK=m;try{localStorage.setItem('rn-look',m)}catch(e){}makeBg(Math.max(0,curZone));size()},get S(){return S},strings:()=>{const o=[];const P=x=>o.push(x);for(const k in RKF){for(const v of [.08,.5,2,1])P(RKF[k](v));P(RKF[k](.1)+' per level');P('Next level: '+RKF[k](.2));P('Set bonus: '+RKF[k](.3));P('✓ Set bonus: '+RKF[k](.3))}
+if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')cometNext=0;if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='jack')jackNext=0},get intro(){return intro&&intro.id},gc:()=>[gcState,S.gc],goto:n=>{S.stage=n;S.runBest=n;pieces=[];hazards=[];bossT=0;clearing=false;spawnStage()},get ents(){return {comet:comet&&[comet.x|0,comet.y|0],cn:cometNext|0,ufo:ufo&&ufo.st,un:ufoNext|0,jack:jack&&(jack.x|0),jn:jackNext|0,sh:shower.length,sn:showerNext|0,W,hudB:hudB|0,ofr:ofrOpen,ad:adBusy,cl:clearing,nav:navOpen}},get dprCap(){return dprCap},dmgB,look:m=>{LOOK=m;try{localStorage.setItem('rn-look',m)}catch(e){}makeBg(Math.max(0,curZone));size()},get S(){return S},strings:()=>{const o=[];const P=x=>o.push(x);for(const k in RKF){for(const v of [.08,.5,2,1])P(RKF[k](v));P(RKF[k](.1)+' per level');P('Next level: '+RKF[k](.2));P('Set bonus: '+RKF[k](.3));P('✓ Set bonus: '+RKF[k](.3))}
  RSETS.forEach(st=>{P(st.n+' set');P('Set bonus (all 4 '+st.n+' relics): '+RKF[st.k](st.v));P('Finds more '+st.n+' relics')});
  for(const u of UPS){P(u.name);for(const L of [0,1,5,20])P(u.eff(L));P(u.eff(0)+' → '+u.eff(1));P(u.eff(3)+' → '+u.eff(4))}
  for(const u of PERKS){P(u.name);P(PDESC[u.id]);for(const L of [0,1,3])P(u.eff(L));P(u.eff(0)+' → '+u.eff(1));P(u.eff(2)+' → '+u.eff(3))}
@@ -1299,6 +1307,6 @@ if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')
  return o},icon:id=>ICONS[id],get RV(){return RV},axe:(x,y)=>axes.push({x,y,t:.03,side:1}),get etH(){return etH},set etH(v){etH=v},get jack(){return jack},get reel(){return reel},get jackT(){return jackT},jackSpawn,jackHit,exLaunch,exCollect,relRoll,relCalc,showLoot,get lootQ(){return lootQ},get pieces(){return pieces},get hazards(){return hazards},get comet(){return comet},get rushT(){return rushT},boss(st){S.stage=st;spawnStage()},nova:startNova,tap:hit,set noEvt(v){noEvt=!!v},medal:id=>medalSvg(id,true),ach:()=>ACH.map(a=>[a[0],a[1],a[2]]),grant:id=>grantP(PRODUCTS.find(p=>p.id===id)),panel:t=>t?openPanel(t):closePanel(),fx:k=>{if(k==='gb')gemBoostT=Math.min(180,gemBoostT+30);if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='hole')holeCd=0;if(k==='orbit')orbitCd=0;if(k==='storm'){AB.storm.go();abCd.storm=AB.storm.cd}if(k==='over'){AB.over.go();abCd.over=AB.over.cd}},get ufo(){return ufo},art:{ICONS,icoH,ACH,medalSvg,skinSvg,SKINS},get bossT(){return bossT},set bossT(v){bossT=v},get adBusy(){return adBusy},get offEarn(){return offEarn},gemM:()=>gemM(),vcap:()=>vaultCap(),get hole(){return hole},get shower(){return shower}};
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}try{if(NP().Preferences){const loc=localStorage.getItem('shatter-v1');let ls=null;try{ls=loc?JSON.parse(loc):null}catch(e){}const r=nat('Preferences','get',{key:'shatter-v1'});if(r&&r.then)r.then(x=>{if(!x||!x.value)return;let ps=null;try{ps=JSON.parse(x.value)}catch(e){return}if(!ps||typeof ps!=='object')return;const newer=!ls||((+ps.saved||0)>(+ls.saved||0)+10000&&(+ps.total||0)>=(+ls.total||0));if(newer&&(+ps.total||0)>(+S.total||0)){noSave=true;localStorage.setItem('shatter-v1',x.value);location.reload()}})}}catch(e){}
- load(data);relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;requestAnimationFrame(frame)}
+ load(data);relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
