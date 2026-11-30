@@ -261,7 +261,8 @@ const comboMult=()=>1+Math.min(combo,comboCap(lv('combo')))*.02;
 const NP=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
 const nat=(pl,fn,arg)=>{try{const P=NP()[pl];if(P&&typeof P[fn]==='function'){const r=P[fn](arg);if(r&&r.catch)r.catch(()=>{});return r}}catch(e){}};
 const buzz=ms=>{if(!S.opt.hap)return;if(NP().Haptics){nat('Haptics','impact',{style:ms>=40?'HEAVY':ms>=15?'MEDIUM':'LIGHT'});return}try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-const gcScore=()=>nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.beststage',totalScoreAmount:S.best});
+const LB_ON=false;/* Game Center leaderboards come later, once there are enough players */
+const gcScore=()=>LB_ON&&nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.beststage',totalScoreAmount:S.best});
 const gcAch=id=>nat('CapacitorGameConnect','unlockAchievement',{achievementID:'rocknova.'+id});
 function nextUnlock(){const L=[...UPS.filter(u=>u.un).map(u=>[u.name,u.un]),...Object.values(AB).filter(a=>a.un).map(a=>[a.name,a.un]),['Supernova tab',40],['Expeditions',EXP_AT]];if(!S.st.novas)L.push(['Supernova',100]);let b=null;for(const x of L)if(x[1]>S.best&&(!b||x[1]<b[1]))b=x;return b}
 function tip(id,text){if(S.tut<3||S.tips[id])return;S.tips[id]=1;hint(text);clearTimeout(tip.t);tip.t=setTimeout(()=>{if($('hint').dataset.src===text)hint('')},4200)}
@@ -409,7 +410,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='53';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='54';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -1013,10 +1014,10 @@ const wkOn=()=>S.best>=40||S.st.novas>0;
 function wkCheck(){const k=wkKey();if(!S.wk||S.wk.k!==k)S.wk={k,base:Math.max(40,S.best),best:S.stage,got:0}}
 const wkT=()=>{const b=S.wk.base,t1=Math.max(20,Math.round(b*.5)),t2=Math.max(t1+5,Math.round(b*.8));return [t1,t2,Math.max(t2+5,b+5)]};
 const wkR=i=>{const v=vaultCap();return [Math.max(3,Math.round(v*.06)),Math.max(8,Math.round(v*.15)),Math.max(20,Math.round(v*.4))][i]};
-let gcWT=0;function gcW(now){if(!S.wk||!S.wk.best)return;const t=Date.now();if(!now&&t-gcWT<20000)return;gcWT=t;nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.weekly',totalScoreAmount:S.wk.best})}
+let gcWT=0;function gcW(now){if(!S.wk||!S.wk.best)return;const t=Date.now();if(!now&&t-gcWT<20000)return;gcWT=t;if(LB_ON)nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.weekly',totalScoreAmount:S.wk.best})}
 function wkAward(){const T=wkT();while(S.wk.got<3&&S.wk.best>=T[S.wk.got]){const r=wkR(S.wk.got);S.cores+=r;S.wk.got++;const n=S.wk.got;if(n===3)S.st.race++;setTimeout(()=>{banner(n===3?'RACE CHAMPION!':'RACE TIER '+n+'!');toast(`Weekly Rock Race: +${r} Star Cores`)},1000);aDirty=true}gcW();save()}
 function renderRace(){if(!wkOn()){$('race').innerHTML='';return}wkCheck();const T=wkT(),end=wkStart().getTime()+7*864e5,gc=!!NP().CapacitorGameConnect;
- $('race').innerHTML=`<div class="race"><div class="rh">${icoH('flag','#5ff2d6')}<div><b>Weekly Rock Race</b><small>Best stage this week: <span class="hi">${S.wk.best||'none yet'}</span> · resets in <span class="cd" data-end="${end}"></span></small></div></div><div class="rtiers">${T.map((t,i)=>`<div class="rt${S.wk.got>i?' got':''}"><em>Stage ${t}</em><span>+${wkR(i)} cores</span></div>`).join('')}</div>${gc?'<button class="restore" id="lbw">See this week\'s leaderboard</button>':''}</div>`;cdTick(true)}
+ $('race').innerHTML=`<div class="race"><div class="rh">${icoH('flag','#5ff2d6')}<div><b>Weekly Rock Race</b><small>Best stage this week: <span class="hi">${S.wk.best||'none yet'}</span> · resets in <span class="cd" data-end="${end}"></span></small></div></div><div class="rtiers">${T.map((t,i)=>`<div class="rt${S.wk.got>i?' got':''}"><em>Stage ${t}</em><span>+${wkR(i)} cores</span></div>`).join('')}</div>${gc&&LB_ON?'<button class="restore" id="lbw">See this week\'s leaderboard</button>':''}</div>`;cdTick(true)}
 /* ---------- 3-day events (Thursday to Saturday), rotating weekly ---------- */
 const EVS=[
  {id:'gold',name:'Gold Rush',ic:'goldrock',c:'#ffd84d',txt:'Gold rocks are 3× as common. Every gold chunk you smash scores a point.',skin:'gilded'},
