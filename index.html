@@ -62,6 +62,14 @@ button{font:inherit;color:inherit}
 @keyframes bn{0%{opacity:0;transform:scale(.4) rotate(-6deg)}14%{opacity:1;transform:scale(1.15) rotate(2deg)}28%{transform:scale(1) rotate(0)}75%{opacity:1}100%{opacity:0;transform:scale(1.05) translateY(-24px)}}
 .hint{position:absolute;left:74px;right:74px;bottom:calc(var(--vis,0px) + 62px);text-align:center;font:400 19px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);pointer-events:none;transition:opacity .5s}
 .hint[data-off="1"]{opacity:0}
+.coach{position:fixed;inset:0;pointer-events:none;z-index:8}.coach[hidden]{display:none}
+.cwrap{position:absolute;width:40px;height:48px;margin-left:-20px}.cwrap[data-up="1"]{transform:rotate(180deg)}
+.cwrap svg{width:40px;height:48px;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));animation:cbob .6s ease-in-out infinite alternate}
+@keyframes cbob{from{transform:translateY(-9px)}to{transform:translateY(0)}}
+.cbub{position:absolute;max-width:min(290px,calc(100vw - 20px));padding:9px 14px;border-radius:14px;background:linear-gradient(#3a1658,#1c0a2c);border:2px solid #ffd84d;box-shadow:0 0 0 2px #05060c,0 8px 22px rgba(0,0,0,.55);color:#fff;font:400 18px/1.2 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;text-align:center;text-shadow:0 2px 0 #000;text-wrap:balance}
+.cbub.pop{animation:cpop .35s cubic-bezier(.2,1.4,.4,1)}@keyframes cpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cwrap svg,.cbub.pop{animation:none}}
+
 .mute{flex:none;pointer-events:auto;width:40px;height:40px;margin:-4px 0 -4px -6px;border-radius:50%;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .mute svg{width:22px;height:22px}
 .warn{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,30,50,.4))}
@@ -518,6 +526,7 @@ button{font:inherit;color:inherit}
       <div class="tsub" id="tsub"></div>
     </div>
   </div>
+<div class="coach" id="coach" hidden aria-live="polite"><div class="cwrap" id="cwrap"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M13 3h14v20h9L20 45 4 23h9Z" fill="#ffd84d" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/><path d="M17 7v18" stroke="#fff6c2" stroke-width="3" stroke-linecap="round"/></svg></div><div class="cbub" id="cbub"></div></div>
   <section class="shop" id="shop">
     <div class="grab" id="grab" hidden><i></i></div>
     <div class="phead" id="phead"><b id="ptitle">Upgrades</b><button class="pclose" id="pclose" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></div>

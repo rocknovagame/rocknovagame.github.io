@@ -220,7 +220,7 @@ const QT=[
 /* ---------- state ---------- */
 const defSt=()=>({taps:0,crits:0,bosses:0,comets:0,maxCombo:0,novas:0,gold:0,tnt:0,haz:0,time:0,qall:0,ufo:0,shower:0,chest:0,storm:0,race:0,jack:0,j777:0});
 const defOpt=()=>({music:55,sfx:80,shake:true,hap:true,q:'auto',muted:false,flash:!matchMedia('(prefers-reduced-motion: reduce)').matches,buy:1,notif:false,sheet:true,autob:true,aim:true});
-const fresh=()=>({gems:0,total:0,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
+const fresh=()=>({gems:0,total:0,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
 let S=fresh(),RV={};
 const lv=id=>S.ups[id]||0, pk=id=>S.perks[id]||0;
 const novaML=(dc,dn)=>Math.log10(1+.1*(S.coresTotal+(dc||0)))+Math.log10(1+.1*pk('power'))+(S.st.novas+(dn||0))*0.0413927;
@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='46';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='47';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -454,7 +454,7 @@ function shatter(p){const i=pieces.indexOf(p);if(i<0)return;pieces.splice(i,1);S
  if(p.v==='rainbow'){float(p.x,p.y-p.r,'RAINBOW!','#ff9df0',30,1);startFrenzy(3)}
  if(p.v==='gold'){S.st.gold++;bump('gold');tip('gold','Golden rocks drop 8× gems');float(p.x,p.y-p.r,'GOLDEN!','#ffd84d',30,1)}
  spawnGems(p.x,p.y,baseGem(S.stage)*[0,1,2,4,15][p.cls]*gemM()*comboMult()*(frenLeft>0?2:1)*gm,2+p.cls*2+(gm>1?4:0),gm>1?2:null);
- if(S.tut===0&&p.cls>=3){S.tut=1;hint('Now smash the flying pieces!')}
+ if(S.tut===0&&p.cls>=3)S.tut=1;
  const kids=p.cls===4?4:p.cls===3?3:p.cls===2?2:0,kc=p.cls===4?2:p.cls-1,kr=p.r*(p.cls===4?.5:p.cls===3?.52:.6);
  for(let k=0;k<kids;k++){const a=k/kids*6.28+Math.random()*.8,v=150+Math.random()*130,roll=Math.random(),vv=roll<.008*luck()?'rainbow':roll<.033*luck()?'gold':(kc===1&&S.stage>=8&&roll<.033*luck()+.06)?'tnt':'',c=rock(p.x+Math.cos(a)*p.r*.35,p.y+Math.sin(a)*p.r*.35,kr,kc,stageH*(kc===2?.35:.15),vv);c.vx=Math.cos(a)*v+p.vx*.3;c.vy=Math.sin(a)*v+p.vy*.3;c.spawn=.4;pieces.push(c)}
  if(lv('shock')>0){const RR=p.r*2.6+40,kidsN=kids,old=pieces.slice(0,pieces.length-kidsN);ringFx(p.x,p.y,RR,'#b48bff',7);for(const q of old)if(q.hp>0&&Math.hypot(q.x-p.x,q.y-p.y)<RR+q.r)damage(q,p.max*shockP(lv('shock')),q.x,q.y,false,'shock')}
@@ -466,7 +466,7 @@ function stageClear(){const boss=isBoss(S.stage);clearing=true;bossT=0;if(S.stag
  spawnGems(W/2,CY,baseGem(S.stage)*(boss?25:5)*gemM(),boss?10:6);
  if(boss){S.st.bosses++;bump('boss');bossRelic();evPts('boss',3);if(S.st.bosses===3)setTimeout(notifAsk,2600)}bump('stage');
  banner(boss?'BOSS DOWN!':'CLEAR!');A('fanfare');A('warp');S.stage+=(S.stage<S.best*.5?(nm(300)?5:nm(150)?3:nm(75)?2:1):1);{const ob=S.best;S.best=Math.max(S.best,S.stage);if(S.best>ob)gcScore()}S.runBest=Math.max(S.runBest,S.stage);wkCheck();if(S.stage>S.wk.best){S.wk.best=S.stage;if(wkOn())wkAward()}clearT=.9;
- if(S.tut===1){S.tut=2;hint(navOn?'Tap Upgrades below to spend gems':'Spend gems on upgrades');setTab('up');if(navOn){const tb=document.querySelector('.tab[data-tab=up]');if(tb)tb.classList.add('pulse')}const c=$('u-pick');if(c)c.classList.add('pulse')}
+ if(S.tut===1){S.tut=2;setTab('up');if(navOn){const tb=document.querySelector('.tab[data-tab=up]');if(tb)tb.classList.add('pulse')}const c=$('u-pick');if(c)c.classList.add('pulse')}
  save()}
 function startFrenzy(extra){tip('fren','FRENZY! Every hit is a crit');frenLeft=frenDur(lv('fren'))+sbv('fren',0)+(extra||0);fren=0;banner('FRENZY!');A('fanfare');buzz(30);flashA=.35}
 function bomb(x,y){const R=Math.min(W,H)*.45;ringFx(x,y,R,'#ffd84d',10);ringFx(x,y,R*.6,'#ff4f9a',8);flashFx(x,y,R*1.4,'#ff8a2a',.35);sparks(x,y,30,'#ffd84d');if(S.opt.shake&&!RM){shake=14;zoom=.03}hstop(.07);A('boom',4);buzz(40);
@@ -523,7 +523,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();nat('CapacitorGameConnect','signIn');if(S.tut===0)hint('Tap the asteroid to crack it');if(offEarn>0)$('wb').hidden=false;else checkDaily()}
+function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();nat('CapacitorGameConnect','signIn');if(offEarn>0)$('wb').hidden=false;else checkDaily()}
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 let dlN=0;const dayGem=i=>baseGem(Math.max(S.stage,5))*25*i*gemM();
 function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login.last===k)return;const y=new Date();y.setDate(y.getDate()-1);dlN=S.login.last===dk(y)?S.login.streak+1:1;const d=(dlN-1)%7+1;
@@ -782,7 +782,7 @@ function refresh(){
  {const nx=S.tut>=3?nextUnlock():null,k=nx?nx[0]+nx[1]:'',el=$('nxu');if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=nx?`Next: <span class="nxn">${nx[0]}</span> at stage ${nx[1]}`:'';el.hidden=!nx}}
  if(zdS!==S.stage){zdS=S.stage;const pos=(S.stage-1)%5;$('zd').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<pos?'d':i===pos?'c':''}${i===4?' b':''}"></i>`).join('')}
  {const ev=evt(),e=$('evt');e.hidden=!ev||titleOn;if(ev)e.textContent=ev==='rush'?'Weekend Gem Rush ×2':'Comet Night (Wednesday)'}
- {const tv={shop:S.best>=3||Object.keys(S.iap).length>0,nova:S.best>=40||S.coresTotal>0,quest:S.best>=4||S.st.novas>0,ach:S.best>=3||achN()>0||Object.keys(S.iap).length>0,exp:expOn()};for(const k in tv){const el=document.querySelector('.tab[data-tab='+k+']');if(!el)continue;el.hidden=!tv[k];if(!tv[k]&&tab===k)setTab('up');if(tv[k]&&!S.unl[k]){S.unl[k]=1;if(k==='ach')S.unl.inv=1;if(!titleOn)toast(({shop:'New: the Store is open! Check out pickaxe skins.',nova:'New: Supernova unlocked! Reach stage 100 to use it.',quest:'New: Daily quests unlocked!',ach:'New: Inventory! Your pickaxes, relics and trophies are here.',exp:'New: Expeditions! Send a ship out to find relics.'})[k])}}}
+ {const tv={shop:S.best>=3||Object.keys(S.iap).length>0,nova:S.best>=40||S.coresTotal>0,quest:S.best>=4||S.st.novas>0,ach:S.best>=3||achN()>0||Object.keys(S.iap).length>0,exp:expOn()};for(const k in tv){const el=document.querySelector('.tab[data-tab='+k+']');if(!el)continue;el.hidden=!tv[k];if(!tv[k]&&tab===k)setTab('up');if(tv[k]&&!S.unl[k]&&S.coach.done&&performance.now()>unlNext){unlNext=performance.now()+3500;S.unl[k]=1;if(k==='ach')S.unl.inv=1;if(!titleOn)toast(({shop:'New: the Store is open! Check out pickaxe skins.',nova:'New: Supernova unlocked! Reach stage 100 to use it.',quest:'New: Daily quests unlocked!',ach:'New: Inventory! Your pickaxes, relics and trophies are here.',exp:'New: Expeditions! Send a ship out to find relics.'})[k])}}}
  if(S.unl.ach&&!S.unl.inv&&!titleOn){S.unl.inv=1;toast('Trophies, pickaxes and relics are now in Inventory.')}
  $('meter').classList.toggle('on',frenLeft>0);
  $('fbar').style.width=(frenLeft>0?frenLeft/frenDur(lv('fren'))*100:fren/fNeed()*100)+'%';
@@ -808,7 +808,7 @@ function refresh(){
  if(tab==='ach'&&aDirty){aDirty=false;renderInv()}
  if(tab==='exp'){if(expDirty){expDirty=false;renderExplore()}else exTick()}else if(now-lastSlow>800)exTick();
  if(now-lastSlow>800){lastSlow=now;ensureQuests();if(!titleOn)checkAch();unlockToasts();if(tab==='set')renderStats();if(tab==='quest'){const m=new Date();m.setHours(24,0,0,0);$('qreset').textContent='New quests in '+hm((m-Date.now())/1000)}}
- refreshAb();
+ refreshAb();coachTick();
  const it=titleOn?0:(bossT>0&&!clearing)?3:frenLeft>0?2:1;if(it!==inten){inten=it;A('setIntensity',it)}}
 
 /* ---------- bottom tab bar + full-screen panels ---------- */
@@ -836,7 +836,7 @@ const abOn=a=>a.ok?a.ok():S.best>=a.un,abCdOf=k=>AB[k].cd*Math.max(.3,1-.08*pk('
 for(const k in AB){$('ab-'+k).addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();A('init');if(titleOn||abCd[k]>0||!abOn(AB[k]))return;if(AB[k].go()===false)return;abCd[k]=abCdOf(k);buzz(40)})}
 function refreshAb(){for(const k in AB){const a=AB[k],b=$('ab-'+k),on=abOn(a);b.hidden=!on||titleOn;if(!on)continue;if(!S.unl['ab_'+k]){S.unl['ab_'+k]=1;if(!titleOn){toast('New ability: '+a.name+'! Tap it to use it.');tip('ab_'+k,'Tap '+a.name+' on the right!')}}
  const act=(k==='storm'&&stormT>0)||(k==='over'&&overT>0);b.style.setProperty('--p',String(Math.min(1,abCd[k]/abCdOf(k))));b.classList.toggle('ready',abCd[k]<=0);$('ab-'+k+'-t').textContent=act?'Active!':abCd[k]>0?Math.ceil(abCd[k])+'s':a.name}}
-function unlockToasts(){for(const u of UPS)if(u.un&&S.best>=u.un&&!S.unl['u_'+u.id]){S.unl['u_'+u.id]=1;if(!titleOn)toast('New upgrade unlocked: '+u.name+'!')}}
+function unlockToasts(){if(!S.coach.done)return;for(const u of UPS)if(u.un&&S.best>=u.un&&!S.unl['u_'+u.id]&&performance.now()>unlNext){unlNext=performance.now()+3500;S.unl['u_'+u.id]=1;if(!titleOn)toast('New upgrade unlocked: '+u.name+'!')}}
 
 /* ---------- store & in-app purchases ---------- */
 const TESTER=!!window.RN_TESTER;
@@ -1204,6 +1204,34 @@ window.claude?.hot?.snapshot?.(()=>S);
 
 let last=performance.now(),lastUI=0;
 let fc=0,errN=0,lagT=0;
+/* ---------- coach: first-session guidance (arrow + bubble) ---------- */
+let unlNext=0,coachK='',coachGS=0,coachGT=0;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
+function coachEl(el){if(!el||el.offsetParent===null)return null;const R=el.getBoundingClientRect();return R.width?{x:R.left+R.width/2,y:R.top+R.height/2,r:Math.min(R.width,R.height)/2}:null}
+function coachPlan(){
+ if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('tb').hidden)return null;
+ const sr=stageR||stage.getBoundingClientRect(),rk=p=>({x:sr.left+p.x,y:sr.top+p.y,r:p.r*.9});
+ const upOpen=tab==='up'&&(!navOn||navOpen),tabUp=document.querySelector('.tab[data-tab=up]');
+ if(S.tut===0)return!clearing&&pieces[0]?{k:'t0',t:'Tap the asteroid to crack it',pt:rk(pieces[0])}:null;
+ if(S.tut===1){if(clearing||!pieces.length)return null;let b=pieces[0],bd=1e9;for(const p of pieces){const d=Math.hypot(p.x-W/2,p.y-CY);if(d<bd){bd=d;b=p}}return{k:'t1',t:'Smash every piece. Each one drops gems',pt:rk(b)}}
+ if(S.tut===2){const c=plan(UPS.find(u=>u.id==='pick')).c;if(S.gems<c)return navOpen?null:{k:'t2a',t:`Clear stages to collect ${fmt(c)} gems for your first upgrade`,el:$('gemc')};
+  return upOpen?{k:'t2c',t:'Buy the Pickaxe. Every tap hits harder',el:$('u-pick')}:{k:'t2b',t:'You have enough gems! Tap Upgrades',el:tabUp}}
+ const C=S.coach;
+ if(!C.boss&&bossT>0&&!clearing&&!navOpen)return{k:'cb',t:'Boss! Break it before the timer runs out',el:$('btime')};
+ if(!C.goal)return navOpen||clearing?null:{k:'cg',t:'Fill the bar to clear the stage. A boss comes every 5 stages',el:$('stgbox')};
+ if(!C.drone){const d=UPS.find(u=>u.id==='drone');if(S.gems>=plan(d).c||upOpen&&coachK==='cd2')return upOpen?{k:'cd2',t:'Buy Laser drones. They keep mining, even while you are away',el:$('u-drone')}:{k:'cd1',t:'New upgrade ready! Tap Upgrades',el:tabUp}}
+ return null}
+function coachTick(){
+ if(S.tut>=3&&!S.coach.done){const C=S.coach,now=performance.now();
+  if(!C.goal){if(!coachGS){coachGS=S.stage;coachGT=now}else if(S.stage!==coachGS&&now-coachGT>4000)C.goal=1}
+  if(lv('drone')>0)C.drone=1;
+  if(isBoss(S.stage)&&bossT>0)C.bs=1;else if(C.bs&&!isBoss(S.stage))C.boss=1;
+  if(C.goal&&C.drone&&C.boss||S.best>=12){C.done=1;save()}}
+ const P=S.tut>=3&&S.coach.done?null:coachPlan(),T=P&&(P.pt||coachEl(P.el));
+ if(!T){if(!cEl.hidden){cEl.hidden=true;coachK=''}return}
+ cEl.hidden=false;if(P.k!==coachK){coachK=P.k;cBub.textContent=P.t;reanim(cBub,'pop')}
+ const vw=innerWidth,vh=innerHeight,up=T.y<vh*.45,tip=up?T.y+T.r+4:T.y-T.r-4;
+ cWrap.dataset.up=up?'1':'0';cWrap.style.left=T.x+'px';cWrap.style.top=(up?tip:tip-48)+'px';
+ const bw=cBub.offsetWidth,bh=cBub.offsetHeight;cBub.style.left=Math.max(10,Math.min(vw-bw-10,T.x-bw/2))+'px';cBub.style.top=Math.max(10,Math.min(vh-bh-10,up?tip+54:tip-54-bh))+'px'}
 function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,Math.max(0,(now-last)/1000));last=now;ft=ft*.95+raw*1000*.05;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
  if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(ft>25)Q=.55;else if(ft<18)Q=1;
  {if(S.opt.q==='low'){if(dprCap!==1.25){dprCap=1.25;size()}}else if(S.opt.q==='high'){if(dprCap!==2){dprCap=2;size()}}else if(dprCap===2&&!titleOn){lagT=ft>30?lagT+raw:Math.max(0,lagT-raw*2);if(lagT>4){dprCap=1.25;size()}}}
@@ -1223,7 +1251,7 @@ function load(data){let d=data&&typeof data.gems==='number'?data:null;
  if(!d)return;
  const f=fresh();S=Object.assign(f,d);const lvl=(o,list)=>{const r={};if(o&&typeof o==='object')for(const u of list){const v=Math.floor(+o[u.id]);if(isFinite(v)&&v>0)r[u.id]=Math.min(v,u.max>=999?u.max:u.max+(u.mx2||0)+(u.id==='drone'?40:20))}return r};S.ups=lvl(d.ups,UPS);S.perks=lvl(d.perks,PERKS);S.ach=d.ach&&typeof d.ach==='object'?d.ach:{};S.st=defSt();if(d.st&&typeof d.st==='object')for(const k in S.st){const v=+d.st[k];if(isFinite(v)&&v>=0)S.st[k]=v}S.opt=Object.assign(defOpt(),d.opt&&typeof d.opt==='object'?d.opt:{});if(!['auto','high','low'].includes(S.opt.q))S.opt.q='auto';for(const k of ['music','sfx'])S.opt[k]=Math.max(0,Math.min(100,+S.opt[k]||0));if(![1,10,'max'].includes(S.opt.buy))S.opt.buy=1;S.login=Object.assign({last:'',streak:0},d.login||{});S.tips=d.tips||{};S.unl=d.unl||{};
  for(const k of ['gems','total','cores','coresTotal','smashed']){const v=+S[k];S[k]=isFinite(v)&&v>=0?Math.min(v,1e300):0}const st3=v=>Math.min(1e6,Math.max(1,Math.floor(+v)||1));S.stage=st3(S.stage);S.best=Math.max(S.stage,st3(S.best));S.runBest=Math.max(S.stage,st3(S.runBest));S.tut=[0,1,2,3].includes(+S.tut)?+S.tut:3;
- const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};S.unl=obj(d.unl);S.tips=obj(d.tips);{const mig=o=>{const r={};for(const k in o)r[k.replace(/^shatter\./,'rocknova.')]=o[k];return r};d.iap=mig(obj(d.iap));d.cdmg=mig(obj(d.cdmg));const io=obj(d.iap);S.iap={};for(const p of PRODUCTS)if(p.type==='once'&&io[p.id]===true)S.iap[p.id]=true;const cd=obj(d.cdmg);S.cdmg={};for(const p of PRODUCTS)if(p.n&&cd[p.id])S.cdmg[p.id]=1}S.skin=SKINS.some(k=>k.id===d.skin)?d.skin:'classic';S.ach=obj(d.ach);const lg=obj(d.login);S.login={last:typeof lg.last==='string'?lg.last:'',streak:Math.max(0,Math.floor(+lg.streak)||0)};
+ const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};S.unl=obj(d.unl);S.tips=obj(d.tips);S.coach=d.coach&&typeof d.coach==='object'?obj(d.coach):(S.tut>=3?{done:1}:{});{const mig=o=>{const r={};for(const k in o)r[k.replace(/^shatter\./,'rocknova.')]=o[k];return r};d.iap=mig(obj(d.iap));d.cdmg=mig(obj(d.cdmg));const io=obj(d.iap);S.iap={};for(const p of PRODUCTS)if(p.type==='once'&&io[p.id]===true)S.iap[p.id]=true;const cd=obj(d.cdmg);S.cdmg={};for(const p of PRODUCTS)if(p.n&&cd[p.id])S.cdmg[p.id]=1}S.skin=SKINS.some(k=>k.id===d.skin)?d.skin:'classic';S.ach=obj(d.ach);const lg=obj(d.login);S.login={last:typeof lg.last==='string'?lg.last:'',streak:Math.max(0,Math.floor(+lg.streak)||0)};
  {const D=defOpt();for(const k of ['shake','hap','flash','notif','muted','sheet','autob','aim'])S.opt[k]=typeof S.opt[k]==='boolean'?S.opt[k]:D[k]}
  {const a=obj(d.ad);S.ad={gemUntil:Math.min(Date.now()+12*3600e3,Math.max(0,+a.gemUntil||0)),chest:typeof a.chest==='string'?a.chest:''};for(const k of ['vault','vgain']){const v=+d[k];S[k]=isFinite(v)&&v>0?Math.min(v,1e300):0}S.vfull=d.vfull?1:0;if(!S.vgain&&S.st.novas>0)S.vgain=coresFor(S.best)}
  {const ps=obj(d.pass);S.pass={until:Math.max(0,+ps.until||0),day:typeof ps.day==='string'?ps.day:''};S.offers={};const of=obj(d.offers);for(const k of ['boss','nova'])if(+of[k]>0)S.offers[k]=+of[k];const w=d.wk&&typeof d.wk==='object'?d.wk:null;S.wk=w&&typeof w.k==='string'?{k:w.k,base:Math.max(10,+w.base||10),best:Math.max(0,+w.best||0),got:Math.max(0,Math.min(3,w.got|0))}:null;const e=d.ev&&typeof d.ev==='object'?d.ev:null;S.ev=e&&typeof e.k==='string'?{k:e.k,pts:Math.max(0,+e.pts||0),got:Math.max(0,Math.min(5,e.got|0))}:null;S.evs={};const es=obj(d.evs);for(const k of ['gold','boss','ufo','met'])if(es[k])S.evs[k]=1;S.evSeen=typeof d.evSeen==='string'?d.evSeen:''}
