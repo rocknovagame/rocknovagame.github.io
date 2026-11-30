@@ -1200,7 +1200,7 @@ function save(force){if(noSave)return;const now=Date.now();if(force!==true&&now-
 function notifSchedule(){if(!S.opt.notif)return;const list=[];if(lv('drone')>0||pk('auto')>0)list.push({id:1,title:TR('Cargo hold full!'),body:TR('Your drones filled up on gems. Come collect them.'),schedule:{at:new Date(Date.now()+(8+4*pk('cargo'))*3600e3)}});const t=new Date();t.setDate(t.getDate()+1);t.setHours(10,0,0,0);list.push({id:2,title:TR('New daily quests'),body:TR('Fresh quests and your daily reward are waiting.'),schedule:{at:t}});{const n=nextEv();if(n&&n.at>Date.now()+3600e3)list.push({id:3,title:TR(n.e.name+' starts now!'),body:TR('A 3-day event with an exclusive pickaxe. Tap to jump in.'),schedule:{at:new Date(n.at+10*3600e3)}})}{const sl=S.ex&&S.ex.slots.filter(x=>x.end>Date.now()+60e3).sort((a,b)=>a.end-b.end)[0];if(sl)list.push({id:4,title:TR('Your ship is back!'),body:TR('Back from the '+TYPES[sl.z].n+' with loot. Tap to collect.'),schedule:{at:new Date(sl.end)}})}nat('LocalNotifications','schedule',{notifications:list})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save(true);notifSchedule();gcW(true)}else{IAP.refresh();nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3},{id:4}]});expDirty=true;if(hiddenAt){const away=(Date.now()-hiddenAt)/1000;hiddenAt=0;const e=offlineCalc(away);if(e>=1&&away>60){offEarn+=e;$('wbamt').textContent=fmt(offEarn);if(!titleOn)$('wb').hidden=false}else if(!titleOn)checkDaily()}last=performance.now()}});
 setInterval(()=>save(),5000);addEventListener('pagehide',()=>save(true));
-window.claude?.hot?.snapshot?.(()=>S);
+
 
 let last=performance.now(),lastUI=0;
 let fc=0,errN=0,lagT=0;
@@ -1308,5 +1308,5 @@ if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}try{if(NP().Preferences){const loc=localStorage.getItem('shatter-v1');let ls=null;try{ls=loc?JSON.parse(loc):null}catch(e){}const r=nat('Preferences','get',{key:'shatter-v1'});if(r&&r.then)r.then(x=>{if(!x||!x.value)return;let ps=null;try{ps=JSON.parse(x.value)}catch(e){return}if(!ps||typeof ps!=='object')return;const newer=!ls||((+ps.saved||0)>(+ls.saved||0)+10000&&(+ps.total||0)>=(+ls.total||0));if(newer&&(+ps.total||0)>(+S.total||0)){noSave=true;localStorage.setItem('shatter-v1',x.value);location.reload()}})}}catch(e){}
  load(data);relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+start({});
 }
