@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='51';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='52';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -841,7 +841,7 @@ function unlockToasts(){if(!S.coach.done)return;for(const u of UPS)if(u.un&&S.be
 /* ---------- store & in-app purchases ---------- */
 const TESTER=!!window.RN_TESTER;
 const testMode=()=>!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
-const RC_KEY='appl_REPLACE_WITH_REVENUECAT_PUBLIC_KEY';
+const RC_KEY='appl_JHoqAkwNahXteumnNICAuorRgME';
 const SKINS=[
  {id:'classic',name:'Classic',how:'free',txt:'Evolves as you upgrade',bt:'No bonus'},
  {id:'aurora',name:'Aurora',hl:'#c8fff4',hd:'#16947f',glow:'#5ff2d6',how:'ach',need:8,txt:'Earn 8 trophies',b:{gem:1.15},bt:'+15% gems'},
