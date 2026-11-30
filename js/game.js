@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='47';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='48';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -426,7 +426,7 @@ let qDirty=true,aDirty=true;
 function bump(k,v){if(!S.qd||!Array.isArray(S.qd.list))return;for(const q of S.qd.list)if(q.k===k&&!q.claimed){const np=k==='combo'?Math.max(q.p,v):q.p+(v||1);if(Math.min(q.n,np)!==q.p){q.p=Math.min(q.n,np);qDirty=true}}}
 
 /* ---------- game ---------- */
-function spawnStage(){if(S.stage<startStage()&&!ttFree){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage)}const s=S.stage,boss=isBoss(s),z=zone(s);type=TYPES[z];if(s%5>=3)preBg((z+1)%12);if(z!==curZone){curZone=z;makeBg(z);document.documentElement.style.setProperty('--acc',type.acc);A('setZone',z%8)}stageH=hpFor(s);
+function spawnStage(){if(S.stage<startStage()&&!ttFree){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage)}const s=S.stage,boss=isBoss(s),z=zone(s);type=TYPES[z];if(s%5>=3)preBg((z+1)%12);if(z!==curZone){curZone=z;makeBg(z);document.documentElement.style.setProperty('--acc',type.acc);document.documentElement.style.setProperty('--zn',ZB[z].neb[0]);A('setZone',z%8)}stageH=hpFor(s);
  const gold=!boss&&Math.random()<.04*luck()*(evIs('gold')?3:1)*(1+(RV.goldc||0)),chest=!boss&&!gold&&S.stage>=5&&Math.random()<.035*luck();
  const r=Math.max(24,Math.min(W,(PB-hudB)*1.1)*(boss?.27:.22)),p=rock(W/2,CY,r,boss?4:3,stageH*(boss?0.8:1),gold?'gold':chest?'chest':'');p.spawn=0;pieces=[p];hazards=[];
  ringFx(W/2,CY,r*1.6,type.acc,6);flashFx(W/2,CY,r*2.2,type.acc,.4);
@@ -532,7 +532,7 @@ function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login
  $('dl').hidden=false}
 $('dlok').addEventListener('click',()=>{A('init');const d=(dlN-1)%7+1;if(d===7){S.cores+=2;S.coresTotal+=2;toast('+2 Star Cores!')}else spawnGems(W/2,CY,dayGem(d),10);S.login={last:dayKey(),streak:dlN};$('dl').hidden=true;A('trophy');flashA=.25;save()});
 function audioOn(){A('init');A('setVolumes',{music:S.opt.music/100,sfx:S.opt.sfx/100});A('setMuted',!!S.opt.muted);A('setZone',Math.max(0,curZone)%8);A('startMusic');inten=-1}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.mute')||e.target.closest('.ab'))return;e.preventDefault();if(titleOn){startGame();A('fanfare');return}A('init');const b=stageR||stage.getBoundingClientRect();hit(e.clientX-b.left,e.clientY-b.top)});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.mute')||e.target.closest('.ab'))return;e.preventDefault();if(titleOn){startGame();A('fanfare');return}if(intro){if(performance.now()-intro.at<400)return;intro=null}A('init');const b=stageR||stage.getBoundingClientRect();hit(e.clientX-b.left,e.clientY-b.top)});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>';
 const muteIco=()=>{$('mute').innerHTML=SPK+(S.opt.muted?'<path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>');$('mute').setAttribute('aria-label',S.opt.muted?'Unmute sound':'Mute sound')};
@@ -560,7 +560,7 @@ function update(dt,t){
  if(clearT>0){clearT-=dt;if(clearT<=0&&clearing&&novaT<=0)spawnStage()}
  const live=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('wb').hidden&&$('dl').hidden&&$('tb').hidden&&$('nx').hidden&&$('ns').hidden,bossLive=live&&!navOpen;
  if(bossT>0&&bossLive){bossT-=dt;if(bossT<=0){for(const p of pieces){debris(p.x,p.y,8,true);smoke(p.x,p.y,4,p.r)}pieces=[];hazards=[];clearing=true;banner('ESCAPED!');S.stage=Math.max(1,S.stage-1);clearT=1.2;toast('The boss got away. Upgrade and try again.');offerStart('boss')}}
- if(bossT>0&&bossLive){const b=pieces.find(p=>p.cls===4)||pieces[0];if(b){hazT-=dt;if(hazT<=0){const loop=Math.floor((S.stage-1)/40);hazT=Math.max(1.5,4.2-loop*.3-zone(S.stage)*.1)+Math.random()*1.2;tip('haz','Tap the meteors before they hit you!');hazards.push({x:b.x,y:b.y,sx:b.x,sy:b.y,tx:W*(.15+Math.random()*.7),ty:hudB+(PB-hudB)*(.2+Math.random()*.6),t:0,dur:2.6,r:10});ringFx(b.x,b.y,b.r*1.3,'#ff2a3a',4)}}}
+ if(bossT>0&&bossLive){const b=pieces.find(p=>p.cls===4)||pieces[0];if(b){hazT-=dt;if(hazT<=0){const loop=Math.floor((S.stage-1)/40);hazT=Math.max(1.5,4.2-loop*.3-zone(S.stage)*.1)+Math.random()*1.2;hazards.push({x:b.x,y:b.y,sx:b.x,sy:b.y,tx:W*(.15+Math.random()*.7),ty:hudB+(PB-hudB)*(.2+Math.random()*.6),t:0,dur:2.6,r:10});ringFx(b.x,b.y,b.r*1.3,'#ff2a3a',4)}}}
  for(let i=hazards.length-1;i>=0;i--){const h=hazards[i];if(!bossLive)break;h.t+=dt;const k=Math.min(1,h.t/h.dur),e=1-(1-k)*(1-k);h.x=h.sx+(h.tx-h.sx)*e;h.y=h.sy+(h.ty-h.sy)*e;h.r=10+34*k*k;if(Math.random()<.5)glowP(h.x,h.y,(Math.random()-.5)*30,(Math.random()-.5)*30,h.r*.8,'#ff6a1f',.35);
   if(k>=1){hazards.splice(i,1);crackScreen(h.x,h.y);if(S.opt.shake&&!RM){shake=18;zoom=.04}flashR=.55;hstop(.08);bossT=Math.max(.5,bossT-2);float(h.x,h.y,'-2s','#ff2a3a',34,1);A('hazard');buzz(80)}}
  for(let i=scr.length-1;i>=0;i--){scr[i].t+=dt;if(scr[i].t>2.2)scr.splice(i,1)}
@@ -594,9 +594,9 @@ function update(dt,t){
   hole.acc+=dt;if(hole.acc>.25){hole.acc-=.25;for(const p of pieces.slice()){if(Math.hypot(hole.x-p.x,hole.y-p.y)<hole.r*3+p.r)damage(p,tapD(lv('pick'))*novaM()*sbv('tap',1)*bossM()*1.2*(1+.3*lv('hole')),p.x,p.y,false,'hole')}}
   if(Math.random()<.7*Q){const a=Math.random()*6.28,d0=hole.r*(2+Math.random()*1.5);glowP(hole.x+Math.cos(a)*d0,hole.y+Math.sin(a)*d0,-Math.cos(a)*d0*1.6-Math.sin(a)*80,-Math.sin(a)*d0*1.6+Math.cos(a)*80,6+Math.random()*5,Math.random()<.5?'#b48bff':'#ffb43d',.6)}
   if(hole.t>=hole.dur){ringFx(hole.x,hole.y,hole.r*4,'#b48bff',8);hole=null;holeCd=holeT(lv('hole'))}}
- if(live&&!ufo&&S.best>=6&&!isBoss(S.stage)){ufoNext-=dt*(evIs('ufo')?3:1);if(ufoNext<=0){const l=Math.random()<.5,sx=l?-70:W+70;ufo={x:sx,y:hudB+10,sx,sy:hudB+10,hx:W*(.25+Math.random()*.5),hy:hudB+40+(PB-hudB)*.1,st:'in',t:0,hp:6,max:6,fl:0};banner('UFO!');tip('ufo','Shoot down the UFO for a big bounty!');A('comet')}}
+ if(live&&!ufo&&S.best>=6&&!isBoss(S.stage)){ufoNext-=dt*(evIs('ufo')?3:1);if(ufoNext<=0){const l=Math.random()<.5,sx=l?-70:W+70;ufo={x:sx,y:hudB+10,sx,sy:hudB+10,hx:W*(.25+Math.random()*.5),hy:hudB+40+(PB-hudB)*.1,st:'in',t:0,hp:6,max:6,fl:0};banner('UFO!');A('comet')}}
  if(ufo&&live){ufo.t+=dt;ufo.fl*=Math.exp(-dt*10);if(ufo.st==='in'){const k=Math.min(1,ufo.t/1.4),e=1-Math.pow(1-k,3);ufo.x=ufo.sx+(ufo.hx-ufo.sx)*e;ufo.y=ufo.sy+(ufo.hy-ufo.sy)*e;if(k>=1){ufo.st='hover';ufo.t=0}}else if(ufo.st==='hover'){ufo.x=ufo.hx+Math.sin(ufo.t*1.6)*45;ufo.y=ufo.hy+Math.sin(ufo.t*3.1)*8;if(ufo.t>8){ufo.st='out';ufo.t=0}}else{ufo.y-=280*dt;ufo.x+=Math.sin(ufo.t*6)*4;if(ufo.y<-90){ufo=null;ufoNext=150+Math.random()*90;toast('The UFO got away!')}}}
- if(live&&S.best>=4&&!isBoss(S.stage)&&showerT<=0){showerNext-=dt*(evIs('met')?1.5:1);if(showerNext<=0){showerT=8;showerNext=160+Math.random()*90;banner('METEOR SHOWER!');tip('shower','Tap the shooting meteors for gems!')}}
+ if(live&&S.best>=4&&!isBoss(S.stage)&&showerT<=0){showerNext-=dt*(evIs('met')?1.5:1);if(showerNext<=0){showerT=8;showerNext=160+Math.random()*90;banner('METEOR SHOWER!')}}
  if(showerT>0&&live){showerT-=dt;showerAcc+=dt;while(showerAcc>.28){showerAcc-=.28;const l=Math.random()<.5;shower.push({x:l?-20:W+20,y:hudB+Math.random()*(PB-hudB)*.45,vx:(l?1:-1)*(160+Math.random()*120),vy:110+Math.random()*120,r:9+Math.random()*6,t:0})}}
  for(let i=shower.length-1;i>=0;i--){const m=shower[i];if(live){m.x+=m.vx*dt;m.y+=m.vy*dt;m.t+=dt;if(Math.random()<.5*Q)glowP(m.x,m.y,-m.vx*.1,-m.vy*.1,m.r*.9,type.acc,.35)}if(m.x<-60||m.x>W+60||m.y>PB+40)shower.splice(i,1)}
  if(type.storm&&live){bgBoltT-=dt;if(bgBoltT<=0){bgBoltT=1.5+Math.random()*3.5;const x=Math.random()*W;bolt(x,-10,x+(Math.random()-.5)*140,hudB+Math.random()*(PB-hudB)*.7,'#bfe9ff',2.2,.32,true);flashA=Math.max(flashA,.1)}}
@@ -609,7 +609,7 @@ function update(dt,t){
  for(let i=gemsF.length-1;i>=0;i--){const g=gemsF[i];g.t+=dt;if(g.t<.35){g.x+=g.vx*dt;g.y+=g.vy*dt;g.vx*=Math.exp(-5*dt);g.vy*=Math.exp(-5*dt);g.sx=g.x;g.sy=g.y}
   else{const k=Math.min(1,(g.t-.35)/.4),e=k*k;g.x=g.sx+(gemT.x-g.sx)*e;g.y=g.sy+(gemT.y-g.sy)*e-Math.sin(k*3.14)*40;if(Q>.8&&Math.random()<.4)glowP(g.x,g.y,0,0,10,GEMS[g.c][0],.3);
    if(k>=1){S.gems=Math.min(1e300,S.gems+g.val);S.total=Math.min(1e300,S.total+g.val);A('ping');gemsF.splice(i,1);const c=$('gemc');c.style.setProperty('--gc',GEMS[g.c][0]);c.classList.add('pop');clearTimeout(c.t);c.t=setTimeout(()=>c.classList.remove('pop'),90)}}}
- if(live){cometNext-=dt;if(!comet&&cometNext<=0){tip('comet','Catch the golden comet!');const l=Math.random()<.5;comet={x:l?-30:W+30,y:hudB+(PB-hudB)*(.1+Math.random()*.45),vx:(l?1:-1)*W/4.5,vy:(Math.random()-.5)*30}}}
+ if(live){cometNext-=dt;if(!comet&&cometNext<=0){const l=Math.random()<.5;comet={x:l?-30:W+30,y:hudB+(PB-hudB)*(.1+Math.random()*.45),vx:(l?1:-1)*W/4.5,vy:(Math.random()-.5)*30}}}
  if(comet&&live){comet.x+=comet.vx*dt;comet.y+=comet.vy*dt;for(let j=0;j<2;j++)glowP(comet.x,comet.y+(Math.random()-.5)*10,-comet.vx*.15+(Math.random()-.5)*30,(Math.random()-.5)*30,14+Math.random()*12,Math.random()<.5?'#ffd84d':'#ff4f9a',.5);if(comet.x<-60||comet.x>W+60){comet=null;cometNext=(40+Math.random()*40)/luck()/(evt()==='comet'?3:1)/sbv('comet',1)}}
  const sp=frenLeft>0?4:1+warp*20;for(const d of dust){d.x-=d.z*12*sp*dt;if(d.x<0){d.x=W;d.y=Math.random()*H}}
  for(const f of far){f.x-=f.v*dt;f.rot+=f.vr*dt;if(f.x<-f.r*2){f.x=W+f.r*2;f.y=H*(.15+Math.random()*.75)}}
@@ -1158,7 +1158,7 @@ $('p-ach').addEventListener('click',e=>{const sg=e.target.closest('[data-inv]');
 
 /* ---------- jackpot rock: a rare slot-machine geode, about every 45s ---------- */
 const jackOn=()=>S.best>=12&&(lv('drone')>=3||S.st.novas>0);
-function jackSpawn(){const l=Math.random()<.5;jack={x:l?-40:W+40,y:hudB+(PB-hudB)*(.18+Math.random()*.4),vx:(l?1:-1)*W/8.5,t:0,r:Math.max(22,Math.min(W,PB-hudB)*.065)};banner('JACKPOT ROCK!');tip('jack','Tap the jackpot rock before it drifts away!');A('comet')}
+function jackSpawn(){const l=Math.random()<.5;jack={x:l?-40:W+40,y:hudB+(PB-hudB)*(.18+Math.random()*.4),vx:(l?1:-1)*W/8.5,t:0,r:Math.max(22,Math.min(W,PB-hudB)*.065)};banner('JACKPOT ROCK!');A('comet')}
 function jackHit(){const j=jack;jack=null;jackNext=38+Math.random()*20;S.st.jack=(S.st.jack||0)+1;A('tnt');buzz(40);hstop(.07);ringFx(j.x,j.y,90,'#ffc23d',8);flashFx(j.x,j.y,140,'#ff9a2a',.35);sparks(j.x,j.y,30,'#ffd84d');sparks(j.x,j.y,16,'#ff4fd0');
  const x=Math.random();const out=x<.01?'mega':x<.1?'core':x<.38?'gem':'rush';
  const S7=[0,0,0];if(out==='mega')S7.fill(0);else if(out==='gem')S7.fill(1);else if(out==='core')S7.fill(2);else{S7[0]=0;S7[1]=0;S7[2]=1+Math.floor(Math.random()*2)}
@@ -1205,14 +1205,14 @@ window.claude?.hot?.snapshot?.(()=>S);
 let last=performance.now(),lastUI=0;
 let fc=0,errN=0,lagT=0;
 /* ---------- coach: first-session guidance (arrow + bubble) ---------- */
-let unlNext=0,coachK='',coachGS=0,coachGT=0;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
+let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,cX=0,cY=0,cUp=0,cLast=0,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
 function coachEl(el){if(!el||el.offsetParent===null)return null;const R=el.getBoundingClientRect();return R.width?{x:R.left+R.width/2,y:R.top+R.height/2,r:Math.min(R.width,R.height)/2}:null}
 function coachPlan(){
  if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('tb').hidden)return null;
  const sr=stageR||stage.getBoundingClientRect(),rk=p=>({x:sr.left+p.x,y:sr.top+p.y,r:p.r*.9});
  const upOpen=tab==='up'&&(!navOn||navOpen),tabUp=document.querySelector('.tab[data-tab=up]');
  if(S.tut===0)return!clearing&&pieces[0]?{k:'t0',t:'Tap the asteroid to crack it',pt:rk(pieces[0])}:null;
- if(S.tut===1){if(clearing||!pieces.length)return null;let b=pieces[0],bd=1e9;for(const p of pieces){const d=Math.hypot(p.x-W/2,p.y-CY);if(d<bd){bd=d;b=p}}return{k:'t1',t:'Smash every piece. Each one drops gems',pt:rk(b)}}
+ if(S.tut===1){if(clearing||!pieces.length)return null;if(!pieces.includes(coachP)){let bd=1e9;for(const p of pieces){const d=Math.hypot(p.x-W/2,p.y-CY);if(d<bd){bd=d;coachP=p}}}const b=coachP;return{k:'t1',t:'Smash every piece. Each one drops gems',pt:rk(b)}}
  if(S.tut===2){const c=plan(UPS.find(u=>u.id==='pick')).c;if(S.gems<c)return navOpen?null:{k:'t2a',t:`Clear stages to collect ${fmt(c)} gems for your first upgrade`,el:$('gemc')};
   return upOpen?{k:'t2c',t:'Buy the Pickaxe. Every tap hits harder',el:$('u-pick')}:{k:'t2b',t:'You have enough gems! Tap Upgrades',el:tabUp}}
  const C=S.coach;
@@ -1220,23 +1220,41 @@ function coachPlan(){
  if(!C.goal)return navOpen||clearing?null:{k:'cg',t:'Fill the bar to clear the stage. A boss comes every 5 stages',el:$('stgbox')};
  if(!C.drone){const d=UPS.find(u=>u.id==='drone');if(S.gems>=plan(d).c||upOpen&&coachK==='cd2')return upOpen?{k:'cd2',t:'Buy Laser drones. They keep mining, even while you are away',el:$('u-drone')}:{k:'cd1',t:'New upgrade ready! Tap Upgrades',el:tabUp}}
  return null}
+function introOK(){return S.tut>=3&&!titleOn&&novaT<=0&&!adBusy&&!ofrOpen&&!(navOn&&navOpen)&&$('wb').hidden&&$('dl').hidden&&$('nx').hidden&&$('ns').hidden&&$('tb').hidden}
+function introTick(){
+ if(intro){if(!intro.g()){intro=null;return false}return true}
+ if(!introOK())return false;
+ const T=S.tips,on=o=>o&&o.x>50&&o.x<W-50&&o.y>hudB,q=(id,t,g)=>{if(intro||T[id]||!g())return;T[id]=1;intro={id,t,g,at:performance.now()};save()};
+ if(on(comet))q('comet','Golden comet! Tap it for a frenzy, a gem burst or a drone swarm',()=>comet&&{x:comet.x,y:comet.y,r:30});
+ if(ufo&&ufo.st==='hover')q('ufo',`UFO! Tap it ${ufo.max} times to shoot it down for a big gem bounty`,()=>ufo&&{x:ufo.x,y:ufo.y,r:42});
+ {const h=hazards.find(h=>h.t>.8);if(h)q('haz','The boss throws meteors! Tap them. Each one that lands costs 2 seconds',()=>hazards.includes(h)&&{x:h.x,y:h.y,r:h.r+8})}
+ {const m=shower.find(on);if(m)q('shower','Meteor shower! Tap the meteors for gems',()=>shower.includes(m)&&{x:m.x,y:m.y,r:m.r+10})}
+ if(on(jack))q('jack','Jackpot rock! Tap it before it drifts away to spin for gems or Star Cores',()=>jack&&{x:jack.x,y:jack.y,r:jack.r+6});
+ return!!intro}
 function coachTick(){
  if(S.tut>=3&&!S.coach.done){const C=S.coach,now=performance.now();
   if(!C.goal){if(!coachGS){coachGS=S.stage;coachGT=now}else if(S.stage!==coachGS&&now-coachGT>4000)C.goal=1}
   if(lv('drone')>0)C.drone=1;
   if(isBoss(S.stage)&&bossT>0)C.bs=1;else if(C.bs&&!isBoss(S.stage))C.boss=1;
   if(C.goal&&C.drone&&C.boss||S.best>=12){C.done=1;save()}}
- const P=S.tut>=3&&S.coach.done?null:coachPlan(),T=P&&(P.pt||coachEl(P.el));
+ let P=null,T=null;const sr=stageR||stage.getBoundingClientRect();
+ if(intro){const o=introOK()&&intro.g();if(o){P={k:'i_'+intro.id,t:intro.t};T={x:sr.left+o.x,y:sr.top+o.y,r:o.r}}}
+ else{P=S.tut>=3&&S.coach.done?null:coachPlan();T=P&&(P.pt||coachEl(P.el))}
+ const hold=!!(T&&intro);if(cEl.classList.contains('hold')!==hold)cEl.classList.toggle('hold',hold);
  if(!T){if(!cEl.hidden){cEl.hidden=true;coachK=''}return}
+ const now=performance.now(),fd=Math.min(.1,(now-cLast)/1000);cLast=now;
+ const vw=innerWidth,vh=innerHeight,nw=P.k!==coachK||cEl.hidden;
  cEl.hidden=false;if(P.k!==coachK){coachK=P.k;cBub.textContent=P.t;reanim(cBub,'pop')}
- const vw=innerWidth,vh=innerHeight,up=T.y<vh*.45,tip=up?T.y+T.r+4:T.y-T.r-4;
- cWrap.dataset.up=up?'1':'0';cWrap.style.left=T.x+'px';cWrap.style.top=(up?tip:tip-48)+'px';
- const bw=cBub.offsetWidth,bh=cBub.offsetHeight;cBub.style.left=Math.max(10,Math.min(vw-bw-10,T.x-bw/2))+'px';cBub.style.top=Math.max(10,Math.min(vh-bh-10,up?tip+54:tip-54-bh))+'px'}
+ if(nw){cX=T.x;cY=T.y;cUp=T.y<vh*.45}else{const k=1-Math.exp(-fd*9);cX+=(T.x-cX)*k;cY+=(T.y-cY)*k;if(cUp&&cY>vh*.52)cUp=false;else if(!cUp&&cY<vh*.38)cUp=true}
+ if(hold){cEl.style.setProperty('--hx',T.x+'px');cEl.style.setProperty('--hy',T.y+'px');cEl.style.setProperty('--hr',(T.r+18)+'px')}
+ const up=cUp,tip=up?cY+T.r+4:cY-T.r-4;
+ cWrap.dataset.up=up?'1':'0';cWrap.style.left=cX+'px';cWrap.style.top=(up?tip:tip-48)+'px';
+ const bw=cBub.offsetWidth,bh=cBub.offsetHeight;cBub.style.left=Math.max(10,Math.min(vw-bw-10,cX-bw/2))+'px';cBub.style.top=Math.max(10,Math.min(vh-bh-10,up?tip+54:tip-54-bh))+'px'}
 function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,Math.max(0,(now-last)/1000));last=now;ft=ft*.95+raw*1000*.05;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
  if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(ft>25)Q=.55;else if(ft<18)Q=1;
  {if(S.opt.q==='low'){if(dprCap!==1.25){dprCap=1.25;size()}}else if(S.opt.q==='high'){if(dprCap!==2){dprCap=2;size()}}else if(dprCap===2&&!titleOn){lagT=ft>30?lagT+raw:Math.max(0,lagT-raw*2);if(lagT>4){dprCap=1.25;size()}}}
  if(!S.opt.shake){shake=0;zoom=0}
- let dt=raw;if(hs>0){hs-=raw;dt=raw*.08}if(hsCd>0)hsCd-=raw;
+ let dt=raw;if(hs>0){hs-=raw;dt=raw*.08}if(hsCd>0)hsCd-=raw;if(introTick())dt=0;
  if(!titleOn)S.st.time+=raw;
  if(fc%30===0||layoutDirty){layoutDirty=false;const a=$('gemi').getBoundingClientRect(),b=stage.getBoundingClientRect();stageR=b;gemT={x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2};const sb=$('stgbox').getBoundingClientRect();hudB=Math.min(H*.3,sb.bottom-b.top);tabsH=navOn?tabsEl.offsetHeight:0}
  {const v=navOn?tabsH:0;if(Math.abs(v-VIS)>.5){VIS=v;appEl.style.setProperty('--vis',v+'px');appEl.style.setProperty('--tabh',v+'px')}}
@@ -1262,7 +1280,7 @@ function load(data){let d=data&&typeof data.gems==='number'?data:null;
  const away=(Date.now()-(+d.saved||Date.now()))/1000,earn=offlineCalc(away);if(earn>=1&&away>60){offEarn=earn;$('wbamt').textContent=fmt(earn)}
  if(pk('start')&&S.stage===startStage()&&!Object.keys(S.ups).length&&S.hsRun!==S.st.novas&&S.gems<hsGems(1,S.stage)*.05)giveHS(1,S.stage);
  $('tsub').textContent=S.best>1?`Best stage ${S.best}${S.coresTotal?` · ${fmt(S.coresTotal)} star cores`:''}`:''}
-if(location.hash==='#qa')window.__sh={get hs(){return hs},get dprCap(){return dprCap},dmgB,look:m=>{LOOK=m;try{localStorage.setItem('rn-look',m)}catch(e){}makeBg(Math.max(0,curZone));size()},get S(){return S},strings:()=>{const o=[];const P=x=>o.push(x);for(const k in RKF){for(const v of [.08,.5,2,1])P(RKF[k](v));P(RKF[k](.1)+' per level');P('Next level: '+RKF[k](.2));P('Set bonus: '+RKF[k](.3));P('✓ Set bonus: '+RKF[k](.3))}
+if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')cometNext=0;if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='jack')jackNext=0},get intro(){return intro&&intro.id},goto:n=>{S.stage=n;S.runBest=n;pieces=[];hazards=[];bossT=0;clearing=false;spawnStage()},get ents(){return {comet:comet&&[comet.x|0,comet.y|0],cn:cometNext|0,ufo:ufo&&ufo.st,un:ufoNext|0,jack:jack&&(jack.x|0),jn:jackNext|0,sh:shower.length,sn:showerNext|0,W,hudB:hudB|0,ofr:ofrOpen,ad:adBusy,cl:clearing,nav:navOpen}},get dprCap(){return dprCap},dmgB,look:m=>{LOOK=m;try{localStorage.setItem('rn-look',m)}catch(e){}makeBg(Math.max(0,curZone));size()},get S(){return S},strings:()=>{const o=[];const P=x=>o.push(x);for(const k in RKF){for(const v of [.08,.5,2,1])P(RKF[k](v));P(RKF[k](.1)+' per level');P('Next level: '+RKF[k](.2));P('Set bonus: '+RKF[k](.3));P('✓ Set bonus: '+RKF[k](.3))}
  RSETS.forEach(st=>{P(st.n+' set');P('Set bonus (all 4 '+st.n+' relics): '+RKF[st.k](st.v));P('Finds more '+st.n+' relics')});
  for(const u of UPS){P(u.name);for(const L of [0,1,5,20])P(u.eff(L));P(u.eff(0)+' → '+u.eff(1));P(u.eff(3)+' → '+u.eff(4))}
  for(const u of PERKS){P(u.name);P(PDESC[u.id]);for(const L of [0,1,3])P(u.eff(L));P(u.eff(0)+' → '+u.eff(1));P(u.eff(2)+' → '+u.eff(3))}
