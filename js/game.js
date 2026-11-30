@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='49';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='50';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -1205,7 +1205,7 @@ window.claude?.hot?.snapshot?.(()=>S);
 let last=performance.now(),lastUI=0;
 let fc=0,errN=0,lagT=0;
 /* ---------- coach: first-session guidance (arrow + bubble) ---------- */
-let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,cUp=0,cBT=0,cBW=0,cBH=0,cBX=-1,cBY=-1,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
+let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,coachKT=0,cThru=false,cUp=0,cBT=0,cBW=0,cBH=0,cBX=-1,cBY=-1,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
 function coachEl(el){if(!el||el.offsetParent===null)return null;const R=el.getBoundingClientRect();return R.width?{x:R.left+R.width/2,y:R.top+R.height/2,r:Math.min(R.width,R.height)/2}:null}
 function coachPlan(){
  if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('tb').hidden)return null;
@@ -1236,6 +1236,7 @@ function coachTick(){
   if(!C.goal){if(!coachGS){coachGS=S.stage;coachGT=now}else if(S.stage!==coachGS&&now-coachGT>4000)C.goal=1}
   if(lv('drone')>0)C.drone=1;
   if(isBoss(S.stage)&&bossT>0)C.bs=1;else if(C.bs&&!isBoss(S.stage))C.boss=1;
+  if((coachK==='cg'||coachK==='cb')&&!cEl.hidden&&now-coachKT>5000){if(coachK==='cg')C.goal=1;else C.boss=C.bs=1;save()}
   if(C.goal&&C.drone&&C.boss||S.best>=12){C.done=1;save()}}
  let P=null,T=null;const sr=stageR||stage.getBoundingClientRect();
  if(intro){const o=introOK()&&intro.g();if(o){P={k:'i_'+intro.id,t:intro.t};T={x:sr.left+o.x,y:sr.top+o.y,r:o.r}}}
@@ -1243,7 +1244,7 @@ function coachTick(){
  const hold=!!(T&&intro);if(cEl.classList.contains('hold')!==hold)cEl.classList.toggle('hold',hold);
  if(!T){if(!cEl.hidden){cEl.hidden=true;coachK=''}return}
  const vw=innerWidth,vh=innerHeight,nw=P.k!==coachK||cEl.hidden,mv=!!P.pt;
- cEl.hidden=false;if(P.k!==coachK){coachK=P.k;cBub.textContent=P.t;cBub.style.left='0px';reanim(cBub,'pop');cBW=cBub.offsetWidth;cBH=cBub.offsetHeight}
+ cEl.hidden=false;if(P.k!==coachK){coachK=P.k;coachKT=performance.now();cBub.textContent=P.t;cBub.style.left='0px';reanim(cBub,'pop');cBW=cBub.offsetWidth;cBH=cBub.offsetHeight}
  if(nw)cUp=T.y<vh*.45;else if(cUp&&T.y>vh*.55)cUp=false;else if(!cUp&&T.y<vh*.35)cUp=true;
  if(hold){cEl.style.setProperty('--hx',T.x+'px');cEl.style.setProperty('--hy',T.y+'px');cEl.style.setProperty('--hr',(T.r+18)+'px')}
  const up=cUp,tip=up?T.y+T.r+4:T.y-T.r-4,ay=up?tip:tip-48;
@@ -1254,6 +1255,8 @@ function coachTick(){
   bx=(vw-cBW)/2;by=cBT?top:bot}
  else{bx=T.x-cBW/2;by=up?tip+54:tip-54-cBH}
  bx=Math.max(10,Math.min(vw-cBW-10,bx));by=Math.max(10,Math.min(vh-cBH-10,by));
+ {let th=false;if(!hold){const L=bx-sr.left,Tp=by-sr.top,R=L+cBW,B=Tp+cBH,ov=o=>o&&o.x+o.r>L&&o.x-o.r<R&&o.y+o.r>Tp&&o.y-o.r<B;for(const q of pieces)if(ov(q)){th=true;break}if(!th)th=ov(jack)||ov(comet&&{x:comet.x,y:comet.y,r:26})||ov(ufo&&{x:ufo.x,y:ufo.y,r:40})}
+  if(th!==cThru){cThru=th;cBub.classList.toggle('thru',th)}}
  if(nw||Math.abs(bx-cBX)>.5||Math.abs(by-cBY)>.5){cBX=bx;cBY=by;cBub.style.left=bx.toFixed(1)+'px';cBub.style.top=by.toFixed(1)+'px'}}
 function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,Math.max(0,(now-last)/1000));last=now;ft=ft*.95+raw*1000*.05;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
  if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(ft>25)Q=.55;else if(ft<18)Q=1;

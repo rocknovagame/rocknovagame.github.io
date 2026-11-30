@@ -67,7 +67,7 @@ button{font:inherit;color:inherit}
 .cwrap svg{width:40px;height:48px;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));animation:cbob .6s ease-in-out infinite alternate}
 @keyframes cbob{from{transform:translateY(-9px)}to{transform:translateY(0)}}
 .cbub{position:absolute;max-width:min(290px,calc(100vw - 20px));padding:9px 14px;border-radius:14px;background:linear-gradient(color-mix(in srgb,var(--zn) 34%,#303034),color-mix(in srgb,var(--zn) 24%,#161619));border:2px solid #ffd84d;box-shadow:0 0 0 2px #05060c,0 8px 22px rgba(0,0,0,.55);color:#fff;font:400 18px/1.2 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;text-align:center;text-shadow:0 2px 0 #000;text-wrap:balance}
-.cbub.pop{animation:cpop .35s cubic-bezier(.2,1.4,.4,1)}@keyframes cpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.cbub.pop{animation:cpop .35s cubic-bezier(.2,1.4,.4,1)}.cbub{transition:opacity .2s}.cbub.thru{opacity:.28}@keyframes cpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cwrap svg,.cbub.pop{animation:none}}
 
 .mute{flex:none;pointer-events:auto;width:40px;height:40px;margin:-4px 0 -4px -6px;border-radius:50%;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
