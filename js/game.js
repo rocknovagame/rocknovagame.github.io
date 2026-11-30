@@ -409,7 +409,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='48';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='49';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -808,7 +808,7 @@ function refresh(){
  if(tab==='ach'&&aDirty){aDirty=false;renderInv()}
  if(tab==='exp'){if(expDirty){expDirty=false;renderExplore()}else exTick()}else if(now-lastSlow>800)exTick();
  if(now-lastSlow>800){lastSlow=now;ensureQuests();if(!titleOn)checkAch();unlockToasts();if(tab==='set')renderStats();if(tab==='quest'){const m=new Date();m.setHours(24,0,0,0);$('qreset').textContent='New quests in '+hm((m-Date.now())/1000)}}
- refreshAb();coachTick();
+ refreshAb();
  const it=titleOn?0:(bossT>0&&!clearing)?3:frenLeft>0?2:1;if(it!==inten){inten=it;A('setIntensity',it)}}
 
 /* ---------- bottom tab bar + full-screen panels ---------- */
@@ -1205,7 +1205,7 @@ window.claude?.hot?.snapshot?.(()=>S);
 let last=performance.now(),lastUI=0;
 let fc=0,errN=0,lagT=0;
 /* ---------- coach: first-session guidance (arrow + bubble) ---------- */
-let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,cX=0,cY=0,cUp=0,cLast=0,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
+let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,cUp=0,cBT=0,cBW=0,cBH=0,cBX=-1,cBY=-1,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
 function coachEl(el){if(!el||el.offsetParent===null)return null;const R=el.getBoundingClientRect();return R.width?{x:R.left+R.width/2,y:R.top+R.height/2,r:Math.min(R.width,R.height)/2}:null}
 function coachPlan(){
  if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('tb').hidden)return null;
@@ -1242,14 +1242,19 @@ function coachTick(){
  else{P=S.tut>=3&&S.coach.done?null:coachPlan();T=P&&(P.pt||coachEl(P.el))}
  const hold=!!(T&&intro);if(cEl.classList.contains('hold')!==hold)cEl.classList.toggle('hold',hold);
  if(!T){if(!cEl.hidden){cEl.hidden=true;coachK=''}return}
- const now=performance.now(),fd=Math.min(.1,(now-cLast)/1000);cLast=now;
- const vw=innerWidth,vh=innerHeight,nw=P.k!==coachK||cEl.hidden;
- cEl.hidden=false;if(P.k!==coachK){coachK=P.k;cBub.textContent=P.t;reanim(cBub,'pop')}
- if(nw){cX=T.x;cY=T.y;cUp=T.y<vh*.45}else{const k=1-Math.exp(-fd*9);cX+=(T.x-cX)*k;cY+=(T.y-cY)*k;if(cUp&&cY>vh*.52)cUp=false;else if(!cUp&&cY<vh*.38)cUp=true}
+ const vw=innerWidth,vh=innerHeight,nw=P.k!==coachK||cEl.hidden,mv=!!P.pt;
+ cEl.hidden=false;if(P.k!==coachK){coachK=P.k;cBub.textContent=P.t;cBub.style.left='0px';reanim(cBub,'pop');cBW=cBub.offsetWidth;cBH=cBub.offsetHeight}
+ if(nw)cUp=T.y<vh*.45;else if(cUp&&T.y>vh*.55)cUp=false;else if(!cUp&&T.y<vh*.35)cUp=true;
  if(hold){cEl.style.setProperty('--hx',T.x+'px');cEl.style.setProperty('--hy',T.y+'px');cEl.style.setProperty('--hr',(T.r+18)+'px')}
- const up=cUp,tip=up?cY+T.r+4:cY-T.r-4;
- cWrap.dataset.up=up?'1':'0';cWrap.style.left=cX+'px';cWrap.style.top=(up?tip:tip-48)+'px';
- const bw=cBub.offsetWidth,bh=cBub.offsetHeight;cBub.style.left=Math.max(10,Math.min(vw-bw-10,cX-bw/2))+'px';cBub.style.top=Math.max(10,Math.min(vh-bh-10,up?tip+54:tip-54-bh))+'px'}
+ const up=cUp,tip=up?T.y+T.r+4:T.y-T.r-4,ay=up?tip:tip-48;
+ cWrap.style.transform=`translate3d(${(T.x-20).toFixed(1)}px,${ay.toFixed(1)}px,0)`+(up?' rotate(180deg)':'');
+ let bx,by;
+ if(mv){// moving target: bubble stays put (top or bottom of the play area), only the arrow follows
+  const top=sr.top+hudB+10,bot=sr.top+PB-cBH-80;if(nw)cBT=T.y>bot-60;else if(cBT&&T.y<top+cBH+70)cBT=false;else if(!cBT&&T.y>bot-60)cBT=true;
+  bx=(vw-cBW)/2;by=cBT?top:bot}
+ else{bx=T.x-cBW/2;by=up?tip+54:tip-54-cBH}
+ bx=Math.max(10,Math.min(vw-cBW-10,bx));by=Math.max(10,Math.min(vh-cBH-10,by));
+ if(nw||Math.abs(bx-cBX)>.5||Math.abs(by-cBY)>.5){cBX=bx;cBY=by;cBub.style.left=bx.toFixed(1)+'px';cBub.style.top=by.toFixed(1)+'px'}}
 function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,Math.max(0,(now-last)/1000));last=now;ft=ft*.95+raw*1000*.05;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
  if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(ft>25)Q=.55;else if(ft<18)Q=1;
  {if(S.opt.q==='low'){if(dprCap!==1.25){dprCap=1.25;size()}}else if(S.opt.q==='high'){if(dprCap!==2){dprCap=2;size()}}else if(dprCap===2&&!titleOn){lagT=ft>30?lagT+raw:Math.max(0,lagT-raw*2);if(lagT>4){dprCap=1.25;size()}}}
@@ -1259,7 +1264,7 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,Math.max
  if(fc%30===0||layoutDirty){layoutDirty=false;const a=$('gemi').getBoundingClientRect(),b=stage.getBoundingClientRect();stageR=b;gemT={x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2};const sb=$('stgbox').getBoundingClientRect();hudB=Math.min(H*.3,sb.bottom-b.top);tabsH=navOn?tabsEl.offsetHeight:0}
  {const v=navOn?tabsH:0;if(Math.abs(v-VIS)>.5){VIS=v;appEl.style.setProperty('--vis',v+'px');appEl.style.setProperty('--tabh',v+'px')}}
  PB=Math.max(hudB+H*.35,H-VIS);{const ty=hudB+(PB-hudB)*.5;CY+=(ty-CY)*Math.min(1,raw*7)}
- fc++;try{update(dt,now/1000);if(!(S.opt.q==='low'&&(fc&1)))draw(now/1000);errN=Math.max(0,errN-.01)}catch(e){errN++;if(errN<4)console.error(e);try{if(cx.reset)cx.reset();cx.setTransform(dpr,0,0,dpr,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}catch(_){}if(errN>8){errN=0;try{parts=[];floats=[];gemsF=[];hazards=[];clearing=false;spawnStage()}catch(_){}}}
+ fc++;try{update(dt,now/1000);if(!titleOn||!cEl.hidden)coachTick();if(!(S.opt.q==='low'&&(fc&1)))draw(now/1000);errN=Math.max(0,errN-.01)}catch(e){errN++;if(errN<4)console.error(e);try{if(cx.reset)cx.reset();cx.setTransform(dpr,0,0,dpr,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}catch(_){}if(errN>8){errN=0;try{parts=[];floats=[];gemsF=[];hazards=[];clearing=false;spawnStage()}catch(_){}}}
  shown+=(S.gems-shown)*Math.min(1,raw*12);if(Math.abs(S.gems-shown)<.5)shown=S.gems;$('gems').textContent=fmt(shown);
  if(now-lastUI>120){lastUI=now;try{refresh()}catch(e){if(errN<4)console.error(e)}}}
 function offlineCalc(sec){const cp=S.iap&&S.iap['rocknova.cargo']?1:0;sec=Math.max(0,Math.min((8+4*pk('cargo')+12*cp)*3600,sec||0));const dps=lv('drone')*droneD(lv('dpow'))/.8*novaM()*sbv('drone',1)+pk('auto')*1.5*tapD(lv('pick'))*.5*novaM()*sbv('tap',1);const cap=baseGem(S.stage)*21*offM()/90*sec*.65;const e=Math.min(cap,dps*sec*3.5*baseGem(S.stage)/hpFor(S.stage)*offM());return isFinite(e)?e*(1+cp)*(passOn()?2:1)*(1+(RV.off||0)):0}
