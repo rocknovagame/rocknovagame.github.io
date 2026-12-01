@@ -259,6 +259,9 @@ let jack=null,jackNext=40,jackT=0,reel=null;
 let combo=0,comboT=0,fren=0,frenLeft=0,shake=0,zoom=0,hs=0,flashA=0,flashR=0,taps=0,stageTotal=1,dealt=0,stageH=8,bossT=0,clearT=0,clearing=false,comet=null,cometNext=25,swarmT=0,lookX=0,lookY=0,type=TYPES[0],curZone=-1,Q=1,ft=16,warp=0,shown=0,prevDr=0,titleOn=true,hazT=3,autoCd=1,novaT=0,offEarn=0,inten=-1;
 const comboMult=()=>1+Math.min(combo,comboCap(lv('combo')))*.02;
 const NP=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
+/* save slots: TestFlight builds keep their own save and iCloud slot so testing never touches the App Store save on the same iPhone */
+let SVK='shatter-v1',CLOUD_KEY='rocknova-save',TF=false;const PNK=()=>TF?'rocknova-tf-prenova':'rocknova-prenova';
+function useTF(){TF=true;SVK='rocknova-tf-v1';CLOUD_KEY='rocknova-save-tf'}
 const nat=(pl,fn,arg)=>{try{const P=NP()[pl];if(P&&typeof P[fn]==='function'){const r=P[fn](arg);if(r&&r.catch)r.catch(()=>{});return r}}catch(e){}};
 const buzz=ms=>{if(!S.opt.hap)return;if(NP().Haptics){nat('Haptics','impact',{style:ms>=40?'HEAVY':ms>=15?'MEDIUM':'LIGHT'});return}try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const LB_ON=false;/* Game Center leaderboards come later, once there are enough players */
@@ -410,7 +413,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='61';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const BUILD='62';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -513,7 +516,7 @@ function startNova(force){const g=novaGain();if((g<=0&&force!==true)||novaT>0)re
 function novaBlast(){for(const p of pieces){debris(p.x,p.y,12,true);sparks(p.x,p.y,10,'#ffd84d')}pieces=[];
  const M=Math.max(W,H);ringFx(W/2,CY,M,'#ffd84d',18);ringFx(W/2,CY,M*.75,'#ffffff',14);ringFx(W/2,CY,M*.5,'#ff6fe0',10);ringFx(W/2,CY,M*.3,'#8fe9ff',8);flashFx(W/2,CY,M,'#ffe27a',1.4);sparks(W/2,CY,90,'#ffd84d');sparks(W/2,CY,60,'#ff9af0');debris(W/2,CY,40,true);
  flashA=1;hs=.25;banner('SUPERNOVA!');A('supernova');A('tnt');buzz(160);if(S.opt.shake&&!RM){shake=30;zoom=.09}}
-function doNova(){if(testMode())try{localStorage.setItem('rocknova-prenova',JSON.stringify(S))}catch(e){}ttFree=false;ufo=null;shower=[];hole=null;orbit=null;stormT=0;overT=0;gemBoostT=0;showerT=0;const g=novaGain();S.cores+=g;S.coresTotal+=g;S.vgain=Math.max(S.vgain||0,g);S.st.novas++;S.gems=0;shown=0;S.ups={};if(nm(5)){S.ups.drone=8;S.ups.pick=10}else if(nm(1))S.ups.drone=3;if(nm(100)){S.ups.pick=100;S.ups.dpow=100}S.stage=startStage();S.runBest=S.stage;const hg=giveHS(1,S.stage);rushT=rushDur(pk('rush'));abCd.storm=abCd.over=abCd.nb=0;combo=0;fren=0;frenLeft=0;swarmT=0;gemsF=[];droneCd=[];prevDr=0;clearing=false;
+function doNova(){if(testMode())try{localStorage.setItem(PNK(),JSON.stringify(S))}catch(e){}ttFree=false;ufo=null;shower=[];hole=null;orbit=null;stormT=0;overT=0;gemBoostT=0;showerT=0;const g=novaGain();S.cores+=g;S.coresTotal+=g;S.vgain=Math.max(S.vgain||0,g);S.st.novas++;S.gems=0;shown=0;S.ups={};if(nm(5)){S.ups.drone=8;S.ups.pick=10}else if(nm(1))S.ups.drone=3;if(nm(100)){S.ups.pick=100;S.ups.dpow=100}S.stage=startStage();S.runBest=S.stage;const hg=giveHS(1,S.stage);rushT=rushDur(pk('rush'));abCd.storm=abCd.over=abCd.nb=0;combo=0;fren=0;frenLeft=0;swarmT=0;gemsF=[];droneCd=[];prevDr=0;clearing=false;
  spawnStage();flashA=.8;aDirty=true;save();novaSummary(g,hg)}
 function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();novaB=null;$('nsn').textContent='SUPERNOVA #'+fmt(n);$("nsm").textContent=`${dmgB(mb)} → ${dmgB(ma)}`;
  $('nsr').textContent='Stage '+S.stage+(hg?' · '+fmt(hg)+' gems':'');$('nsu').textContent=`×5 damage for ${Math.round(rushT)}s`;
@@ -739,7 +742,7 @@ $('oaim').addEventListener('change',e=>{S.opt.aim=e.target.checked;save()});
   vfill:()=>{S.vault=vaultCap();S.vfull=1;storeDirty=true;save();toast('Vault filled')},
   nofill:()=>{ttNoFill=!ttNoFill;toast(ttNoFill?'Videos now fail to load (tests the fallback bonus)':'Videos load normally again')},
   adreset:()=>{S.ad={gemUntil:0,chest:'',warp:0};storeDirty=true;save();toast('Video rewards reset')},
-  nvundo:()=>{let snap=null;try{snap=JSON.parse(localStorage.getItem('rocknova-prenova')||'null')}catch(e){}if(!snap){toast('No Supernova to undo yet');return}snap.saved=Date.now();load(snap);localStorage.removeItem('rocknova-prenova');ttFree=false;pieces=[];hazards=[];gemsF=[];bossT=0;clearing=false;clearT=0;novaT=0;rushT=0;nsAnim=null;$('ns').hidden=true;ufo=null;shower=[];hole=null;orbit=null;comet=null;offEarn=0;$('wb').hidden=true;spawnStage();toast('Supernova undone: back to stage '+S.stage+' (test)')},
+  nvundo:()=>{let snap=null;try{snap=JSON.parse(localStorage.getItem(PNK())||'null')}catch(e){}if(!snap){toast('No Supernova to undo yet');return}snap.saved=Date.now();load(snap);localStorage.removeItem(PNK());ttFree=false;pieces=[];hazards=[];gemsF=[];bossT=0;clearing=false;clearT=0;novaT=0;rushT=0;nsAnim=null;$('ns').hidden=true;ufo=null;shower=[];hole=null;orbit=null;comet=null;offEarn=0;$('wb').hidden=true;spawnStage();toast('Supernova undone: back to stage '+S.stage+' (test)')},
   cores:()=>{S.cores+=1e6;S.coresTotal+=1e6;toast('+1M Star Cores (test)')},gems:()=>{S.gems+=1e9;S.total+=1e9;toast('+1B gems (test)')},
   exdone:()=>{if(!S.ex||!S.ex.slots.length){toast('No ships out. Launch one first.');return}for(const x of S.ex.slots)x.end=Date.now()-1;expDirty=true;save();toast('All ships are back (test)')},
   relic:()=>{const x=relRoll(null);showLoot({title:'Relic (test)',rels:[x]});save()},relall:()=>{for(const q of RELS)S.rel.lv[q.id]=RAR[q.r].mx;relCalc();expDirty=true;save();toast('Every relic maxed (test)')},relclr:()=>{S.rel={lv:{},pity:0};relCalc();expDirty=true;save();toast('Relics cleared (test)')},
@@ -760,7 +763,7 @@ $('bkcopy').addEventListener('click',()=>{save();const code=enc(S),ta=$('savecod
 let pasted=false,rsArm=false,rsT=0;$('savecode').addEventListener('input',()=>{pasted=true;rsArm=false});
 $('bkload').addEventListener('click',()=>{const ta=$('savecode');if(ta.hidden||!pasted||!ta.value.trim()){ta.hidden=false;ta.value='';pasted=false;ta.focus();toast('Paste your save code, then tap Restore again');return}
  if(!rsArm){rsArm=true;$('bkload').textContent='Tap again to overwrite';clearTimeout(rsT);rsT=setTimeout(()=>{rsArm=false;$('bkload').textContent='Restore from code'},4000);return}
- try{const d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!d||typeof d.gems!=='number')throw 0;d.saved=Date.now();noSave=true;{const j=JSON.stringify(d);localStorage.setItem('shatter-v1',j);nat('Preferences','set',{key:'shatter-v1',value:j});nat('RNCloud','set',{key:CLOUD_KEY,value:j})}toast('Save restored!');setTimeout(()=>location.reload(),600)}catch(e){toast('That code did not work. Check it and try again.')}});
+ try{const d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!d||typeof d.gems!=='number')throw 0;d.saved=Date.now();noSave=true;{const j=JSON.stringify(d);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});nat('RNCloud','set',{key:CLOUD_KEY,value:j})}toast('Save restored!');setTimeout(()=>location.reload(),600)}catch(e){toast('That code did not work. Check it and try again.')}});
 $('oq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.opt.q=b.dataset.q;renderSet();save()});
 const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
 function renderStats(){const st=S.st,rows=[['Rocks smashed',fmt(S.smashed)],['Taps',fmt(st.taps)],['Crits',fmt(st.crits)],['Best combo',fmt(st.maxCombo)],['Bosses beaten',fmt(st.bosses)],['Comets caught',fmt(st.comets)],['Golden rocks',fmt(st.gold)],['TNT set off',fmt(st.tnt)],['Meteors blocked',fmt(st.haz)],['Supernovas',fmt(st.novas)],['UFOs shot down',fmt(st.ufo)],['Treasure rocks',fmt(st.chest)],['Storms called',fmt(st.storm)],['Best stage',fmt(S.best)],['Play time',hm(st.time)]];
@@ -1222,7 +1225,7 @@ window.RN_NOUNS=[...TYPES.map(t=>t.n),...BOSS,...UPS.map(u=>u.name),...PERKS.map
 /* ---------- save & loop ---------- */
 let noSave=false,lastBak=0,hiddenAt=0;
 let saveAt=0,saveTm=0;
-let cloudAt=0,cloudOk=false,cloudLast=null,hadSave=false;const CLOUD_KEY='rocknova-save';
+let cloudAt=0,cloudOk=false,cloudLast=null,hadSave=false;
 /* Never let this phone overwrite better progress in iCloud: wait until we know what iCloud holds
    (read at start, a change from iCloud, or 2 minutes with nothing there), and skip the push while
    iCloud has more progress than this phone. A save that was already on this phone and is past the
@@ -1230,7 +1233,7 @@ let cloudAt=0,cloudOk=false,cloudLast=null,hadSave=false;const CLOUD_KEY='rockno
    goes through. */
 function cloudPush(j,wipe){if(!NP().RNCloud)return;if(!wipe&&(!cloudOk||(cloudLast&&svAhead(cloudLast,S))))return;
  cloudAt=Date.now();cloudLast=null;try{cloudLast=JSON.parse(j)}catch(e){}nat('RNCloud','set',{key:CLOUD_KEY,value:j})}
-function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem('shatter-v1',j);nat('Preferences','set',{key:'shatter-v1',value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem('shatter-v1-bak',j)}}catch(e){}}
+function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SVK+'-bak',j)}}catch(e){}}
 function notifSchedule(){if(!S.opt.notif)return;const list=[];if(lv('drone')>0||pk('auto')>0)list.push({id:1,title:TR('Cargo hold full!'),body:TR('Your drones filled up on gems. Come collect them.'),schedule:{at:new Date(Date.now()+(8+4*pk('cargo'))*3600e3)}});const t=new Date();t.setDate(t.getDate()+1);t.setHours(10,0,0,0);list.push({id:2,title:TR('New daily quests'),body:TR('Fresh quests and your daily reward are waiting.'),schedule:{at:t}});{const n=nextEv();if(n&&n.at>Date.now()+3600e3)list.push({id:3,title:TR(n.e.name+' starts now!'),body:TR('A 3-day event with an exclusive pickaxe. Tap to jump in.'),schedule:{at:new Date(n.at+10*3600e3)}})}{const sl=S.ex&&S.ex.slots.filter(x=>x.end>Date.now()+60e3).sort((a,b)=>a.end-b.end)[0];if(sl)list.push({id:4,title:TR('Your ship is back!'),body:TR('Back from the '+TYPES[sl.z].n+' with loot. Tap to collect.'),schedule:{at:new Date(sl.end)}})}nat('LocalNotifications','schedule',{notifications:list})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save('hard');notifSchedule();gcW(true)}else{IAP.refresh();nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3},{id:4}]});expDirty=true;if(hiddenAt){const away=(Date.now()-hiddenAt)/1000;hiddenAt=0;const e=offlineCalc(away);if(e>=1&&away>60){offEarn+=e;$('wbamt').textContent=fmt(offEarn);if(!titleOn)$('wb').hidden=false}else if(!titleOn)checkDaily()}last=performance.now()}});
 setInterval(()=>save(),5000);addEventListener('pagehide',()=>save('hard'));
@@ -1319,7 +1322,7 @@ function frame(now){requestAnimationFrame(frame);const slow=(navOn&&navOpen)||(n
 function offlineCalc(sec){const cp=S.iap&&S.iap['rocknova.cargo']?1:0;sec=Math.max(0,Math.min((8+4*pk('cargo')+12*cp)*3600,sec||0));const dps=lv('drone')*droneD(lv('dpow'))/.8*novaM()*sbv('drone',1)+pk('auto')*1.5*tapD(lv('pick'))*.5*novaM()*sbv('tap',1);const cap=baseGem(S.stage)*21*offM()/90*sec*.65;const e=Math.min(cap,dps*sec*3.5*baseGem(S.stage)/hpFor(S.stage)*offM());return isFinite(e)?e*(1+cp)*(passOn()?2:1)*(1+(RV.off||0)):0}
 function load(data){let d=data&&typeof data.gems==='number'?data:null;
  const ok=o=>o&&typeof o==='object'&&!Array.isArray(o)&&('gems' in o||'stage' in o);
- if(!ok(d)){d=null;for(const key of ['shatter-v1','shatter-v1-bak']){try{d=JSON.parse(localStorage.getItem(key)||'null')}catch(e){d=null}if(ok(d))break;d=null}}
+ if(!ok(d)){d=null;for(const key of [SVK,SVK+'-bak']){try{d=JSON.parse(localStorage.getItem(key)||'null')}catch(e){d=null}if(ok(d))break;d=null}}
  if(!d)return;hadSave=true;
  const f=fresh();S=Object.assign(f,d);const lvl=(o,list)=>{const r={};if(o&&typeof o==='object')for(const u of list){const v=Math.floor(+o[u.id]);if(isFinite(v)&&v>0)r[u.id]=Math.min(v,u.max>=999?u.max:u.max+(u.mx2||0)+(u.id==='drone'?40:20))}return r};S.ups=lvl(d.ups,UPS);S.perks=lvl(d.perks,PERKS);S.ach=d.ach&&typeof d.ach==='object'?d.ach:{};S.st=defSt();if(d.st&&typeof d.st==='object')for(const k in S.st){const v=+d.st[k];if(isFinite(v)&&v>=0)S.st[k]=v}S.opt=Object.assign(defOpt(),d.opt&&typeof d.opt==='object'?d.opt:{});if(!['auto','high','low'].includes(S.opt.q))S.opt.q='auto';for(const k of ['music','sfx'])S.opt[k]=Math.max(0,Math.min(100,+S.opt[k]||0));if(![1,10,'max'].includes(S.opt.buy))S.opt.buy=1;S.login=Object.assign({last:'',streak:0},d.login||{});S.tips=d.tips||{};S.unl=d.unl||{};
  for(const k of ['gems','total','cores','coresTotal','smashed']){const v=+S[k];S[k]=isFinite(v)&&v>=0?Math.min(v,1e300):0}const st3=v=>Math.min(1e6,Math.max(1,Math.floor(+v)||1));S.stage=st3(S.stage);S.best=Math.max(S.stage,st3(S.best));S.runBest=Math.max(S.stage,st3(S.runBest));S.tut=[0,1,2,3].includes(+S.tut)?+S.tut:3;
@@ -1345,7 +1348,7 @@ if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')
  return o},icon:id=>ICONS[id],get RV(){return RV},axe:(x,y)=>axes.push({x,y,t:.03,side:1}),get etH(){return etH},set etH(v){etH=v},get jack(){return jack},get reel(){return reel},get jackT(){return jackT},jackSpawn,jackHit,exLaunch,exCollect,relRoll,relCalc,showLoot,get lootQ(){return lootQ},get pieces(){return pieces},get hazards(){return hazards},get comet(){return comet},get rushT(){return rushT},boss(st){S.stage=st;spawnStage()},nova:startNova,tap:hit,set noEvt(v){noEvt=!!v},medal:id=>medalSvg(id,true),ach:()=>ACH.map(a=>[a[0],a[1],a[2]]),grant:id=>grantP(PRODUCTS.find(p=>p.id===id)),panel:t=>t?openPanel(t):closePanel(),fx:k=>{if(k==='gb')gemBoostT=Math.min(180,gemBoostT+30);if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='hole')holeCd=0;if(k==='orbit')orbitCd=0;if(k==='storm'){AB.storm.go();abCd.storm=AB.storm.cd}if(k==='over'){AB.over.go();abCd.over=AB.over.cd}},get ufo(){return ufo},art:{ICONS,icoH,ACH,medalSvg,skinSvg,SKINS},get bossT(){return bossT},set bossT(v){bossT=v},get adBusy(){return adBusy},get offEarn(){return offEarn},gemM:()=>gemM(),vcap:()=>vaultCap(),get hole(){return hole},get shower(){return shower}};
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}
- load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD;$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
+ load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD+(TF?' · TestFlight save':'');$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
 /* On the phone the save lives in three places: web storage, native storage (Preferences, which
    iOS never clears) and the player's iCloud (key-value storage, which survives deleting the app).
    Before the game starts, read all of them (up to 3 seconds). Between the two copies on this phone the
@@ -1358,7 +1361,7 @@ const svAhead=(a,b)=>{if(!svOk(a))return false;if(!svOk(b))return true;const f=(
  for(const k of ['total','coresTotal'])if(f(a,k)!==f(b,k))return f(a,k)>f(b,k);return f(a,'saved')>f(b,'saved')};
 let bootAt=0,cloudSeen=false;
 function cloudAdopt(raw){const c=svParse(raw);if(c){cloudOk=true;cloudLast=c}if(!c||noSave||Date.now()-bootAt>120000||!svAhead(c,S))return false;
- noSave=true;try{localStorage.setItem('shatter-v1',raw)}catch(e){}nat('Preferences','set',{key:'shatter-v1',value:raw});
+ noSave=true;try{localStorage.setItem(SVK,raw)}catch(e){}nat('Preferences','set',{key:SVK,value:raw});
  toast('Welcome back! Loading your progress from iCloud');setTimeout(()=>location.reload(),1200);return true}
 function cloudLate(){const C=NP().RNCloud;if(!C||typeof C.get!=='function')return;
  const check=()=>{if(noSave||Date.now()-bootAt>120000)return;try{C.get({key:CLOUD_KEY}).then(x=>{if(x&&x.value)cloudAdopt(x.value)},()=>{})}catch(e){}};
@@ -1368,14 +1371,15 @@ function cloudLate(){const C=NP().RNCloud;if(!C||typeof C.get!=='function')retur
 function boot(){let done=false;const go=()=>{if(done)return;done=true;bootAt=Date.now();start({});cloudLate()};
  const N=NP(),P=N.Preferences,C=N.RNCloud,can=(o)=>o&&typeof o.get==='function';
  if(!can(P)&&!can(C)){go();return}
- setTimeout(go,3000);
+ setTimeout(go,4500);
  const ask=(o,key)=>can(o)?Promise.resolve().then(()=>o.get({key})).then(x=>x&&x.value||null,()=>null):Promise.resolve(null);
- Promise.all([ask(P,'shatter-v1'),ask(C,CLOUD_KEY)]).then(([pRaw,cRaw])=>{if(done)return;try{
-  let lRaw=null;try{lRaw=localStorage.getItem('shatter-v1')}catch(e){}
+ const env=new Promise(res=>{setTimeout(res,1500);try{if(C&&typeof C.env==='function')Promise.resolve(C.env()).then(x=>{if(x&&x.testflight)useTF();res()},()=>res());else res()}catch(e){res()}});
+ env.then(()=>Promise.all([ask(P,SVK),ask(C,CLOUD_KEY)])).then(([pRaw,cRaw])=>{if(done)return;try{
+  let lRaw=null;try{lRaw=localStorage.getItem(SVK)}catch(e){}
   const ls=svParse(lRaw),ps=svParse(pRaw),cs=svParse(cRaw);if(cs){cloudSeen=true;cloudOk=true;cloudLast=cs}
   let raw=lRaw,cur=ls;if(ps&&(!ls||(+ps.saved||0)>(+ls.saved||0))){raw=pRaw;cur=ps}
   if(cs&&svAhead(cs,cur)){raw=cRaw;cur=cs}
-  if(cur){if(raw!==lRaw)localStorage.setItem('shatter-v1',raw);if(raw!==pRaw&&can(P))nat('Preferences','set',{key:'shatter-v1',value:raw});if(cs&&raw!==cRaw&&can(C)){cloudLast=cur;nat('RNCloud','set',{key:CLOUD_KEY,value:raw})}}
+  if(cur){if(raw!==lRaw)localStorage.setItem(SVK,raw);if(raw!==pRaw&&can(P))nat('Preferences','set',{key:SVK,value:raw});if(cs&&raw!==cRaw&&can(C)){cloudLast=cur;nat('RNCloud','set',{key:CLOUD_KEY,value:raw})}}
  }catch(e){}go()},()=>go())}
 boot();
 }
