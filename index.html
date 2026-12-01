@@ -498,6 +498,23 @@ button{font:inherit;color:inherit}
 .pdi b{display:block;color:#fff;font-size:15px;line-height:1.2}.pdi small{display:block;color:rgba(255,255,255,.72);font-size:12px;line-height:1.3;margin-top:2px}
 .pdc .buy{width:100%;padding:12px;font-size:16px}.pdc .fine{font-size:11px;opacity:.7;margin:8px 0 0}
 .pr,.feat,.offer,.pass{cursor:pointer}
+/* limited offers: animated nebula banner */
+.offer,.card.ofr{position:relative;overflow:hidden;isolation:isolate}
+.offer{border-color:#ffd84d;animation:ofrglow 2.4s ease-in-out infinite}
+@keyframes ofrglow{0%,100%{box-shadow:0 4px 0 color-mix(in srgb,var(--zn) 26%,#0a0a0d),0 0 0 rgba(255,216,77,0)}50%{box-shadow:0 4px 0 color-mix(in srgb,var(--zn) 26%,#0a0a0d),0 0 18px rgba(255,216,77,.45)}}
+.ofx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit;background:linear-gradient(135deg,#3d0f3a,#1a0b33 55%,#0d0a24)}
+.ofx>i{position:absolute;display:block}
+.ofx>i:nth-child(1){inset:-60% -40%;background:radial-gradient(38% 42% at 30% 40%,rgba(255,61,154,.75),rgba(255,61,154,0) 70%),radial-gradient(34% 40% at 70% 60%,rgba(91,61,255,.7),rgba(91,61,255,0) 70%),radial-gradient(26% 30% at 55% 25%,rgba(255,138,42,.5),rgba(255,138,42,0) 70%);filter:blur(6px);animation:ofxneb 14s ease-in-out infinite alternate;will-change:transform}
+@keyframes ofxneb{0%{transform:translate(-8%,-4%) rotate(0deg) scale(1)}100%{transform:translate(8%,5%) rotate(14deg) scale(1.12)}}
+.ofx>i:nth-child(2){inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 34% 70%,#fff,transparent),radial-gradient(1.6px 1.6px at 58% 18%,#ffe6c4,transparent),radial-gradient(1px 1px at 78% 52%,#fff,transparent),radial-gradient(1.3px 1.3px at 90% 14%,#fff,transparent),radial-gradient(1px 1px at 22% 88%,#ffd0f0,transparent),radial-gradient(1.5px 1.5px at 66% 84%,#fff,transparent),radial-gradient(1px 1px at 46% 44%,#fff,transparent);animation:ofxtw 2.6s ease-in-out infinite alternate}
+@keyframes ofxtw{from{opacity:.35}to{opacity:1}}
+.ofx>i:nth-child(3){top:-20%;bottom:-20%;width:38%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22) 45%,rgba(255,240,190,.35) 50%,rgba(255,255,255,.22) 55%,transparent);transform:skewX(-18deg);animation:ofxsh 3.6s ease-in-out 1s infinite}
+@keyframes ofxsh{0%{left:-45%}55%,100%{left:120%}}
+.offer em .cd,.ofrt .cd{display:inline-block;animation:ofrcd 1s ease-in-out infinite}
+@keyframes ofrcd{0%,100%{opacity:1}50%{opacity:.6}}
+.offer .ico{box-shadow:0 0 14px rgba(255,216,77,.45)}
+@media (prefers-reduced-motion:reduce){.offer,.ofx>i,.offer em .cd,.ofrt .cd{animation:none!important}}
+
 
 /* moving nebula behind the menus (zone colors) */
 .shop{position:relative}
@@ -783,7 +800,7 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
 <div id="nsms"></div><button class="big adbig" id="nsad" hidden></button><button class="big" id="nsok">Let's go!</button></div></div>
 <div class="modal" id="tb" hidden><div class="card tbuy"><div class="tbtag">TEST PURCHASE</div><h2 id="tbname">Item</h2><p id="tbdesc"></p><div class="tbprice"><span id="tbprice">$0.99</span><small>No money will be charged. This only works in the test preview.</small></div><button class="big" id="tbok">Buy (test)</button><button class="restore" id="tbno" style="margin-top:8px">Cancel</button></div></div>
 <div class="modal" id="dl" hidden><div class="card"><h2>Daily reward</h2><div class="streak" id="dlstreak">Day 1 streak</div><div class="days" id="days"></div><button class="big" id="dlok">Claim</button><p class="note" style="margin-top:10px">Come back tomorrow to keep your streak going.</p></div></div>
-<div class="modal" id="ofr" hidden><div class="card ofr"><div class="tbtag">ONE-TIME OFFER</div><div id="ofrico"></div><h2 id="ofrname"></h2><p id="ofrdesc"></p><div class="ofrt">Ends in <span class="cd" id="ofrt"></span>. It won't come back.</div><button class="big" id="ofrbuy" data-buy=""></button><button class="restore" id="ofrno">Not now</button></div></div>
+<div class="modal" id="ofr" hidden><div class="card ofr"><i class="ofx" aria-hidden="true"><i></i><i></i><i></i></i><div class="tbtag">ONE-TIME OFFER</div><div id="ofrico"></div><h2 id="ofrname"></h2><p id="ofrdesc"></p><div class="ofrt">Ends in <span class="cd" id="ofrt"></span>. It won't come back.</div><button class="big" id="ofrbuy" data-buy=""></button><button class="restore" id="ofrno">Not now</button></div></div>
 <div class="modal" id="nask" hidden><div class="card ofr"><div id="naskico"><span class="ico" style="--ic:#ffd84d"><svg viewBox="0 0 32 32"><path d="M16 4a8 8 0 0 0-8 8v5.5L5.5 22h21L24 17.5V12a8 8 0 0 0-8-8Z" fill="#ffd84d" stroke="#2c0e1e" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 25.5a3.5 3.5 0 0 0 7 0" fill="#ffb43d" stroke="#2c0e1e" stroke-width="2"/><path d="M11 10.5a5 5 0 0 1 4-3.6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg></span></div><h2>Want a heads-up?</h2><p>We'll ping you when your ships come back, when your drones' cargo is full, when new daily quests drop, and when a 3-day event starts. Nothing else.</p><button class="big" id="naskyes">Yes, notify me</button><button class="restore" id="naskno">Not now</button></div></div>
 <div class="modal" id="xr" hidden><div class="card xr" id="xrcard"><div class="tbtag">LOOT</div><h2 id="xrt">Ship is back!</h2><p id="xrs"></p><div class="xrl" id="xrl"></div><button class="big" id="xrok">Collect</button></div></div>
 <div class="modal" id="pd" hidden><div class="card pdc" id="pdcard"></div></div>

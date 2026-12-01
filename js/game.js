@@ -413,7 +413,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.1',BUILD='64';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.1',BUILD='65';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -1006,7 +1006,7 @@ function offerStart(k){if(TESTER||S.offers[k]||S.tut<3||!(IAP.avail()||testMode(
 function showOffer(p){if(novaT>0||!$('ns').hidden){setTimeout(()=>showOffer(p),1500);return}ofrOpen=true;$('ofrico').innerHTML=icoH(p.ic,'#ffd84d');$('ofrname').textContent=p.name;$('ofrdesc').textContent=p.desc;$('ofrbuy').dataset.buy=p.id;$('ofrbuy').textContent=priceOf(p);$('ofrt').dataset.end=S.offers[p.offer]+OFR_MS;cdTick(true);$('ofr').hidden=false;A('fanfare')}
 $('ofrno').addEventListener('click',()=>{$('ofr').hidden=true;ofrOpen=false;toast('It stays in the Store until the timer runs out')});
 $('ofrbuy').addEventListener('click',()=>{A('init');IAP.buy(PRODUCTS.find(p=>p.id===$('ofrbuy').dataset.buy))});
-function renderOffers(){$('offers').innerHTML=offersLive().map(p=>`<div class="offer" data-pid="${p.id}">${icoH(p.ic,'#ffd84d')}<div class="ot"><em>Limited offer · <span class="cd" data-end="${S.offers[p.offer]+OFR_MS}"></span> left</em><b>${p.name}</b><small>${p.desc}</small></div><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');cdTick(true)}
+function renderOffers(){$('offers').innerHTML=offersLive().map(p=>`<div class="offer" data-pid="${p.id}"><i class="ofx" aria-hidden="true"><i></i><i></i><i></i></i>${icoH(p.ic,'#ffd84d')}<div class="ot"><em>Limited offer · <span class="cd" data-end="${S.offers[p.offer]+OFR_MS}"></span> left</em><b>${p.name}</b><small>${p.desc}</small></div><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');cdTick(true)}
 const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/3600e3),m=Math.floor(ms%3600e3/60e3),x=Math.floor(ms%60e3/1e3);return d?`${d}d ${h}h`:h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}:${String(x).padStart(2,'0')}`};
 function cdTick(force){const n=Date.now();if(!force&&n-cdT<1000)return;cdT=n;for(const el of document.querySelectorAll('.cd[data-end]'))el.textContent=dur(+el.dataset.end-n);if(ofrOpen&&+$('ofrt').dataset.end<=n){$('ofr').hidden=true;ofrOpen=false}{const oc=$('offers').children;if(oc&&offersLive().length!==oc.length)storeDirty=true}}
 /* ---------- weekly Rock Race ---------- */
