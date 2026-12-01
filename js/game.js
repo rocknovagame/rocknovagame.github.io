@@ -413,7 +413,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const BUILD='63';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.1',BUILD='64';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -1277,7 +1277,7 @@ let gcState=0;// 0 signing in, 1 signed in, 2 not signed in
 const gcOn=()=>!testMode()||!!window.__gcSim;
 function gcAuth(){if(!gcOn())return;const r=window.__gcSim?(window.__gcSim.fail?Promise.reject(0):Promise.resolve(window.__gcSim)):nat('CapacitorGameConnect','signIn');if(!r||!r.then){gcState=2;profUI();return}
  r.then(u=>{const n=u&&String(u.player_name||'').trim();if(n){S.gc={n:n.slice(0,40),id:String(u.player_id||'')};gcState=1;save()}else gcState=2;profUI()}).catch(()=>{gcState=2;profUI()})}
-function profUI(){const on=gcOn(),nm=S.gc&&typeof S.gc.n==='string'?S.gc.n:'',out=gcState===2;$('profsec').hidden=!on;$('tprof').hidden=!(on&&nm&&!out);$('tprofn').textContent=nm||'';
+function profUI(){const on=gcOn(),nm=S.gc&&typeof S.gc.n==='string'?S.gc.n:'',out=gcState===2;$('profsec').hidden=!on;$('tprof').hidden=!(on&&nm&&!out);$('tprofn').textContent=nm||'';try{window.RNL&&RNL.id(on&&nm&&!out?TR('Playing as')+' '+nm:'')}catch(e){}
  $('pname').textContent=out?'Guest':(nm||'Game Center');$('pav').textContent=out||!nm?'?':[...nm][0].toUpperCase();$('psub').textContent=out?'Not signed in to Game Center':gcState===1?'Signed in with Game Center':'Signing in';$('gcnote').hidden=!out;$('gcopen').hidden=out}
 $('gcopen').addEventListener('click',()=>{A('init');nat('CapacitorGameConnect','showAchievements')});
 function coachTick(){
@@ -1348,7 +1348,7 @@ if(location.hash==='#qa')window.__sh={get hs(){return hs},ev:k=>{if(k==='comet')
  return o},icon:id=>ICONS[id],get RV(){return RV},axe:(x,y)=>axes.push({x,y,t:.03,side:1}),get etH(){return etH},set etH(v){etH=v},get jack(){return jack},get reel(){return reel},get jackT(){return jackT},jackSpawn,jackHit,exLaunch,exCollect,relRoll,relCalc,showLoot,get lootQ(){return lootQ},get pieces(){return pieces},get hazards(){return hazards},get comet(){return comet},get rushT(){return rushT},boss(st){S.stage=st;spawnStage()},nova:startNova,tap:hit,set noEvt(v){noEvt=!!v},medal:id=>medalSvg(id,true),ach:()=>ACH.map(a=>[a[0],a[1],a[2]]),grant:id=>grantP(PRODUCTS.find(p=>p.id===id)),panel:t=>t?openPanel(t):closePanel(),fx:k=>{if(k==='gb')gemBoostT=Math.min(180,gemBoostT+30);if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='hole')holeCd=0;if(k==='orbit')orbitCd=0;if(k==='storm'){AB.storm.go();abCd.storm=AB.storm.cd}if(k==='over'){AB.over.go();abCd.over=AB.over.cd}},get ufo(){return ufo},art:{ICONS,icoH,ACH,medalSvg,skinSvg,SKINS},get bossT(){return bossT},set bossT(v){bossT=v},get adBusy(){return adBusy},get offEarn(){return offEarn},gemM:()=>gemM(),vcap:()=>vaultCap(),get hole(){return hole},get shower(){return shower}};
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}
- load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD+(TF?' · TestFlight save':'');$('reset').hidden=!(TF||testMode());$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
+ load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD+(TF?' · TestFlight save':'');$('reset').hidden=!(TF||testMode());if(window.RNL){RNL.ver('v'+APPV+' ('+BUILD+')');RNL.onPlay(()=>{if(titleOn){startGame();A('fanfare')}});RNL.step(85);requestAnimationFrame(()=>requestAnimationFrame(()=>RNL.done()))}$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
 /* On the phone the save lives in three places: web storage, native storage (Preferences, which
    iOS never clears) and the player's iCloud (key-value storage, which survives deleting the app).
    Before the game starts, read all of them (up to 3 seconds). Between the two copies on this phone the
@@ -1368,7 +1368,7 @@ function cloudLate(){const C=NP().RNCloud;if(!C||typeof C.get!=='function')retur
  try{if(typeof C.addListener==='function'){const r=C.addListener('change',check);if(r&&r.catch)r.catch(()=>{})}}catch(e){}
  if(!cloudSeen)for(const t of [2e3,5e3,12e3,30e3,60e3,100e3])setTimeout(check,t);
  setTimeout(()=>{if(!cloudOk){cloudOk=true;save('hard')}},121000)}
-function boot(){let done=false;const go=()=>{if(done)return;done=true;bootAt=Date.now();start({});cloudLate()};
+function boot(){try{window.RNL&&RNL.step(40)}catch(e){}let done=false;const go=()=>{if(done)return;done=true;try{window.RNL&&RNL.step(65)}catch(e){}bootAt=Date.now();start({});cloudLate()};
  const N=NP(),P=N.Preferences,C=N.RNCloud,can=(o)=>o&&typeof o.get==='function';
  if(!can(P)&&!can(C)){go();return}
  setTimeout(go,4500);
