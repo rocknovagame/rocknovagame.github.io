@@ -421,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.1',BUILD='68';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.1',BUILD='69';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -535,7 +535,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(offEarn>0)$('wb').hidden=false;else checkDaily()}
+function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att(),900);if(offEarn>0)$('wb').hidden=false;else checkDaily()}
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 let dlN=0;const dayGem=i=>baseGem(Math.max(S.stage,5))*25*i*gemM();
 function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login.last===k)return;const y=new Date();y.setDate(y.getDate()-1);dlN=S.login.last===dk(y)?S.login.streak+1:1;const d=(dlN-1)%7+1;
