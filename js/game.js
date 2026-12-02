@@ -421,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='70';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='71';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -932,23 +932,25 @@ const IAP={objs:{},prices:{},ready:false,busy:false,
 const ADMOB_REWARDED='ca-app-pub-3651966969093544/5214271298';
 const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5Z" fill="currentColor"/></svg>';
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
+const ADLOG=[];function adl(m){const d=new Date();ADLOG.push(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);while(ADLOG.length>24)ADLOG.shift();const e=$('adlog');if(e&&TF){e.hidden=false;e.textContent='Ad debug (TestFlight only)\n'+ADLOG.join('\n')}}
+const emsg=e=>{try{const v=e&&(e.message||e.errorMessage||e.code);return String(v||e).slice(0,140)}catch(x){return '?'}};
 const UNITY_GAME='800484719',UNITY_RW='BP_Rewarded_iOS';
 const UAD={prep:null,started:null,
  P(){return NP().RNAds},
- start(){const P=this.P();if(!P)return Promise.resolve(false);if(!this.started)this.started=P.start({gameId:UNITY_GAME,test:!!TF}).then(r=>!!(r&&r.ok),()=>false).then(ok=>{if(!ok)this.started=null;return ok});return this.started},
- load(){if(!this.P())return Promise.resolve(false);if(!this.prep)this.prep=this.start().then(ok=>ok?this.P().load({placement:UNITY_RW}).then(r=>!!(r&&r.ok),()=>false):false).then(ok=>{if(!ok)this.prep=null;return ok});return this.prep},
- async show(){if(!this.P())return 'none';try{let ok=await this.load();this.prep=null;if(!ok){ok=await this.load();this.prep=null}if(!ok)return 'none';const r=await this.P().show({placement:UNITY_RW});return (r&&r.result)||'none'}catch(e){return 'none'}finally{setTimeout(()=>this.load(),800)}}
+ start(){const P=this.P();if(!P){adl('Unity: RNAds plugin missing');return Promise.resolve(false)}if(!this.started){adl('Unity: start (test '+!!TF+')');this.started=P.start({gameId:UNITY_GAME,test:!!TF}).then(r=>{adl('Unity start: '+(r&&r.ok?'ok':'failed '+(r&&r.message||'')));return !!(r&&r.ok)},e=>{adl('Unity start error: '+emsg(e));return false}).then(ok=>{if(!ok)this.started=null;return ok})}return this.started},
+ load(){if(!this.P()){adl('Unity: RNAds plugin missing');return Promise.resolve(false)}if(!this.prep)this.prep=this.start().then(ok=>ok?this.P().load({placement:UNITY_RW}).then(r=>{adl('Unity load: '+(r&&r.ok?'ok':'failed '+(r&&r.message||'')));return !!(r&&r.ok)},e=>{adl('Unity load error: '+emsg(e));return false}):false).then(ok=>{if(!ok)this.prep=null;return ok});return this.prep},
+ async show(){if(!this.P()){adl('Unity: RNAds plugin missing');return 'none'}const to=q=>new Promise(res=>{let d=false;const t=setTimeout(()=>{if(!d){d=true;adl('Unity: timed out after 15s');res(false)}},15000);q.then(v=>{if(!d){d=true;clearTimeout(t);res(v)}},()=>{if(!d){d=true;clearTimeout(t);res(false)}})});try{let ok=await to(this.load());this.prep=null;if(!ok){ok=await to(this.load());this.prep=null}if(!ok)return 'none';const r=await this.P().show({placement:UNITY_RW});adl('Unity show: '+((r&&r.result)||'none'));return (r&&r.result)||'none'}catch(e){adl('Unity show error: '+emsg(e));return 'none'}finally{setTimeout(()=>this.load(),800)}}
 };
 const ADS={prep:null,inited:false,attAsked:false,
  P(){return NP().AdMob},
  native(){return !!this.P()&&ADMOB_REWARDED.indexOf('REPLACE')<0},
  on(){return this.native()||testMode()},
- async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load()}catch(e){console.warn('ads init',e)}UAD.load()},
+ async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load();adl('AdMob init ok')}catch(e){adl('AdMob init error: '+emsg(e))}UAD.load()},
  load(){if(!this.native()||this.prep)return;this.prep=this.P().prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,()=>false).then(ok=>{if(!ok)this.prep=null;return ok})},
  async att(){if(this.attAsked)return;this.attAsked=true;try{const t=await this.P().trackingAuthorizationStatus();if(t&&t.status==='notDetermined')await this.P().requestTrackingAuthorization()}catch(e){}},
  async show(sec){if(adBusy)return 'busy';if(!this.native())return testMode()?this.sim(sec):'none';
   adBusy=true;A('setMuted',true);const P=this.P(),hs=[];
-  try{await this.att();await this.init();const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(false),ms))]);let ok=this.prep?await tmo(this.prep,6000):false;this.prep=null;if(!ok)ok=await tmo(P.prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,()=>false),8000);if(!ok)return await UAD.show();
+  try{await this.att();await this.init();const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(false),ms))]);adl('Video tapped');let ok=this.prep?await tmo(this.prep,6000):false;this.prep=null;if(!ok)ok=await tmo(P.prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,e=>{adl('AdMob load error: '+emsg(e));return false}),8000);adl('AdMob: '+(ok?'loaded':'no video'));if(!ok){const u=await UAD.show();if(u==='none'&&TF)toast('Ad debug: '+ADLOG.slice(-3).join(' | '));return u}
    let got=false;
    return await new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};
     const L=(ev,f)=>{try{const h=P.addListener(ev,f);if(h&&h.then)h.then(x=>hs.push(x));else if(h)hs.push(h)}catch(e){}};
