@@ -332,7 +332,7 @@ button{font:inherit;color:inherit}
 .stats span{display:block;font-size:12px;color:var(--mute);font-weight:800}
 .stats b{font:400 18px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;white-space:nowrap}
 .danger{margin-top:14px;width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,79,154,.5);background:transparent;color:var(--pink);font-weight:800;cursor:pointer}
-.modal{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(14,3,10,.72);padding:16px}
+.modal{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(14,3,10,.72);padding:16px}.modal.mguard *{pointer-events:none}.modal.mguard>.card{animation:mpop .32s cubic-bezier(.2,1.5,.4,1) both}@keyframes mpop{0%{transform:scale(.82);opacity:0}100%{transform:scale(1);opacity:1}}
 .modal[hidden]{display:none}
 .card{width:min(360px,100%);text-align:center;padding:24px 20px 20px;border-radius:22px;background:radial-gradient(circle at 50% 0,rgba(255,179,92,.25),transparent 60%),linear-gradient(color-mix(in srgb,var(--zn) 32%,#2b2b2e),color-mix(in srgb,var(--zn) 26%,#1a1a1d));border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px #000}
 .card h2{margin:0 0 4px;font:400 30px/1.05 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif}

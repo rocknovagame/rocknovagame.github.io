@@ -412,7 +412,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.1',BUILD='66';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.1',BUILD='67';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -535,7 +535,7 @@ function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login
  $('dl').hidden=false}
 $('dlok').addEventListener('click',()=>{A('init');const d=(dlN-1)%7+1;if(d===7){S.cores+=2;S.coresTotal+=2;toast('+2 Star Cores!')}else spawnGems(W/2,CY,dayGem(d),10);S.login={last:dayKey(),streak:dlN};$('dl').hidden=true;A('trophy');flashA=.25;save()});
 function audioOn(){A('init');A('setVolumes',{music:S.opt.music/100,sfx:S.opt.sfx/100});A('setMuted',!!S.opt.muted);A('setZone',Math.max(0,curZone)%8);A('startMusic');inten=-1}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.mute')||e.target.closest('.ab'))return;e.preventDefault();if(titleOn){startGame();A('fanfare');return}if(intro){if(performance.now()-intro.at<400)return;intro=null}A('init');const b=stageR||stage.getBoundingClientRect();hit(e.clientX-b.left,e.clientY-b.top)});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.mute')||e.target.closest('.ab'))return;e.preventDefault();if(titleOn){startGame();A('fanfare');return}if(intro){if(performance.now()-intro.at<900)return;intro=null}A('init');const b=stageR||stage.getBoundingClientRect();hit(e.clientX-b.left,e.clientY-b.top)});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>';
 const muteIco=()=>{$('mute').innerHTML=SPK+(S.opt.muted?'<path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>');$('mute').setAttribute('aria-label',S.opt.muted?'Unmute sound':'Mute sound')};
@@ -753,7 +753,7 @@ function ttSync(){if($('testtools').hidden)return;$('tt-stg').textContent=S.stag
 $('ohp').addEventListener('change',e=>{S.opt.hap=e.target.checked;if(S.opt.hap)buzz(30);save()});
 $('ofl').addEventListener('change',e=>{S.opt.flash=e.target.checked;save()});
 function notifOn(){const r=nat('LocalNotifications','requestPermissions');if(r&&r.then)r.then(x=>{S.opt.notif=!!x&&x.display==='granted';if(S.opt.notif)toast('Notifications on. Change it anytime in Settings');renderSet();save()});else{S.opt.notif=testMode();if(S.opt.notif)toast('Notifications on (test). Real ones work in the iPhone app');save()}}
-function notifAsk(){if(S.opt.notif||(S.unl&&S.unl.nask)||!(NP().LocalNotifications||testMode()))return;if(novaT>0||!$('ns').hidden||ofrOpen||adBusy||!$('wb').hidden){setTimeout(notifAsk,3000);return}S.unl.nask=1;save();ofrOpen=true;$('nask').hidden=false}
+function notifAsk(){if(S.opt.notif||(S.unl&&S.unl.nask)||!(NP().LocalNotifications||testMode()))return;if(busyTap()){setTimeout(notifAsk,900);return}if(novaT>0||!$('ns').hidden||ofrOpen||adBusy||!$('wb').hidden){setTimeout(notifAsk,3000);return}S.unl.nask=1;save();ofrOpen=true;$('nask').hidden=false}
 $('naskyes').addEventListener('click',()=>{A('init');$('nask').hidden=true;ofrOpen=false;notifOn()});
 $('naskno').addEventListener('click',()=>{$('nask').hidden=true;ofrOpen=false;toast('No problem. You can turn them on in Settings')});
 $('onot').addEventListener('change',e=>{if(e.target.checked){const r=nat('LocalNotifications','requestPermissions');if(r&&r.then)r.then(x=>{S.opt.notif=!!x&&x.display==='granted';renderSet();save()});else{S.opt.notif=false;renderSet()}}else{S.opt.notif=false;nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3}]});save()}});
@@ -1002,7 +1002,7 @@ function passHud(){const k=passOn()?'p':'v';if(k===passK)return;passK=k;adHudK='
 const OFR_MS=48*3600e3;
 const offersLive=()=>PRODUCTS.filter(p=>p.offer&&S.offers[p.offer]&&!S.iap[p.id]&&S.offers[p.offer]+OFR_MS>Date.now());
 function offerStart(k){if(TESTER||S.offers[k]||S.tut<3||!(IAP.avail()||testMode()))return;const p=PRODUCTS.find(x=>x.offer===k);if(!p||S.iap[p.id])return;S.offers[k]=Date.now();save();storeDirty=true;setTimeout(()=>showOffer(p),1700)}
-function showOffer(p){if(novaT>0||!$('ns').hidden){setTimeout(()=>showOffer(p),1500);return}ofrOpen=true;$('ofrico').innerHTML=icoH(p.ic,'#ffd84d');$('ofrname').textContent=p.name;$('ofrdesc').textContent=p.desc;$('ofrbuy').dataset.buy=p.id;$('ofrbuy').textContent=priceOf(p);$('ofrt').dataset.end=S.offers[p.offer]+OFR_MS;cdTick(true);$('ofr').hidden=false;A('fanfare')}
+function showOffer(p){if(busyTap()||novaT>0||!$('ns').hidden){setTimeout(()=>showOffer(p),1200);return}ofrOpen=true;$('ofrico').innerHTML=icoH(p.ic,'#ffd84d');$('ofrname').textContent=p.name;$('ofrdesc').textContent=p.desc;$('ofrbuy').dataset.buy=p.id;$('ofrbuy').textContent=priceOf(p);$('ofrt').dataset.end=S.offers[p.offer]+OFR_MS;cdTick(true);$('ofr').hidden=false;A('fanfare')}
 $('ofrno').addEventListener('click',()=>{$('ofr').hidden=true;ofrOpen=false;toast('It stays in the Store until the timer runs out')});
 $('ofrbuy').addEventListener('click',()=>{A('init');IAP.buy(PRODUCTS.find(p=>p.id===$('ofrbuy').dataset.buy))});
 function renderOffers(){$('offers').innerHTML=offersLive().map(p=>`<div class="offer" data-pid="${p.id}"><i class="ofx" aria-hidden="true"><i></i><i></i><i></i></i>${icoH(p.ic,'#ffd84d')}<div class="ot"><em>Limited offer · <span class="cd" data-end="${S.offers[p.offer]+OFR_MS}"></span> left</em><b>${p.name}</b><small>${p.desc}</small></div><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');cdTick(true)}
@@ -1241,6 +1241,9 @@ setInterval(()=>save(),5000);addEventListener('pagehide',()=>save('hard'));
 let last=performance.now(),lastUI=0;
 /* frame pacing: redraw at 30fps when nobody has touched the screen for a while or a menu covers the play area; any touch or big moment brings 60 back */
 const IDLE_MS=6000;let lastIn=performance.now(),wasSlow=false;
+/* pop-ups wait for a pause in tapping, and ignore taps for 0.8s after they appear, so spam taps can't close them */
+function busyTap(){return performance.now()-lastIn<1400}
+{const mods=[...document.querySelectorAll('.modal')],guard=m=>{m.classList.add('mguard');clearTimeout(m._gt);m._gt=setTimeout(()=>m.classList.remove('mguard'),800)};const mo=new MutationObserver(l=>{for(const r of l){const m=r.target;if(!m.hidden&&r.oldValue!==null)guard(m)}});for(const m of mods)mo.observe(m,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true})}
 const markIn=()=>{lastIn=performance.now()};for(const ev of['pointerdown','pointermove','touchstart','keydown','wheel'])window.addEventListener(ev,markIn,{capture:true,passive:true});
 function fxBusy(){return frenLeft>0||!!comet||!!ufo||shower.length>0||!!hole||!!jack||!!reel||!!orbit||novaT>0||hs>0||warp>.02||clearing||flashA>.02||flashR>.02}
 let fc=0,errN=0,lagT=0;
