@@ -421,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.1',BUILD='69';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='70';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -535,7 +535,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att(),900);if(offEarn>0)$('wb').hidden=false;else checkDaily()}
+function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily()}
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 let dlN=0;const dayGem=i=>baseGem(Math.max(S.stage,5))*25*i*gemM();
 function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login.last===k)return;const y=new Date();y.setDate(y.getDate()-1);dlN=S.login.last===dk(y)?S.login.streak+1:1;const d=(dlN-1)%7+1;
@@ -932,16 +932,23 @@ const IAP={objs:{},prices:{},ready:false,busy:false,
 const ADMOB_REWARDED='ca-app-pub-3651966969093544/5214271298';
 const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5Z" fill="currentColor"/></svg>';
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
+const UNITY_GAME='800484719',UNITY_RW='BP_Rewarded_iOS';
+const UAD={prep:null,started:null,
+ P(){return NP().RNAds},
+ start(){const P=this.P();if(!P)return Promise.resolve(false);if(!this.started)this.started=P.start({gameId:UNITY_GAME,test:!!TF}).then(r=>!!(r&&r.ok),()=>false).then(ok=>{if(!ok)this.started=null;return ok});return this.started},
+ load(){if(!this.P())return Promise.resolve(false);if(!this.prep)this.prep=this.start().then(ok=>ok?this.P().load({placement:UNITY_RW}).then(r=>!!(r&&r.ok),()=>false):false).then(ok=>{if(!ok)this.prep=null;return ok});return this.prep},
+ async show(){if(!this.P())return 'none';try{let ok=await this.load();this.prep=null;if(!ok){ok=await this.load();this.prep=null}if(!ok)return 'none';const r=await this.P().show({placement:UNITY_RW});return (r&&r.result)||'none'}catch(e){return 'none'}finally{setTimeout(()=>this.load(),800)}}
+};
 const ADS={prep:null,inited:false,attAsked:false,
  P(){return NP().AdMob},
  native(){return !!this.P()&&ADMOB_REWARDED.indexOf('REPLACE')<0},
  on(){return this.native()||testMode()},
- async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load()}catch(e){console.warn('ads init',e)}},
+ async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load()}catch(e){console.warn('ads init',e)}UAD.load()},
  load(){if(!this.native()||this.prep)return;this.prep=this.P().prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,()=>false).then(ok=>{if(!ok)this.prep=null;return ok})},
  async att(){if(this.attAsked)return;this.attAsked=true;try{const t=await this.P().trackingAuthorizationStatus();if(t&&t.status==='notDetermined')await this.P().requestTrackingAuthorization()}catch(e){}},
  async show(sec){if(adBusy)return 'busy';if(!this.native())return testMode()?this.sim(sec):'none';
   adBusy=true;A('setMuted',true);const P=this.P(),hs=[];
-  try{await this.att();await this.init();let ok=this.prep?await this.prep:false;this.prep=null;if(!ok)ok=await P.prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,()=>false);if(!ok)return 'none';
+  try{await this.att();await this.init();const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(false),ms))]);let ok=this.prep?await tmo(this.prep,6000):false;this.prep=null;if(!ok)ok=await tmo(P.prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,()=>false),8000);if(!ok)return await UAD.show();
    let got=false;
    return await new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};
     const L=(ev,f)=>{try{const h=P.addListener(ev,f);if(h&&h.then)h.then(x=>hs.push(x));else if(h)hs.push(h)}catch(e){}};
@@ -1361,7 +1368,7 @@ if(location.hash==='#qa')window.__sh={get load(){return {parts:parts.length,floa
  return o},icon:id=>ICONS[id],get RV(){return RV},axe:(x,y)=>axes.push({x,y,t:.03,side:1}),get etH(){return etH},set etH(v){etH=v},get jack(){return jack},get reel(){return reel},get jackT(){return jackT},jackSpawn,jackHit,exLaunch,exCollect,relRoll,relCalc,showLoot,get lootQ(){return lootQ},get pieces(){return pieces},get hazards(){return hazards},get comet(){return comet},get rushT(){return rushT},boss(st){S.stage=st;spawnStage()},nova:startNova,tap:hit,set noEvt(v){noEvt=!!v},medal:id=>medalSvg(id,true),ach:()=>ACH.map(a=>[a[0],a[1],a[2]]),grant:id=>grantP(PRODUCTS.find(p=>p.id===id)),panel:t=>t?openPanel(t):closePanel(),fx:k=>{if(k==='gb')gemBoostT=Math.min(180,gemBoostT+30);if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='hole')holeCd=0;if(k==='orbit')orbitCd=0;if(k==='storm'){AB.storm.go();abCd.storm=AB.storm.cd}if(k==='over'){AB.over.go();abCd.over=AB.over.cd}},get ufo(){return ufo},art:{ICONS,icoH,ACH,medalSvg,skinSvg,SKINS},get bossT(){return bossT},set bossT(v){bossT=v},get adBusy(){return adBusy},get offEarn(){return offEarn},gemM:()=>gemM(),vcap:()=>vaultCap(),get hole(){return hole},get shower(){return shower}};
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}
- load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();ADS.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD+(TF?' · TestFlight save':'');$('reset').hidden=!(TF||testMode());if(window.RNL){RNL.ver('v'+APPV+' ('+BUILD+')');RNL.onPlay(()=>{if(titleOn){startGame();A('fanfare')}});RNL.step(85);requestAnimationFrame(()=>requestAnimationFrame(()=>RNL.done()))}$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
+ load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD+(TF?' · TestFlight save':'');$('reset').hidden=!(TF||testMode());if(window.RNL){RNL.ver('v'+APPV+' ('+BUILD+')');RNL.onPlay(()=>{if(titleOn){startGame();A('fanfare')}});RNL.step(85);requestAnimationFrame(()=>requestAnimationFrame(()=>RNL.done()))}$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
 /* On the phone the save lives in three places: web storage, native storage (Preferences, which
    iOS never clears) and the player's iCloud (key-value storage, which survives deleting the app).
    Before the game starts, read all of them (up to 3 seconds). Between the two copies on this phone the
