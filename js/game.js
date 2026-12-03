@@ -78,7 +78,7 @@ const ICONS={
  meteor:`<path d="M30.5 1.5 9 14.5 17.5 23Z" fill="#ff6a1f" opacity=".35"/><path d="M30.5 1.5 11 16 16 21Z" fill="#ffb43d" opacity=".75"/><path d="M30.5 1.5 13 17.8" stroke="#fff3b0" stroke-width="1.8" stroke-linecap="round"/><path d="M4 21l4-7.5 7.5-1 5 5-1 7.5-6.5 4-7-2Z" fill="#8a5a4a" ${K}/><path d="M8 13.5l7.5-1-4 6.5Z" fill="#ffb43d"/><path d="M4 21l7.5-2 2 8.5-7-2Z" fill="#5a3a3a"/>`,
  chest:`<path d="M4 14h24v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="#a8682e" ${K}/><path d="M4 14c0-6 5-9 12-9s12 3 12 9Z" fill="#c98a4a" ${K}/><rect x="7.8" y="8.2" width="2.4" height="20.6" rx=".6" fill="#ffd84d" stroke="#2c0e1e" stroke-width=".9"/><rect x="21.8" y="8.2" width="2.4" height="20.6" rx=".6" fill="#ffd84d" stroke="#2c0e1e" stroke-width=".9"/><path d="M4 14h24v3H4z" fill="#ffd84d" ${K}/><rect x="13" y="13" width="6" height="7" rx="1.2" fill="#ffd84d" ${K}/><circle cx="16" cy="16.5" r="1.2" fill="#2c0e1e"/><path d="M10.9 9.4c1.5-.9 3.2-1.4 5.1-1.4s3.6.5 5.1 1.4v1.5c-1.5-.8-3.2-1.2-5.1-1.2s-3.6.4-5.1 1.2Z" fill="#e8b47a"/><path d="M5.6 19.5h1.6v6.6H5.6z" fill="#c98a4a"/>`,
  storm:`<path d="M8 19a6 6 0 0 1 .5-12A8 8 0 0 1 24 8.5 5.5 5.5 0 0 1 24 19Z" fill="#6f7fae" ${K}/><path d="M9 8.5a6 6 0 0 1 4.5-3.5" stroke="#e6c8d3" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M17.5 16 12 24h4.5L14 31l9-10h-5l3-5Z" fill="#ffd84d" ${K}/>`
-};
+};ICONS.ptap=ICONS.auto;
 ICONS.pass=`<path d="M4 9.5a2.5 2.5 0 0 1 2.5-2.5h19A2.5 2.5 0 0 1 28 9.5v3.2a3.3 3.3 0 0 0 0 6.6v3.2a2.5 2.5 0 0 1-2.5 2.5h-19A2.5 2.5 0 0 1 4 22.5v-3.2a3.3 3.3 0 0 0 0-6.6Z" fill="#5a2a8a" ${K}/><path d="M16 9.6l1.9 4.1 4.5.5-3.4 3 1 4.4L16 19.3l-4 2.3 1-4.4-3.4-3 4.5-.5Z" fill="#ffb84d" ${K}/><path d="M7 10h5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>`;
 ICONS.vault=`<rect x="4" y="5" width="24" height="22" rx="3.5" fill="#c89aab" ${K}/><rect x="7" y="8" width="18" height="16" rx="2.2" fill="#545d8c" ${K}/><circle cx="16" cy="16" r="5.4" fill="#ffd84d" ${K}/><path d="M16 11.4v9.2M11.4 16h9.2M12.8 12.8l6.4 6.4M19.2 12.8l-6.4 6.4" stroke="#2c0e1e" stroke-width="1.3" stroke-linecap="round"/><circle cx="16" cy="16" r="1.9" fill="#fff" ${K}/><path d="M8 27v2.6M24 27v2.6" stroke="#2c0e1e" stroke-width="2.6" stroke-linecap="round"/><path d="M8.5 9.5h6" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".55"/><path d="M25 12v8" stroke="#4d273b" stroke-width="2.2" stroke-linecap="round"/>`;
 ICONS.fleet=`<g transform="translate(13 -1) scale(.6)">${ICONS.drone}</g><g transform="translate(2 7) scale(.6)">${ICONS.drone}</g><g transform="translate(13 15) scale(.6)">${ICONS.drone}</g>`;
@@ -148,6 +148,7 @@ const UPS=[
 ];
 const PERKS=[
  {id:'start',name:'Head start',c:'#8fb8ff',max:6,mx2:4,cost:L=>Math.round(10*Math.pow(1.9,L)),eff:L=>'stage '+(1+5*L)+(L?' + gems':'')},
+ {id:'ptap',name:'Power taps',c:'#ffd84d',max:8,mx2:4,cost:L=>Math.round(8*Math.pow(1.8,L)),eff:L=>'+'+L*25+'% tap'},
  {id:'timer',name:'Boss timer',c:'#fff2e8',max:6,mx2:4,cost:L=>Math.round(5*Math.pow(1.7,L)),eff:L=>'+'+L*5+'s'},
  {id:'luck',name:'Lucky stars',c:'#7dff3a',max:5,mx2:3,cost:L=>Math.round(8*Math.pow(1.9,L)),eff:L=>'+'+L*20+'% luck'},
  {id:'mega',name:'Mega crits',c:'#ff4f9a',max:6,mx2:4,cost:L=>Math.round(12*Math.pow(1.8,L)),eff:L=>L*5+'% ×3'},
@@ -165,6 +166,7 @@ const umax=u=>u.max>=999?u.max:u.max+(u.id==='drone'?10:5)*ocN();
 const rushDur=L=>Math.round((60+15*L)*(nm(30)?2:1)*(1+(RV.rush||0)));
 const NOVA_MS=[
  {n:1,ic:'drone',c:'#7fe3ff',t:'Starting fleet',d:'Every run starts with 3 laser drones'},
+ {n:2,ic:'greed',c:'#5ff2d6',t:'Gem rain',d:'+25% gems, forever'},
  {n:3,ic:'perk2',c:'#8fb8ff',t:'Star perks II',d:'Higher max level on every star perk'},
  {n:3,ic:'rocket',c:'#ff7a1f',t:'Hangar II',d:'A second expedition ship'},
  {n:4,ic:'pick',sk:'pulsar',c:'#7ad8ff',t:'Pulsar pickaxe',d:'New skin: +50% tap damage, +25% gems'},
@@ -227,7 +229,7 @@ const novaM=()=>Math.pow(10,Math.min(300,novaML()-cS()));
 const achN=()=>Object.keys(S.ach).length;
 let noEvt=false;const evt=()=>{if(noEvt)return '';const d=new Date().getDay();return d===0||d===6?'rush':d===3?'comet':''};
 function adGemOn(){return !!(S&&S.ad&&S.ad.gemUntil>Date.now())}
-const gemM=()=>(jackT>0?7:1)*(gemBoostT>0?2:1)*(adGemOn()?2:1)*(nm(12)?2:1)*(1+.25*lv('greed'))*(1+.02*achN())*(evt()==='rush'?2:1)*(S.iap&&S.iap['rocknova.doubler']?2:1)*sbv('gem',1);
+const gemM=()=>(jackT>0?7:1)*(gemBoostT>0?2:1)*(adGemOn()?2:1)*(nm(12)?2:1)*(nm(2)?1.25:1)*(1+.25*lv('greed'))*(1+.02*achN())*(evt()==='rush'?2:1)*(S.iap&&S.iap['rocknova.doubler']?2:1)*sbv('gem',1);
 const luck=()=>1+.2*pk('luck');
 const baseGem=s=>Math.min(1e290,0.12*Math.pow(1.2,s-1));
 const hpEase=s=>s>8&&s<40?1-.5*Math.sin(Math.PI*(s-8)/32):1;
@@ -419,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='76';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='77';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -530,7 +532,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher was removed. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
+function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
 /* ---------- deep links: rocknova://event/<slug> (App Store In-App Event cards) ---------- */
 const DL_EV={'meteor-storm':'met',met:'met','gold-rush':'gold',gold:'gold','boss-blitz':'boss',boss:'boss','ufo-invasion':'ufo',ufo:'ufo','weekend-gem-rush':'rush','gem-rush':'rush',rush:'rush','comet-night':'comet',comet:'comet'};
 let dlPend=null,dlLast='',dlLastT=0;
@@ -888,7 +890,7 @@ const SKINS=[
 const NOB={};
 function SB(){const k=SKINS.find(x=>x.id===S.skin);return k&&k.b&&skinOwned(k)?k.b:NOB}
 const RMUL={tap:1,drone:1,gem:1,boss:1,comet:1};
-const sbv=(key,d)=>{let v=SB()[key];if(v==null)v=d;const r=RV[key]||0;if(RMUL[key])return v*(1+r)*(key==='tap'||key==='drone'?1+(RV.all||0):1);return v+r};
+const sbv=(key,d)=>{let v=SB()[key];if(v==null)v=d;const r=RV[key]||0;if(RMUL[key])return v*(1+r)*(key==='tap'||key==='drone'?1+(RV.all||0):1)*(key==='tap'?1+.25*pk('ptap'):1);return v+r};
 const bossM=()=>isBoss(S.stage)?sbv('boss',1):1;
 const fNeed=()=>Math.round(FREN_NEED*(1-sbv('ffill',0)));
 const PRODUCTS=[
