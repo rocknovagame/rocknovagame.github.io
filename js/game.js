@@ -149,7 +149,7 @@ const UPS=[
 ];
 const PERKS=[
  {id:'start',name:'Head start',c:'#8fb8ff',max:6,mx2:4,cost:L=>Math.round(10*Math.pow(1.9,L)),eff:L=>'stage '+(1+5*L)+(L?' + gems':'')},
- {id:'ptap',name:'Power taps',c:'#ffd84d',max:8,mx2:4,cost:L=>Math.round(8*Math.pow(1.8,L)),eff:L=>'+'+L*25+'% tap'},
+ {id:'ptap',name:'Power taps',c:'#ffd84d',max:8,mx2:4,cost:L=>Math.round(8*Math.pow(1.8,L)),eff:L=>'+'+L*15+'% tap'},
  {id:'timer',name:'Boss timer',c:'#fff2e8',max:6,mx2:4,cost:L=>Math.round(5*Math.pow(1.7,L)),eff:L=>'+'+L*5+'s'},
  {id:'luck',name:'Lucky stars',c:'#7dff3a',max:5,mx2:3,cost:L=>Math.round(8*Math.pow(1.9,L)),eff:L=>'+'+L*20+'% luck'},
  {id:'mega',name:'Mega crits',c:'#ff4f9a',max:6,mx2:4,cost:L=>Math.round(12*Math.pow(1.8,L)),eff:L=>L*5+'% ×3'},
@@ -422,7 +422,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='81';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='82';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -898,7 +898,7 @@ const SKINS=[
 const NOB={};
 function SB(){const k=SKINS.find(x=>x.id===S.skin);return k&&k.b&&skinOwned(k)?k.b:NOB}
 const RMUL={tap:1,drone:1,gem:1,boss:1,comet:1};
-const sbv=(key,d)=>{let v=SB()[key];if(v==null)v=d;const r=RV[key]||0;if(RMUL[key])return v*(1+r)*(key==='tap'||key==='drone'?1+(RV.all||0):1)*(key==='tap'?1+.25*pk('ptap'):1);return v+r};
+const sbv=(key,d)=>{let v=SB()[key];if(v==null)v=d;const r=RV[key]||0;if(RMUL[key])return v*(1+r)*(key==='tap'||key==='drone'?1+(RV.all||0):1)*(key==='tap'?1+.15*pk('ptap'):1);return v+r};
 const bossM=()=>isBoss(S.stage)?sbv('boss',1):1;
 const fNeed=()=>Math.round(FREN_NEED*(1-sbv('ffill',0)));
 const PRODUCTS=[
