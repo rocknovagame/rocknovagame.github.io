@@ -421,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='78';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='79';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -571,14 +571,14 @@ function update(dt,t){
    if(Math.random()<.8){const a=Math.random()*6.283,r=Math.max(W,H)*.6;glowP(W/2+Math.cos(a)*r,CY+Math.sin(a)*r,-Math.cos(a)*r*1.6,-Math.sin(a)*r*1.6,10+Math.random()*14,Math.random()<.5?'#ffd84d':'#ff9af0',.6)}if(S.opt.shake&&!RM)shake=Math.max(shake,(3.4-novaT)*5)}
   if(pv>1.5&&novaT<=1.5)novaBlast();if(novaT<=0)doNova()}
  if(nsAnim){nsAnim.t+=dt;const k=Math.min(1,nsAnim.t/1.1);$('nsg').textContent=fmt(Math.round(nsAnim.g*(1-Math.pow(1-k,3))));if(k>=1)nsAnim=null}
- {const lv0=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('ns').hidden&&$('nx').hidden,run0=!titleOn&&!adBusy&&!ofrOpen&&novaT<=0&&$('ns').hidden&&$('nx').hidden;if(gemBoostT>0&&run0)gemBoostT=Math.max(0,gemBoostT-dt);
+ {const lv0=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('ns').hidden&&$('nx').hidden&&$('nc').hidden,run0=!titleOn&&!adBusy&&!ofrOpen&&novaT<=0&&$('ns').hidden&&$('nx').hidden&&$('nc').hidden;if(gemBoostT>0&&run0)gemBoostT=Math.max(0,gemBoostT-dt);
   {const gp=$('gbp'),gs=gemBoostT>0&&!titleOn?'Gem boost ×2 · '+Math.ceil(gemBoostT)+'s':'';if(gp.dataset.s!==gs){gp.dataset.s=gs;gp.textContent=gs;gp.hidden=!gs}}if(rushT>0&&lv0){rushT-=dt;if(rushT<=0){rushT=0;toast('Nova Rush over. Keep smashing!')}}
   adHud();
   {const jp=$('jkp'),js=jackT>0&&!titleOn?'JACKPOT ×7 · '+Math.ceil(jackT)+'s':'';if(jp.dataset.s!==js){jp.dataset.s=js;jp.textContent=js;jp.hidden=!js}}
   const rp=$('rushp'),rs=rushT>0&&!titleOn?'NOVA RUSH ×'+(nm(1000)?10:5)+' · '+Math.ceil(rushT)+'s':'';if(rp.dataset.s!==rs){rp.dataset.s=rs;rp.textContent=rs;rp.hidden=!rs}
   }
  if(clearT>0){clearT-=dt;if(clearT<=0&&clearing&&novaT<=0)spawnStage()}
- const live=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('wb').hidden&&$('dl').hidden&&$('tb').hidden&&$('nx').hidden&&$('ns').hidden,bossLive=live&&!navOpen;
+ const live=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('wb').hidden&&$('dl').hidden&&$('tb').hidden&&$('nx').hidden&&$('ns').hidden&&$('nc').hidden,bossLive=live&&!navOpen;
  if(bossT>0&&bossLive){bossT-=dt;if(bossT<=0){for(const p of pieces){debris(p.x,p.y,8,true);smoke(p.x,p.y,4,p.r)}pieces=[];hazards=[];clearing=true;banner('ESCAPED!');S.stage=Math.max(1,S.stage-1);clearT=1.2;toast('The boss got away. Upgrade and try again.');offerStart('boss')}}
  if(bossT>0&&bossLive){const b=pieces.find(p=>p.cls===4)||pieces[0];if(b){hazT-=dt;if(hazT<=0){const loop=Math.floor((S.stage-1)/40);hazT=Math.max(1.5,4.2-loop*.3-zone(S.stage)*.1)+Math.random()*1.2;hazards.push({x:b.x,y:b.y,sx:b.x,sy:b.y,tx:W*(.15+Math.random()*.7),ty:hudB+(PB-hudB)*(.2+Math.random()*.6),t:0,dur:2.6,r:10});ringFx(b.x,b.y,b.r*1.3,'#ff2a3a',4)}}}
  for(let i=hazards.length-1;i>=0;i--){const h=hazards[i];if(!bossLive)break;h.t+=dt;const k=Math.min(1,h.t/h.dur),e=1-(1-k)*(1-k);h.x=h.sx+(h.tx-h.sx)*e;h.y=h.sy+(h.ty-h.sy)*e;h.r=10+34*k*k;if(Math.random()<.5)glowP(h.x,h.y,(Math.random()-.5)*30,(Math.random()-.5)*30,h.r*.8,'#ff6a1f',.35);
@@ -724,8 +724,15 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!
 $('nsok').addEventListener('click',()=>{A('init');$('ns').hidden=true;tip('rush','Nova Rush: ×5 damage for a while. Go wild!');if(S.st.novas>=1)offerStart('nova');if((S.st.novas===2||S.st.novas===6)&&!(S.unl&&S.unl['rv'+S.st.novas])){S.unl['rv'+S.st.novas]=1;save();setTimeout(()=>nat('InAppReview','requestReview'),2500)}});
 $('buyn').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.opt.buy=b.dataset.n==='max'?'max':+b.dataset.n;refresh()});
 $('pgrid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;A('init');const u=PERKS.find(x=>x.id===b.dataset.k),L=pk(u.id);if(L>=pmax(u))return;const c=u.cost(L);if(S.cores>=c){S.cores-=c;S.perks[u.id]=L+1;pop(b);A('buy');if(u.id==='start'&&S.stage<startStage()&&!clearing&&novaT<=0){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage);spawnStage();toast('Warped ahead to stage '+S.stage)}refresh();save()}});
-let novaArm=false,novaArmT=0;
-$('novabtn').addEventListener('click',()=>{A('init');if(novaGain()<=0||novaT>0)return;if(!novaArm){novaArm=true;$('novabtn').textContent='Tap again to go supernova';clearTimeout(novaArmT);novaArmT=setTimeout(()=>{novaArm=false;refresh()},3000);return}novaArm=false;closePanel();startNova()});
+let novaArm=false;
+function novaConfirm(){const g=novaGain();if(g<=0||novaT>0)return;const n=S.st.novas+1,st=startStage(),hg=pk('start')?hsGems(1,st):0;
+ $('ncn').textContent='SUPERNOVA #'+fmt(n);$('ncg').textContent=fmt(Math.round(g));$('ncm').textContent=`${dmgB(novaML())} → ${dmgB(novaML(g,1))}`;
+ $('ncr').textContent='Stage '+st+(hg>=1?' · '+fmt(hg)+' gems':'');$('ncu').textContent=`×${n>=1000?10:5} damage for ${rushDur(pk('rush'))}s`;
+ $('ncms').innerHTML=NOVA_MS.filter(m=>m.n===n).map(m=>`<div class="nsnew">${msIco(m,'nc-')}<div><small>NEW MILESTONE</small><b>${m.t}</b><span>${m.d}</span></div></div>`).join('');
+ $('nc').hidden=false}
+$('novabtn').addEventListener('click',()=>{A('init');novaConfirm()});
+$('ncok').addEventListener('click',()=>{A('init');$('nc').hidden=true;if(novaGain()<=0||novaT>0)return;closePanel();startNova()});
+$('ncno').addEventListener('click',()=>{A('init');$('nc').hidden=true});
 $('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!S.qd)return;A('init');const q=S.qd.list[+b.dataset.q];if(!q||q.claimed||q.p<q.n)return;q.claimed=true;const g=baseGem(S.stage)*40*(q.tier+1)*gemM();spawnGems(W/2,CY,g,10);A('trophy');
  if(S.qd.list.every(x=>x.claimed)&&!S.qd.bonus){S.qd.bonus=true;S.cores++;S.coresTotal++;S.st.qall++;toast('All quests done! +1 Star Core');flashA=.4}qDirty=true;refresh();save()});
 function renderQuests(){renderEvent();renderRace();if(!S.qd)return;$('qlist').innerHTML=S.qd.list.map((q,i)=>{const T=QT[q.i],g=baseGem(S.stage)*40*(q.tier+1)*gemM(),done=q.p>=q.n;return `<div class="q${q.claimed?' done':''}"><span class="ico" style="--ic:${UPS.concat(PERKS).find(u=>u.id===T.ic)?.c||'#5ff2d6'}"><svg viewBox="0 0 32 32">${ICONS[T.ic]}</svg></span><b>${T.t(q.n)}</b><div class="rw"><span><svg><use href="#gm"/></svg>${fmt(g)}</span><button class="claim" data-q="${i}"${q.claimed||!done?' disabled':''}>${q.claimed?'Done':done?'Claim':fmt(q.p)+'/'+fmt(q.n)}</button></div><div class="bar"><i style="width:${q.p/q.n*100}%"></i></div></div>`}).join('');
@@ -770,7 +777,7 @@ function ttSync(){if($('testtools').hidden)return;$('tt-stg').textContent=S.stag
 $('ohp').addEventListener('change',e=>{S.opt.hap=e.target.checked;if(S.opt.hap)buzz(30);save()});
 $('ofl').addEventListener('change',e=>{S.opt.flash=e.target.checked;save()});
 function notifOn(){const r=nat('LocalNotifications','requestPermissions');if(r&&r.then)r.then(x=>{S.opt.notif=!!x&&x.display==='granted';if(S.opt.notif)toast('Notifications on. Change it anytime in Settings');renderSet();save()});else{S.opt.notif=testMode();if(S.opt.notif)toast('Notifications on (test). Real ones work in the iPhone app');save()}}
-function notifAsk(){if(S.opt.notif||(S.unl&&S.unl.nask)||!(NP().LocalNotifications||testMode()))return;if(busyTap()){setTimeout(notifAsk,900);return}if(novaT>0||!$('ns').hidden||ofrOpen||adBusy||!$('wb').hidden){setTimeout(notifAsk,3000);return}S.unl.nask=1;save();ofrOpen=true;$('nask').hidden=false}
+function notifAsk(){if(S.opt.notif||(S.unl&&S.unl.nask)||!(NP().LocalNotifications||testMode()))return;if(busyTap()){setTimeout(notifAsk,900);return}if(novaT>0||!$('ns').hidden||!$('nc').hidden||ofrOpen||adBusy||!$('wb').hidden){setTimeout(notifAsk,3000);return}S.unl.nask=1;save();ofrOpen=true;$('nask').hidden=false}
 $('naskyes').addEventListener('click',()=>{A('init');$('nask').hidden=true;ofrOpen=false;notifOn()});
 $('naskno').addEventListener('click',()=>{$('nask').hidden=true;ofrOpen=false;toast('No problem. You can turn them on in Settings')});
 $('onot').addEventListener('change',e=>{if(e.target.checked){const r=nat('LocalNotifications','requestPermissions');if(r&&r.then)r.then(x=>{S.opt.notif=!!x&&x.display==='granted';renderSet();save()});else{S.opt.notif=false;renderSet()}}else{S.opt.notif=false;nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3}]});save()}});
@@ -841,7 +848,7 @@ function openPanel(t){setTab(t);if(!navOn)return;navOpen=true;shopEl.classList.a
 function closePanel(){if(!navOn)return;navOpen=false;shopEl.classList.remove('open');markTabs()}
 $('pclose').addEventListener('click',()=>{A('init');closePanel()});
 $('gear').addEventListener('click',()=>{A('init');if(navOn){if(navOpen&&tab==='set')closePanel();else openPanel('set')}else setTab('set')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ns').hidden)$('nsok').click();else if(!$('nx').hidden)$('nx').hidden=true;else closePanel()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('nc').hidden)$('ncno').click();else if(!$('ns').hidden)$('nsok').click();else if(!$('nx').hidden)$('nx').hidden=true;else closePanel()}});
 $('nxok').addEventListener('click',()=>{$('nx').hidden=true});
 $('nvhow').addEventListener('click',()=>{$('nx').hidden=false});
 if(sideMQ.addEventListener)sideMQ.addEventListener('change',navLayout);
@@ -1022,7 +1029,7 @@ const OFR_MS=48*3600e3;
 const offersLive=()=>PRODUCTS.filter(p=>p.offer&&S.offers[p.offer]&&!S.iap[p.id]&&S.offers[p.offer]+OFR_MS>Date.now());
 function offerStart(k){if(TESTER||S.offers[k]||S.tut<3||!(IAP.avail()||testMode()))return;const p=PRODUCTS.find(x=>x.offer===k);if(!p||S.iap[p.id])return;S.offers[k]=Date.now();save();storeDirty=true;setTimeout(()=>showOffer(p),1700)}
 function offerDesc(p){const g=baseGem(Math.max(S.stage,10))*p.gk*offM();return p.cores+' Star Cores, '+fmt(g)+' gems and '+(p.boostH===1?'1 hour':p.boostH+' hours')+' of ×2 gems'}
-function showOffer(p){if(busyTap()||novaT>0||!$('ns').hidden){setTimeout(()=>showOffer(p),1200);return}ofrOpen=true;$('ofrico').innerHTML=icoH(p.ic,'#ffd84d');$('ofrname').textContent=p.name;$('ofrdesc').textContent=offerDesc(p);$('ofrbuy').dataset.buy=p.id;$('ofrbuy').textContent=priceOf(p);$('ofrt').dataset.end=S.offers[p.offer]+OFR_MS;cdTick(true);$('ofr').hidden=false;A('fanfare')}
+function showOffer(p){if(busyTap()||novaT>0||!$('ns').hidden||!$('nc').hidden){setTimeout(()=>showOffer(p),1200);return}ofrOpen=true;$('ofrico').innerHTML=icoH(p.ic,'#ffd84d');$('ofrname').textContent=p.name;$('ofrdesc').textContent=offerDesc(p);$('ofrbuy').dataset.buy=p.id;$('ofrbuy').textContent=priceOf(p);$('ofrt').dataset.end=S.offers[p.offer]+OFR_MS;cdTick(true);$('ofr').hidden=false;A('fanfare')}
 $('ofrno').addEventListener('click',()=>{$('ofr').hidden=true;ofrOpen=false;toast('It stays in the Store until the timer runs out')});
 $('ofrbuy').addEventListener('click',()=>{A('init');IAP.buy(PRODUCTS.find(p=>p.id===$('ofrbuy').dataset.buy))});
 function renderOffers(){$('offers').innerHTML=offersLive().map(p=>`<div class="offer" data-pid="${p.id}"><i class="ofx" aria-hidden="true"><i></i><i></i><i></i></i>${icoH(p.ic,'#ffd84d')}<div class="ot"><em>Limited offer · <span class="cd" data-end="${S.offers[p.offer]+OFR_MS}"></span> left</em><b>${p.name}</b><small>${offerDesc(p)}</small></div><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');cdTick(true)}
@@ -1284,7 +1291,7 @@ let fc=0,errN=0,lagT=0;
 let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,coachKT=0,cThru=false,cUp=0,cBT=0,cBW=0,cBH=0,cBX=-1,cBY=-1,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
 function coachEl(el){if(!el||el.offsetParent===null)return null;const R=el.getBoundingClientRect();return R.width?{x:R.left+R.width/2,y:R.top+R.height/2,r:Math.min(R.width,R.height)/2}:null}
 function coachPlan(){
- if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('tb').hidden)return null;
+ if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('nc').hidden||!$('tb').hidden)return null;
  const sr=stageR||stage.getBoundingClientRect(),rk=p=>({x:sr.left+p.x,y:sr.top+p.y,r:p.r*.9});
  const upOpen=tab==='up'&&(!navOn||navOpen),tabUp=document.querySelector('.tab[data-tab=up]');
  if(S.tut===0)return!clearing&&pieces[0]?{k:'t0',t:'Tap the asteroid to crack it',pt:rk(pieces[0])}:null;
@@ -1296,7 +1303,7 @@ function coachPlan(){
  if(!C.goal)return navOpen||clearing?null:{k:'cg',t:'Fill the bar to clear the stage. A boss comes every 5 stages',el:$('stgbox')};
  if(!C.drone){const d=UPS.find(u=>u.id==='drone');if(S.gems>=plan(d).c||upOpen&&coachK==='cd2')return upOpen?{k:'cd2',t:'Buy Laser drones. They keep mining, even while you are away',el:$('u-drone')}:{k:'cd1',t:'New upgrade ready! Tap Upgrades',el:tabUp}}
  return null}
-function introOK(){return S.tut>=3&&!titleOn&&novaT<=0&&!adBusy&&!ofrOpen&&!(navOn&&navOpen)&&$('wb').hidden&&$('dl').hidden&&$('nx').hidden&&$('ns').hidden&&$('tb').hidden}
+function introOK(){return S.tut>=3&&!titleOn&&novaT<=0&&!adBusy&&!ofrOpen&&!(navOn&&navOpen)&&$('wb').hidden&&$('dl').hidden&&$('nx').hidden&&$('ns').hidden&&$('nc').hidden&&$('tb').hidden}
 function introTick(){
  if(intro){if(!intro.g()){intro=null;return false}return true}
  if(!introOK())return false;
