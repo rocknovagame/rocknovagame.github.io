@@ -421,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='72';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='73';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -535,7 +535,18 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily()}
+function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(dlPend)setTimeout(dlRun,1800)}
+/* ---------- deep links: rocknova://event/<slug> (App Store In-App Event cards) ---------- */
+const DL_EV={'meteor-storm':'met',met:'met','gold-rush':'gold',gold:'gold','boss-blitz':'boss',boss:'boss','ufo-invasion':'ufo',ufo:'ufo','weekend-gem-rush':'rush','gem-rush':'rush',rush:'rush','comet-night':'comet',comet:'comet'};
+let dlPend=null,dlLast='',dlLastT=0;
+function dlParse(u){try{const m=/^rocknova:\/\/+([^?#]*)/i.exec(String(u||'').trim());if(!m)return null;const p=m[1].toLowerCase().split('/').filter(Boolean);if(p[0]==='event'&&p[1])return {ev:DL_EV[p[1]]||''};return {}}catch(e){return null}}
+function dlOpen(u){const d=dlParse(u);if(!d)return;const t=Date.now();if(u===dlLast&&t-dlLastT<4000)return;dlLast=u;dlLastT=t;dlPend=d;if(!titleOn)dlRun()}
+function dlRun(){const d=dlPend;dlPend=null;if(!d||!d.ev||titleOn)return;
+ if(d.ev==='rush'||d.ev==='comet'){if(evt()===d.ev)toast(d.ev==='rush'?'Weekend Gem Rush ×2':'Comet Night (Wednesday)');return}
+ const tb=document.querySelector('.tab[data-tab=quest]');if(tb&&!tb.hidden){qDirty=true;openPanel('quest')}}
+(function(){const P=NP().App;if(!P)return;try{const r=P.addListener('appUrlOpen',e=>dlOpen(e&&e.url));if(r&&r.catch)r.catch(()=>{})}catch(e){}
+ try{const r=P.getLaunchUrl();if(r&&r.then)r.then(x=>{if(x&&x.url)dlOpen(x.url)}).catch(()=>{})}catch(e){}})();
+window.__dl=dlOpen;
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 let dlN=0;const dayGem=i=>baseGem(Math.max(S.stage,5))*25*i*gemM();
 function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login.last===k)return;const y=new Date();y.setDate(y.getDate()-1);dlN=S.login.last===dk(y)?S.login.streak+1:1;const d=(dlN-1)%7+1;
