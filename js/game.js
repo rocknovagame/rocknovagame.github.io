@@ -247,10 +247,12 @@ const offM=()=>gemM()/(gemBoostT>0?2:1)/(adGemOn()?2:1)/(jackT>0?7:1);
 const hsGems=(a,b)=>b>a?Math.max(0,hsCum(b)-hsCum(a))*hsMult():0;
 function giveHS(a,b){const g=hsGems(a,b);if(g>0&&isFinite(g)){S.gems+=g;S.total+=g}S.hsRun=S.st.novas;return g>0&&isFinite(g)?g:0}
 const NOVA_AT=100,nm=n=>S.st.novas>=n;
+/* Supernova gate: stage 100 for the first, +10 stages per Supernova after, capped at 500 */
+const novaAt=()=>Math.min(500,NOVA_AT+10*S.st.novas);
 const coresFor=rb=>rb<NOVA_AT?0:20*Math.pow((rb-80)/20,2.5);
 const coreYM=()=>(1+.1*pk('yield'))*(1+(RV.core||0))*(nm(2000)?4:nm(200)?3:nm(25)?2:1);
-const gainAt=rb=>Math.max(0,Math.floor((coresFor(rb)-coresFor(startStage()))*coreYM()));
-const nextCore=()=>{const g=gainAt(S.runBest);let nx=Math.max(NOVA_AT,S.runBest+1);while(gainAt(nx)<=g&&nx<S.runBest+400)nx++;return nx};
+const gainAt=rb=>rb<novaAt()?0:Math.max(0,Math.floor((coresFor(rb)-coresFor(startStage()))*coreYM()));
+const nextCore=()=>{const g=gainAt(S.runBest);let nx=Math.max(novaAt(),S.runBest+1);while(gainAt(nx)<=g&&nx<S.runBest+400)nx++;return nx};
 const novaGain=()=>gainAt(S.runBest);
 const FREN_NEED=100;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -422,7 +424,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='82';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='83';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -823,9 +825,9 @@ function refresh(){
   $('ul-'+u.id).textContent=done?'Max'+(u.max<999&&nextOC()?' · more at Nova #'+nextOC():''):'Lv '+L+(P.n>1?' → '+(L+P.n):'')+(ms&&P.n<=1&&nextMs(L)<=umax(u)?' · ×2 at '+nextMs(L):'');$('ue-'+u.id).textContent=done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`;$('uc-'+u.id).textContent=done?'—':fmt(c);
   $('ua-'+u.id).style.width=(done?100:Math.min(100,S.gems/c*100))+'%';b.disabled=done||S.gems<c;b.classList.toggle('ok',!done&&S.gems>=c)})}
  if(tab==='nova'){{const n=S.st.novas,e=$('nv-count');e.hidden=!n;e.textContent=`${fmt(n)} Supernova${n===1?"":"s"} done`}$('nv-cores').textContent=`${fmt(S.cores)} Star Core${S.cores===1?'':'s'}`;$('nv-bonus').textContent=S.st.novas<1?`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}. Each Supernova you do adds +10% more.`:`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}, and each of your ${fmt(S.st.novas)} Supernova${S.st.novas===1?'':'s'} adds +10% on top.`;
-  if(!novaArm){const b=$('novabtn');b.disabled=gain<=0;b.textContent=gain>0?`Go Supernova: +${fmt(gain)} core${gain===1?'':'s'}`:S.runBest<NOVA_AT?'Reach stage '+NOVA_AT+' to go Supernova':'Reach stage '+nextCore()+' for your next core'}
+  if(!novaArm){const b=$('novabtn');b.disabled=gain<=0;b.textContent=gain>0?`Go Supernova: +${fmt(gain)} core${gain===1?'':'s'}`:S.runBest<novaAt()?'Reach stage '+novaAt()+' to go Supernova':'Reach stage '+nextCore()+' for your next core'}
   const nx=nextCore();
-  {const P=[pk('start')?`You'll restart at stage ${startStage()} with about ${fmt(hsGems(1,startStage()))} gems to rebuy upgrades (Head start perk).`:`You'll restart at stage ${startStage()}.`,'Resets gems and gem upgrades. Keeps cores, perks, trophies and quests.',`This run's best: stage ${S.runBest}.`,gain>0?`More cores at stage ${nx}.`:`First cores at stage ${NOVA_AT}.`];if(gain>0)P.push(`After going Supernova: ${dmgB(novaML(gain,1))} damage (now ${dmgB(novaML())}).`);const k=P.join('|');const el=$('nv-note');if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=P.map(x=>'<span>'+x+'</span>').join(' ')}}
+  {const P=[pk('start')?`You'll restart at stage ${startStage()} with about ${fmt(hsGems(1,startStage()))} gems to rebuy upgrades (Head start perk).`:`You'll restart at stage ${startStage()}.`,'Resets gems and gem upgrades. Keeps cores, perks, trophies and quests.',`This run's best: stage ${S.runBest}.`,gain>0?`More cores at stage ${nx}.`:`First cores at stage ${novaAt()}.`];if(gain>0)P.push(`After going Supernova: ${dmgB(novaML(gain,1))} damage (now ${dmgB(novaML())}).`);const k=P.join('|');const el=$('nv-note');if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=P.map(x=>'<span>'+x+'</span>').join(' ')}}
   if(nmsKey!==S.st.novas){nmsKey=S.st.novas;const n=S.st.novas;$('nms').innerHTML=NOVA_MS.map(m=>{const d=n>=m.n;return `<div class="nm${d?' done':''}${m.sk==='eternity'?' leg':''}">${msIco(m,'nm-')}<div><b>#${m.n} · ${m.t}</b><small>${m.d}</small></div><i>${d?'✓':(m.n-n)+' more'}</i></div>`}).join('')}
   PERKS.forEach(u=>{const L=pk(u.id),done=L>=pmax(u),c=u.cost(L),b=$('k-'+u.id);$('kl-'+u.id).textContent=done?'Max':'Lv '+L;$('ke-'+u.id).textContent=done?u.eff(L):`${u.eff(L)} → ${u.eff(L+1)}`;$('kc-'+u.id).textContent=done?'—':fmt(c);$('ka-'+u.id).style.width=(done?100:Math.min(100,S.cores/c*100))+'%';b.disabled=done||S.cores<c;b.classList.toggle('ok',!done&&S.cores>=c);b.title=PDESC[u.id]})}
  if(tab==='set')ttSync();
@@ -1057,7 +1059,7 @@ const HTP=[
  ["jackpot","#ffd84d","Jackpot rock","Now and then a glowing geode with a 7 drifts by. Tap it to spin the reels: Lucky 7s (×7 damage and gems for 10 seconds), a gem burst, Star Cores, or the rare mega jackpot.",()=>S.best>=12||S.st.novas>0,12],
  ["rocket","#7fd0ff","Expeditions","Send ships on trips from 15 minutes to 8 hours. They keep flying while the game is closed and bring back gems, relics and, after your first Supernova, Star Cores.",()=>expOn(),15],
  ["relic","#ff9af0","Relics","Relics come from expeditions and boost you for good, even after a Supernova. Duplicates level them up. Find all 4 in a set for a big set bonus.",()=>expOn(),15],
- ["core","#ffb43d","Supernova","At stage 100 you can go Supernova. You start over without your gems and upgrades, but you earn Star Cores. Every Star Core adds +10% damage forever, and every Supernova adds +10% more. Spend Star Cores on Star perks. Relics, pickaxes and trophies stay.",null,null]];
+ ["core","#ffb43d","Supernova","Your first Supernova needs stage 100, and each one after needs 10 more stages, up to stage 500. You start over without your gems and upgrades, but you earn Star Cores. Every Star Core adds +10% damage forever, and every Supernova adds +10% more. Spend Star Cores on Star perks. Relics, pickaxes and trophies stay.",null,null]];
 let htpK='';function renderHelp(){const el=$('htp');if(!el)return;const k=HTP.map(h=>h[4]&&!h[4]()?0:1).join('');if(k===htpK&&el.childElementCount)return;htpK=k;
  el.innerHTML=HTP.map(h=>{const lk=!!(h[4]&&!h[4]());return `<div class="htp${lk?' lk':''}">${icoH(h[0],h[1])}<b>${h[2]}</b><small>${h[3]}</small>${lk?`<em>Unlocks at stage ${h[5]}</em>`:''}</div>`}).join('')}
 /* ---------- 3-day events (Thursday to Saturday), rotating weekly ---------- */
