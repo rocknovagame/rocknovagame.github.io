@@ -137,7 +137,7 @@ const UPS=[
  {id:'drone',name:'Laser drones',c:'#7fe3ff',base:60,grow:1.5,max:20,eff:L=>L+(L===1?' drone':' drones')},
  {id:'dpow',name:'Laser power',c:'#5ff2d6',base:40,grow:1.6,max:999,eff:L=>fmtL(Math.log10(droneD(L))+novaML())+' dmg'},
  {id:'bomb',name:'Bombs',c:'#ff6fae',base:300,grow:2.3,max:10,eff:L=>L?'every '+bombN(L)+' taps':'none'},
- {id:'greed',name:'Greed',c:'#8ffbe6',base:200,grow:1.8,max:999,eff:L=>'+'+L*25+'% gems'},
+ {id:'greed',name:'Greed',c:'#8ffbe6',base:200,grow:1.8,max:999,eff:L=>'+'+L*10+'% gems'},
  {id:'fren',name:'Frenzy',c:'#ff9ac6',base:500,grow:2.2,max:8,eff:L=>frenDur(L)+'s'},
  {id:'lucky',name:'Lucky gems',c:'#7dff3a',un:6,base:150,grow:1.9,max:15,eff:L=>L?Math.round(luckyC(L)*100)+'% for ×10':'off'},
  {id:'chain',name:'Chain lightning',c:'#8fe9ff',un:8,base:400,grow:1.85,max:12,eff:L=>L?Math.round(chainC(L)*100)+'% · '+chainN(L)+' arcs':'off'},
@@ -229,7 +229,7 @@ const novaM=()=>Math.pow(10,Math.min(300,novaML()-cS()));
 const achN=()=>Object.keys(S.ach).length;
 let noEvt=false;const evt=()=>{if(noEvt)return '';const d=new Date().getDay();return d===0||d===6?'rush':d===3?'comet':''};
 function adGemOn(){return !!(S&&S.ad&&S.ad.gemUntil>Date.now())}
-const gemM=()=>(jackT>0?7:1)*(gemBoostT>0?2:1)*(adGemOn()?2:1)*(nm(12)?2:1)*(nm(2)?1.25:1)*(1+.25*lv('greed'))*(1+.02*achN())*(evt()==='rush'?2:1)*(S.iap&&S.iap['rocknova.doubler']?2:1)*sbv('gem',1);
+const gemM=()=>(jackT>0?7:1)*(gemBoostT>0?2:1)*(adGemOn()?2:1)*(nm(12)?2:1)*(nm(2)?1.25:1)*(1+.1*lv('greed'))*(1+.02*achN())*(evt()==='rush'?2:1)*(S.iap&&S.iap['rocknova.doubler']?2:1)*sbv('gem',1);
 const luck=()=>1+.2*pk('luck');
 const baseGem=s=>Math.min(1e290,0.12*Math.pow(1.2,s-1));
 const hpEase=s=>s>8&&s<40?1-.5*Math.sin(Math.PI*(s-8)/32):1;
@@ -241,7 +241,7 @@ const zone=s=>Math.floor((s-1)/5)%TYPES.length;const snowy=()=>TYPES[zone(S.stag
 const startStage=()=>1+5*pk('start');
 /* Head start payout: gems a normal run earns by stage n (fit to the human-play sim), at today's gem multipliers minus run-only boosts */
 const hsCum=n=>n<=1?0:0.12*(Math.pow(1.2,n-1)-1)/.2*(150+15*(n-1));
-const hsMult=()=>gemM()/(1+.25*lv('greed'))/(gemBoostT>0?2:1)/(adGemOn()?2:1)/(jackT>0?7:1);
+const hsMult=()=>gemM()/(1+.1*lv('greed'))/(gemBoostT>0?2:1)/(adGemOn()?2:1)/(jackT>0?7:1);
 const offM=()=>gemM()/(gemBoostT>0?2:1)/(adGemOn()?2:1)/(jackT>0?7:1);
 const hsGems=(a,b)=>b>a?Math.max(0,hsCum(b)-hsCum(a))*hsMult():0;
 function giveHS(a,b){const g=hsGems(a,b);if(g>0&&isFinite(g)){S.gems+=g;S.total+=g}S.hsRun=S.st.novas;return g>0&&isFinite(g)?g:0}
@@ -421,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='79';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='80';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
