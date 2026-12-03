@@ -215,8 +215,8 @@ button{font:inherit;color:inherit}
 .rushp{background:linear-gradient(90deg,rgba(255,111,224,.85),rgba(255,216,77,.85));color:#1a0a20;animation:rpulse 1s ease-in-out infinite alternate}
 @keyframes rpulse{from{box-shadow:0 0 8px rgba(255,111,224,.5)}to{box-shadow:0 0 20px rgba(255,216,77,.8)}}
 .ab.nb{background:radial-gradient(circle at 50% 30%,#ffe0fa,#ff6fe0 45%,#8a1aff);box-shadow:0 4px 0 #05060c,0 0 18px rgba(255,111,224,.6)}
-.autob{display:flex;align-items:center;gap:5px;margin-right:auto;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--mute);font-weight:800;font-size:13px;cursor:pointer}
-.autob svg{width:16px;height:16px}.autob.tick{animation:abtick .35s ease-out}@keyframes abtick{0%{box-shadow:0 0 0 0 rgba(212,180,255,.9)}100%{box-shadow:0 0 0 8px rgba(212,180,255,0)}}.autob[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--zn) 55%,#3a3a3e),color-mix(in srgb,var(--zn) 45%,#2a2a2e));border-color:color-mix(in srgb,var(--zn) 60%,#fff);color:#fff}.autob[hidden]{display:none}
+
+
 .nms{display:flex;flex-direction:column;gap:8px}
 .nm{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);opacity:.62}
 .nm.done{opacity:1;background:linear-gradient(90deg,rgba(180,139,255,.18),rgba(255,255,255,.04));border-color:rgba(180,139,255,.45)}
@@ -694,7 +694,7 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
       <button class="tab" role="tab" data-tab="ach" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M9 2.5h6A1.5 1.5 0 0 1 16.5 4v1.5h1A3 3 0 0 1 20.5 8.5v11a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5v-11a3 3 0 0 1 3-3h1V4A1.5 1.5 0 0 1 9 2.5Zm.5 1.75v1.25h5V4.25ZM7.5 11v2.5h9V11Zm3 4.5v2h3v-2Z"/></svg>Inventory</button>
       <button class="tab settab" role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z"/><circle cx="12" cy="12" r="3.3" fill="#361125"/></svg>Settings</button>
     </div>
-    <div class="panel" id="p-up"><div class="buyrow"><button class="autob" id="autob" hidden aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M18 2v5h-5M6 22v-5h5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Auto-buy</button>Buy<div class="seg" id="buyn"><button data-n="1">×1</button><button data-n="10">×10</button><button data-n="max">Max</button></div></div><div class="grid" id="grid"></div></div>
+    <div class="panel" id="p-up"><div class="buyrow">Buy<div class="seg" id="buyn"><button data-n="1">×1</button><button data-n="10">×10</button><button data-n="max">Max</button></div></div><div class="grid" id="grid"></div></div>
     <div class="panel" id="p-shop" hidden>
       <div class="iapnote" id="iapnote" hidden><b style="color:var(--gold)">Test mode.</b> Purchases here are free and only for testing. Real purchases go through Apple in the iPhone app.</div>
       <div id="offers"></div>
@@ -802,7 +802,7 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
 <div><svg viewBox="0 0 24 24"><path d="M12 2 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6Z" fill="#ffb35c" stroke="#05060c" stroke-width="1.4"/></svg><span><b>You keep</b>Star Cores, perks, trophies, quests, skins and purchases.</span></div>
 <div><svg viewBox="0 0 40 40"><use href="#core"/></svg><span><b>You earn Star Cores</b>Reach stage 100 to go Supernova; going further earns more. Every core you earn adds +10% damage forever, and every Supernova adds +10% to your damage on top of that. You can also spend cores on star perks.</span></div>
 <div><svg viewBox="0 0 24 24"><path d="M5 26 16 4" stroke="#ffd84d"/><path d="M3 21 12 3l9 18-9-5Z" fill="#8fb8ff" stroke="#05060c" stroke-width="1.4" stroke-linejoin="round"/></svg><span><b>Then you fly</b>Every new run starts with a Nova Rush: ×5 damage for a minute or more. The Head start perk skips the early stages and gives you gems to match.</span></div>
-<div><svg viewBox="0 0 24 24"><path d="M12 1.5 14.4 9.6 22.5 12 14.4 14.4 12 22.5 9.6 14.4 1.5 12 9.6 9.6Z" fill="#d4b4ff" stroke="#05060c" stroke-width="1.2"/></svg><span><b>Unlock milestones</b>Each Supernova counts toward Nova milestones: starting drones, auto-buy, new pickaxes, the Nova Bomb ability and more.</span></div>
+<div><svg viewBox="0 0 24 24"><path d="M12 1.5 14.4 9.6 22.5 12 14.4 14.4 12 22.5 9.6 14.4 1.5 12 9.6 9.6Z" fill="#d4b4ff" stroke="#05060c" stroke-width="1.2"/></svg><span><b>Unlock milestones</b>Each Supernova counts toward Nova milestones: starting drones, more ships, new pickaxes, the Nova Bomb ability and more.</span></div>
 </div><button class="big" id="nxok">Got it</button></div></div>
 <div class="modal" id="ns" hidden><div class="card nsum"><div class="nstag" id="nsn">SUPERNOVA #1</div><svg class="nscore"><use href="#core"/></svg><div class="nsgain">+<span id="nsg">0</span> Star Cores</div>
 <div class="nsrow"><span>Damage</span><b id="nsm"></b></div><div class="nsrow"><span>New run</span><b id="nsr"></b></div><div class="nsrow rush"><span>Nova Rush</span><b id="nsu"></b></div>

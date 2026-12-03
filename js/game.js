@@ -166,7 +166,6 @@ const umax=u=>u.max>=999?u.max:u.max+(u.id==='drone'?10:5)*ocN();
 const rushDur=L=>Math.round((60+15*L)*(nm(30)?2:1)*(1+(RV.rush||0)));
 const NOVA_MS=[
  {n:1,ic:'drone',c:'#7fe3ff',t:'Starting fleet',d:'Every run starts with 3 laser drones'},
- {n:2,ic:'autobuy',c:'#b48bff',t:'Auto-buy',d:'Upgrades can buy themselves (switch it on in Upgrades)'},
  {n:3,ic:'perk2',c:'#8fb8ff',t:'Star perks II',d:'Higher max level on every star perk'},
  {n:3,ic:'rocket',c:'#ff7a1f',t:'Hangar II',d:'A second expedition ship'},
  {n:4,ic:'pick',sk:'pulsar',c:'#7ad8ff',t:'Pulsar pickaxe',d:'New skin: +50% tap damage, +25% gems'},
@@ -421,7 +420,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='74';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='75';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -516,9 +515,6 @@ function hit(x,y){lookX=x;lookY=y;
 function cometHit(){const c=comet;comet=null;cometNext=(40+Math.random()*40)/luck()/(evt()==='comet'?3:1)/sbv('comet',1);ringFx(c.x,c.y,110,'#ffd84d',8);flashFx(c.x,c.y,160,'#ffd84d',.4);sparks(c.x,c.y,30,'#ffd84d');A('comet');buzz(30);hstop(.07);S.st.comets++;bump('comet');
  const r=Math.random();if(r<.45)startFrenzy(4);else if(r<.8){banner('GEM BURST!');spawnGems(c.x,c.y,baseGem(S.stage)*60*gemM(),10,2)}else{swarmT=15;banner('DRONE SWARM!')}}
 
-function autoBuy(){let n=0,last=null;for(let i=0;i<25;i++){const u=autoBuy1();if(!u)break;n++;last=u}if(n){reanim($('autob'),'tick');if(autoMsgT<=0&&!navOpen){autoMsgT=1.2;float(W/2,PB-95,'AUTO: '+last.name+' Lv '+lv(last.id),'#d4b4ff',16,0)}}}
-function autoBuy1(){let best=null,bc=Infinity;for(const u of UPS){if(u.un&&S.best<u.un)continue;const L=lv(u.id);if(L>=umax(u))continue;const c=u.base*Math.pow(u.grow,L);if(c<bc){bc=c;best=u}}
- if(best&&S.gems>=bc){const L=lv(best.id);S.gems-=bc;S.ups[best.id]=L+1;if((best.id==='pick'||best.id==='dpow')&&msN(L+1)>msN(L)){banner('×2 DAMAGE!');A('fanfare')}else if(!autoSnd){A('buy');autoSnd=1}aDirty=true;refresh();return best}return null}
 function startNova(force){const g=novaGain();if((g<=0&&force!==true)||novaT>0)return;novaB={m:novaML(),g};novaT=3.4;clearing=true;clearT=0;bossT=0;hazards=[];ufo=null;shower=[];hole=null;orbit=null;
  for(const p of pieces){p.vx=p.vy=0;flashFx(p.x,p.y,p.r*2,'#ffffff',.3)}A('warp');buzz(40);if(S.opt.shake&&!RM)shake=6}
 function novaBlast(){for(const p of pieces){debris(p.x,p.y,12,true);sparks(p.x,p.y,10,'#ffd84d')}pieces=[];
@@ -579,7 +575,7 @@ function update(dt,t){
   adHud();
   {const jp=$('jkp'),js=jackT>0&&!titleOn?'JACKPOT ×7 · '+Math.ceil(jackT)+'s':'';if(jp.dataset.s!==js){jp.dataset.s=js;jp.textContent=js;jp.hidden=!js}}
   const rp=$('rushp'),rs=rushT>0&&!titleOn?'NOVA RUSH ×'+(nm(1000)?10:5)+' · '+Math.ceil(rushT)+'s':'';if(rp.dataset.s!==rs){rp.dataset.s=rs;rp.textContent=rs;rp.hidden=!rs}
-  if(!titleOn&&!adBusy&&!ofrOpen&&novaT<=0&&$('ns').hidden&&$('nx').hidden&&$('tb').hidden&&nm(2)&&S.opt.autob){autoAcc+=dt;if(autoAcc>=.35){autoAcc=0;autoSnd=0;autoBuy()}}if(autoMsgT>0)autoMsgT-=dt}
+  }
  if(clearT>0){clearT-=dt;if(clearT<=0&&clearing&&novaT<=0)spawnStage()}
  const live=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('wb').hidden&&$('dl').hidden&&$('tb').hidden&&$('nx').hidden&&$('ns').hidden,bossLive=live&&!navOpen;
  if(bossT>0&&bossLive){bossT-=dt;if(bossT<=0){for(const p of pieces){debris(p.x,p.y,8,true);smoke(p.x,p.y,4,p.r)}pieces=[];hazards=[];clearing=true;banner('ESCAPED!');S.stage=Math.max(1,S.stage-1);clearT=1.2;toast('The boss got away. Upgrade and try again.');offerStart('boss')}}
@@ -725,7 +721,6 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!
  if((u.id==='pick'||u.id==='dpow')&&msN(P.L+P.n)>msN(P.L)){banner('×2 DAMAGE!');A('fanfare');flashA=.3}
  if(u.id==='drone'&&P.L===0)tip('drone','Drones keep mining while you are away');
  if(S.tut===2){S.tut=3;hint('');b.classList.remove('pulse');closePanel()}refresh();save()}});
-$('autob').addEventListener('click',()=>{A('init');S.opt.autob=!S.opt.autob;toast(S.opt.autob?'Auto-buy on':'Auto-buy off');refresh();save()});
 $('nsok').addEventListener('click',()=>{A('init');$('ns').hidden=true;tip('rush','Nova Rush: ×5 damage for a while. Go wild!');if(S.st.novas>=1)offerStart('nova');if((S.st.novas===2||S.st.novas===6)&&!(S.unl&&S.unl['rv'+S.st.novas])){S.unl['rv'+S.st.novas]=1;save();setTimeout(()=>nat('InAppReview','requestReview'),2500)}});
 $('buyn').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.opt.buy=b.dataset.n==='max'?'max':+b.dataset.n;refresh()});
 $('pgrid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;A('init');const u=PERKS.find(x=>x.id===b.dataset.k),L=pk(u.id);if(L>=pmax(u))return;const c=u.cost(L);if(S.cores>=c){S.cores-=c;S.perks[u.id]=L+1;pop(b);A('buy');if(u.id==='start'&&S.stage<startStage()&&!clearing&&novaT<=0){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage);spawnStage();toast('Warped ahead to stage '+S.stage)}refresh();save()}});
@@ -816,7 +811,7 @@ function refresh(){
  $('bd-nova').textContent=gain>0?'!':'';
  $('bd-exp').textContent=String(exReady()||'');
  $('bd-quest').textContent=S.qd?String(S.qd.list.filter(q=>!q.claimed&&q.p>=q.n).length||''):'';
- if(tab==='up'){{const ab=$('autob');ab.hidden=!nm(2);ab.setAttribute('aria-pressed',S.opt.autob?'true':'false')}document.querySelectorAll('#buyn button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.n)===String(S.opt.buy)?'true':'false'));let lk=0;UPS.forEach(u=>{const b0=$('u-'+u.id);if(u.un&&S.best<u.un){b0.hidden=lk++>=2;b0.classList.add('locked');b0.classList.remove('ok');b0.disabled=true;$('ul-'+u.id).textContent='Locked';$('ue-'+u.id).textContent='Unlocks at stage '+u.un;$('uc-'+u.id).textContent='—';$('ua-'+u.id).style.width='0%';return}b0.hidden=false;b0.classList.remove('locked');const L=lv(u.id),done=L>=umax(u),P=plan(u),c=P.c,b=$('u-'+u.id),ms=u.id==='pick'||u.id==='dpow';
+ if(tab==='up'){document.querySelectorAll('#buyn button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.n)===String(S.opt.buy)?'true':'false'));let lk=0;UPS.forEach(u=>{const b0=$('u-'+u.id);if(u.un&&S.best<u.un){b0.hidden=lk++>=2;b0.classList.add('locked');b0.classList.remove('ok');b0.disabled=true;$('ul-'+u.id).textContent='Locked';$('ue-'+u.id).textContent='Unlocks at stage '+u.un;$('uc-'+u.id).textContent='—';$('ua-'+u.id).style.width='0%';return}b0.hidden=false;b0.classList.remove('locked');const L=lv(u.id),done=L>=umax(u),P=plan(u),c=P.c,b=$('u-'+u.id),ms=u.id==='pick'||u.id==='dpow';
   $('ul-'+u.id).textContent=done?'Max'+(u.max<999&&nextOC()?' · more at Nova #'+nextOC():''):'Lv '+L+(P.n>1?' → '+(L+P.n):'')+(ms&&P.n<=1&&nextMs(L)<=umax(u)?' · ×2 at '+nextMs(L):'');$('ue-'+u.id).textContent=done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`;$('uc-'+u.id).textContent=done?'—':fmt(c);
   $('ua-'+u.id).style.width=(done?100:Math.min(100,S.gems/c*100))+'%';b.disabled=done||S.gems<c;b.classList.toggle('ok',!done&&S.gems>=c)})}
  if(tab==='nova'){{const n=S.st.novas,e=$('nv-count');e.hidden=!n;e.textContent=`${fmt(n)} Supernova${n===1?"":"s"} done`}$('nv-cores').textContent=`${fmt(S.cores)} Star Core${S.cores===1?'':'s'}`;$('nv-bonus').textContent=S.st.novas<1?`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}. Each Supernova you do adds +10% more.`:`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}, and each of your ${fmt(S.st.novas)} Supernova${S.st.novas===1?'':'s'} adds +10% on top.`;
