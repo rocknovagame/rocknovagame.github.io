@@ -421,7 +421,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='73';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='74';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
@@ -713,7 +713,7 @@ function draw(t){
 
 /* ---------- menus ---------- */
 let tab='up';
-function setTab(t){tab=t;if(typeof navOn!=='undefined'&&navOn)markTabs();else document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));['up','shop','nova','exp','quest','ach','set'].forEach(k=>{$('p-'+k).hidden=k!==t});if(t==='exp')expDirty=true;if(t==='shop'){S.unl.shopSeen=1;storeDirty=true}qDirty=true;aDirty=true;if(t==='set')renderSet();refresh()}
+function setTab(t){tab=t;if(t==='set')setTimeout(renderHelp,0);if(typeof navOn!=='undefined'&&navOn)markTabs();else document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));['up','shop','nova','exp','quest','ach','set'].forEach(k=>{$('p-'+k).hidden=k!==t});if(t==='exp')expDirty=true;if(t==='shop'){S.unl.shopSeen=1;storeDirty=true}qDirty=true;aDirty=true;if(t==='set')renderSet();refresh()}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{A('init');const t=b.dataset.tab;if(navOn){if(navOpen&&tab===t)closePanel();else openPanel(t)}else{setTab(t);if(t==='nova'&&!S.tips.novaInfo){S.tips.novaInfo=1;$('nx').hidden=false}}}));
 const cardHTML=(u,pfx,core)=>`<button class="up${core?' core':''}" style="--ic:${u.c}" data-${pfx}="${u.id}" id="${pfx==='u'?'u':'k'}-${u.id}"><span class="ico" style="--ic:${u.c}"><svg viewBox="0 0 32 32">${ICONS[u.id]}</svg></span><b>${u.name}</b><span class="lv" id="${pfx}l-${u.id}">Lv 0</span><small id="${pfx}e-${u.id}"></small><span class="cost"><svg><use href="#${core?'core':'gm'}"/></svg><span id="${pfx}c-${u.id}"></span></span><span class="af"><i id="${pfx}a-${u.id}"></i></span></button>`;
 $('grid').innerHTML=UPS.map(u=>cardHTML(u,'u',false)).join('');
@@ -831,7 +831,7 @@ function refresh(){
  $('bd-shop').textContent=shopN?String(shopN):S.unl.shopSeen?'':'!';
  if(tab==='ach'&&aDirty){aDirty=false;renderInv()}
  if(tab==='exp'){if(expDirty){expDirty=false;renderExplore()}else exTick()}else if(now-lastSlow>800)exTick();
- if(now-lastSlow>800){lastSlow=now;ensureQuests();if(!titleOn)checkAch();unlockToasts();if(tab==='set')renderStats();if(tab==='quest'){const m=new Date();m.setHours(24,0,0,0);$('qreset').textContent='New quests in '+hm((m-Date.now())/1000)}}
+ if(now-lastSlow>800){lastSlow=now;ensureQuests();if(!titleOn)checkAch();unlockToasts();if(tab==='set'){renderStats();renderHelp()}if(tab==='quest'){const m=new Date();m.setHours(24,0,0,0);$('qreset').textContent='New quests in '+hm((m-Date.now())/1000)}}
  refreshAb();
  const it=titleOn?0:(bossT>0&&!clearing)?3:frenLeft>0?2:1;if(it!==inten){inten=it;A('setIntensity',it)}}
 
@@ -1043,6 +1043,19 @@ let gcWT=0;function gcW(now){if(!S.wk||!S.wk.best)return;const t=Date.now();if(!
 function wkAward(){const T=wkT();while(S.wk.got<3&&S.wk.best>=T[S.wk.got]){const r=wkR(S.wk.got);S.cores+=r;S.wk.got++;const n=S.wk.got;if(n===3)S.st.race++;setTimeout(()=>{banner(n===3?'RACE CHAMPION!':'RACE TIER '+n+'!');toast(`Weekly Rock Race: +${r} Star Cores`)},1000);aDirty=true}gcW();save()}
 function renderRace(){if(!wkOn()){$('race').innerHTML='';return}wkCheck();const T=wkT(),end=wkStart().getTime()+7*864e5,gc=!!NP().CapacitorGameConnect;
  $('race').innerHTML=`<div class="race"><div class="rh">${icoH('flag','#5ff2d6')}<div><b>Weekly Rock Race</b><small>Best stage this week: <span class="hi">${S.wk.best||'none yet'}</span> · resets in <span class="cd" data-end="${end}"></span></small></div></div><div class="rtiers">${T.map((t,i)=>`<div class="rt${S.wk.got>i?' got':''}"><em>Stage ${t}</em><span>+${wkR(i)} cores</span></div>`).join('')}</div>${gc&&LB_ON?'<button class="restore" id="lbw">See this week\'s leaderboard</button>':''}</div>`;cdTick(true)}
+/* ---------- How to play (Settings) ---------- */
+const HTP=[
+ ["rock","#ffb15a","Smash rocks","Tap a rock to crack it into chunks, then smash the chunks for gems. Fill the bar to clear the stage.",null,null],
+ ["pick","#ffd84d","Upgrades","Spend gems in Upgrades to hit harder. Laser drones keep mining for you, even while you're away.",null,null],
+ ["skull","#ff4f6a","Bosses","A boss shows up every 5 stages. Break it before the timer runs out. If it gets away, you drop back one stage.",null,null],
+ ["storm","#c58bff","Abilities","Storm (stage 15) rains lightning on the rocks. Overcharge (stage 30) makes your drones fire 4× as fast. Nova Bomb (Supernova #7) hits every rock at once. Tap an ability's button to use it; it recharges over time.",()=>S.best>=15||S.st.novas>0,15],
+ ["quest","#5ff2d6","Events","Thursday to Saturday there's a 3-day event. Score points to win gems, Star Cores and an exclusive pickaxe. Weekends bring Weekend Gem Rush (×2 gems) and Wednesdays bring Comet Night (3× the comets). See Quests and events.",()=>S.best>=4||S.st.novas>0,4],
+ ["jackpot","#ffd84d","Jackpot rock","Now and then a glowing geode with a 7 drifts by. Tap it to spin the reels: Lucky 7s (×7 damage and gems for 10 seconds), a gem burst, Star Cores, or the rare mega jackpot.",()=>S.best>=12||S.st.novas>0,12],
+ ["rocket","#7fd0ff","Expeditions","Send ships on trips from 15 minutes to 8 hours. They keep flying while the game is closed and bring back gems, relics and, after your first Supernova, Star Cores.",()=>expOn(),15],
+ ["relic","#ff9af0","Relics","Relics come from expeditions and boost you for good, even after a Supernova. Duplicates level them up. Find all 4 in a set for a big set bonus.",()=>expOn(),15],
+ ["core","#ffb43d","Supernova","At stage 100 you can go Supernova. You start over without your gems and upgrades, but you earn Star Cores. Every Star Core adds +10% damage forever, and every Supernova adds +10% more. Spend Star Cores on Star perks. Relics, pickaxes and trophies stay.",null,null]];
+let htpK='';function renderHelp(){const el=$('htp');if(!el)return;const k=HTP.map(h=>h[4]&&!h[4]()?0:1).join('');if(k===htpK&&el.childElementCount)return;htpK=k;
+ el.innerHTML=HTP.map(h=>{const lk=!!(h[4]&&!h[4]());return `<div class="htp${lk?' lk':''}">${icoH(h[0],h[1])}<b>${h[2]}</b><small>${h[3]}</small>${lk?`<em>Unlocks at stage ${h[5]}</em>`:''}</div>`}).join('')}
 /* ---------- 3-day events (Thursday to Saturday), rotating weekly ---------- */
 const EVS=[
  {id:'gold',name:'Gold Rush',ic:'goldrock',c:'#ffd84d',txt:'Gold rocks are 3× as common. Every gold chunk you smash scores a point.',skin:'gilded'},
