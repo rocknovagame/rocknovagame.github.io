@@ -7,7 +7,7 @@ let lang='en';try{lang=localStorage.getItem('rocknova-lang')||''}catch(e){}
 if(!LANGS[lang]){const n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').slice(0,2).toLowerCase();lang=LANGS[n]?n:'en'}
 window.RN_LANGS=LANGS;window.RN_LANG_CODE=lang;window.RN_LANG=window.RN_LANG||{};
 try{document.documentElement.lang=lang}catch(e){}
-const NUM=/#?[+\-]?\d[\d,]*(?:\.\d+)?(?:Qa|Qi|Sx|Sp|Oc|No|Dc|[KMBT]|[a-z]{2}(?![a-z]))?(?![\d])/g;
+const NUM=/#?[+\-]?\d[\d,]*(?:\.\d+)?(?:Qa|Qi|Sx|Sp|Oc|No|Dc|[KMBT]|[a-z]{2,4}(?![a-z]))?(?![\d])/g;
 const ONLYNUM=/^[\s\d.,:+\-×%#()\/·KMBTQaiSxpOcNoD]*$/;
 let NOUNS=[],nounRe=null,D=null,cache=new Map();
 function setup(){D=(window.RN_LANG&&window.RN_LANG[lang])||null;NOUNS=(window.RN_NOUNS||[]).slice().sort((a,b)=>b.length-a.length);

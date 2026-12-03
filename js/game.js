@@ -116,11 +116,12 @@ Object.assign(ICONS,{
 const SKULL='<svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5 3.5 6v3h3v-2h1v2h3v-2h1v2h3v-3c2-1 3.5-3 3.5-6a9 9 0 0 0-9-9Z" fill="#fff" stroke="#05060c" stroke-width="1.2"/><circle cx="8.5" cy="11" r="2.4" fill="#ff2a3a"/><circle cx="15.5" cy="11" r="2.4" fill="#ff2a3a"/></svg>';
 const AX=[['#f2eae4','#6f7889'],['#ffe27a','#b07a12'],['#a8fff0','#159c84'],['#ffb8dc','#c2185b'],['#ffffff','#4fb8ff']];
 const SUF=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];for(let a=0;a<26;a++)for(let b=0;b<26;b++)SUF.push(String.fromCharCode(97+a,97+b));
+const sfx=k=>{if(k<SUF.length)return SUF[k];let j=k-SUF.length,len=3,cnt=17576;while(j>=cnt){j-=cnt;len++;cnt*=26}let t='';for(let q=0;q<len;q++){t=String.fromCharCode(97+j%26)+t;j=Math.floor(j/26)}return t};
 const dmgB=l=>{const m=Math.pow(10,l);return m<10?'+'+fmt(Math.round((m-1)*100))+'%':'×'+fmtL(l)};
-function fmtL(l){if(!isFinite(l))return '∞';if(l<300)return fmt(Math.pow(10,l));let i=Math.floor(l/3),m=Math.pow(10,l-3*i);if(m>=999.5){i++;m/=1000}if(i-1>=SUF.length)return m.toFixed(2)+'e'+(i*3);return m.toFixed(m<10?2:m<100?1:0)+SUF[i-1]}
+function fmtL(l){if(!isFinite(l))return '∞';if(l<300)return fmt(Math.pow(10,l));let i=Math.floor(l/3),m=Math.pow(10,l-3*i);if(m>=999.5){i++;m/=1000}return m.toFixed(m<10?2:m<100?1:0)+sfx(i-1)}
 function fmt(n){if(typeof n!=='number'||Number.isNaN(n))return '?';if(!isFinite(n))return '∞';if(n<0)return '-'+fmt(-n);if(n<1000){if(n<10&&n%1){const r=Math.round(n*10)/10;return r>=10?'10':r.toFixed(1)}return Math.floor(n).toString()}
  let i=Math.floor(Math.log10(n)/3),r=+(n/Math.pow(1000,i)).toFixed(n/Math.pow(1000,i)<10?2:n/Math.pow(1000,i)<100?1:0);if(r>=1000){i++;r=+(n/Math.pow(1000,i)).toFixed(2)}
- if(i-1>=SUF.length)return n.toExponential(2).replace('+','');return r.toFixed(r<10?2:r<100?1:0)+SUF[i-1]}
+ return r.toFixed(r<10?2:r<100?1:0)+sfx(i-1)}
 const msN=L=>(L>=10?1:0)+(L>=25?1:0)+Math.max(0,Math.floor((L-25)/25));
 const nextMs=L=>L<10?10:L<25?25:(Math.floor(L/25)+1)*25;
 const tapD=L=>(1+L)*Math.pow(1.18,L)*Math.pow(2,msN(L));
@@ -421,7 +422,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='80';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.2',BUILD='81';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
