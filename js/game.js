@@ -424,8 +424,11 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.2',BUILD='83';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.3',BUILD='85';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
+function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
+let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
+function busyOff(){clearTimeout(busyT);const b=$('busy');if(b)b.hidden=true}
 function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
 function spawnGems(x,y,val,n,c){n=Math.max(1,Math.min(n,10));if(gemsF.length>36)n=Math.max(1,Math.ceil(n*(1-(gemsF.length-36)/54)));if(!(val>0))return;if(gemsF.length>90){S.gems+=val;S.total+=val;return}
@@ -940,7 +943,7 @@ const IAP={objs:{},prices:{},ready:false,busy:false,
  async init(){$('iapnote').hidden=this.avail()||!testMode();if(TESTER)$('iapnote').innerHTML='<b style="color:var(--gold)">Tester version.</b> Purchases open in the App Store version. Videos here are 5-second stand-ins that still give the reward.';$('treset').hidden=this.avail()||!testMode()||TESTER;$('testtools').hidden=!testMode()||TESTER;if(!this.avail())return;try{await this.P().configure({apiKey:RC_KEY});const r=await this.P().getProducts({productIdentifiers:PRODUCTS.map(p=>p.id),type:'NON_SUBSCRIPTION'});for(const p of (r&&r.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}try{const r2=await this.P().getProducts({productIdentifiers:[PASS_ID],type:'SUBSCRIPTION'});for(const p of (r2&&r2.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}}catch(e){}this.ready=true;const c=await this.P().getCustomerInfo();this.apply(c&&c.customerInfo,true);storeDirty=true}catch(e){console.warn('store init',e)}},
  apply(ci,quiet){if(!ci)return;const ex=ci.allExpirationDates&&ci.allExpirationDates[PASS_ID],wasP=passOn();if(ex){const t=Date.parse(ex);if(isFinite(t)){S.pass.until=t;storeDirty=true;save()}}if(!wasP&&passOn()&&!quiet)passWelcome();const ids=new Set([...(ci.allPurchasedProductIdentifiers||[]),...((ci.nonSubscriptionTransactions||[]).map(t=>t.productIdentifier))]);let n=0;for(const p of PRODUCTS)if(p.type==='once'&&ids.has(p.id)&&!S.iap[p.id]){grantP(p,quiet);n++}return n},
  async buy(p){if(!this.avail()){if(TESTER){toast('Purchases open in the App Store version. Thanks for testing!');return}if(testMode())testBuy(p);else toast('The store is not set up yet');return}if(this.busy)return;const o=this.objs[p.id];if(!o){toast('The store is not available right now. Try again soon.');return}
-  this.busy=true;try{const r=await this.P().purchaseStoreProduct({product:o});if(p.type==='sub'){this.apply(r&&r.customerInfo,true);if(passOn())passWelcome()}else grantP(p)}catch(e){const c=e&&(e.userCancelled||String(e.code)==='1');if(!c)toast('Purchase did not go through. You were not charged.')}this.busy=false},
+  this.busy=true;busyOn('Opening the App Store...');try{const r=await this.P().purchaseStoreProduct({product:o});busyOff();if(p.type==='sub'){this.apply(r&&r.customerInfo,true);if(passOn())passWelcome()}else grantP(p)}catch(e){const c=e&&(e.userCancelled||String(e.code)==='1');if(!c)toastNow('Purchase did not go through. You were not charged.')}busyOff();this.busy=false},
  refresh(){if(!this.ready)return;this.P().getCustomerInfo().then(c=>this.apply(c&&c.customerInfo,true)).catch(()=>{})},
  async restore(){if(!this.avail()){toast(testMode()?'Test mode: your test purchases are saved on this device':'The store is not set up yet');return}try{const r=await this.P().restorePurchases();const wp=passOn(),n=this.apply(r&&r.customerInfo,true);toast(n||(!wp&&passOn())?'Purchases restored!':'Nothing new to restore')}catch(e){toast('Could not restore right now. Try again soon.')}}
 };
@@ -950,16 +953,16 @@ const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12">
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
 const ADLOG=[];function adl(m){const d=new Date();ADLOG.push(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);while(ADLOG.length>24)ADLOG.shift();const e=$('adlog');if(e&&TF){e.hidden=false;e.textContent='Ad debug (TestFlight only)\n'+ADLOG.join('\n')}}
 const emsg=e=>{try{const v=e&&(e.message||e.errorMessage||e.code);return String(v||e).slice(0,140)}catch(x){return '?'}};
-const ADS={prep:null,inited:false,attAsked:false,
+const ADS={prep:null,inited:false,attAsked:false,failAt:0,
  P(){return NP().AdMob},
  native(){return !!this.P()&&ADMOB_REWARDED.indexOf('REPLACE')<0},
  on(){return this.native()||testMode()},
  async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load();adl('AdMob init ok')}catch(e){adl('AdMob init error: '+emsg(e))}},
- load(){if(!this.native()||this.prep)return;this.prep=this.P().prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,()=>false).then(ok=>{if(!ok)this.prep=null;return ok})},
+ load(){if(!this.native()||this.prep)return;this.prep=this.P().prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,()=>false).then(ok=>{if(!ok){this.prep=null;this.failAt=Date.now()}return ok})},
  async att(){if(this.attAsked)return;this.attAsked=true;try{const t=await this.P().trackingAuthorizationStatus();if(t&&t.status==='notDetermined')await this.P().requestTrackingAuthorization()}catch(e){}},
- async show(sec){if(adBusy)return 'busy';if(!this.native())return testMode()?this.sim(sec):'none';
+ async show(sec){if(adBusy)return 'busy';if(!this.native())return testMode()?this.sim(sec):'none';if(this.inited&&!this.prep&&this.failAt&&Date.now()-this.failAt<90e3){adl('Video tapped');adl('AdMob: no video (failed '+Math.round((Date.now()-this.failAt)/1e3)+'s ago)');this.load();return 'none'}
   adBusy=true;A('setMuted',true);const P=this.P(),hs=[];
-  try{await this.att();await this.init();const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(false),ms))]);adl('Video tapped');let ok=this.prep?await tmo(this.prep,6000):false;this.prep=null;if(!ok)ok=await tmo(P.prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,e=>{adl('AdMob load error: '+emsg(e));return false}),8000);adl('AdMob: '+(ok?'loaded':'no video'));if(!ok)return 'none';
+  try{await this.att();await this.init();const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(false),ms))]);adl('Video tapped');let ok=this.prep?await tmo(this.prep,6000):false;this.prep=null;if(!ok)ok=await tmo(P.prepareRewardVideoAd({adId:ADMOB_REWARDED}).then(()=>true,e=>{this.failAt=Date.now();adl('AdMob load error: '+emsg(e));return false}),8000);adl('AdMob: '+(ok?'loaded':'no video'));if(!ok)return 'none';
    let got=false;
    return await new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};
     const L=(ev,f)=>{try{const h=P.addListener(ev,f);if(h&&h.then)h.then(x=>hs.push(x));else if(h)hs.push(h)}catch(e){}};
@@ -970,13 +973,13 @@ const ADS={prep:null,inited:false,attAsked:false,
     setTimeout(()=>fin(got?'ok':'none'),150000)})}
   catch(e){return 'none'}
   finally{setTimeout(()=>{for(const h of hs)try{h.remove()}catch(e){}},500);adBusy=false;A('setMuted',!!S.opt.muted);last=performance.now();setTimeout(()=>this.load(),800)}},
- sim(sec){if(ttNoFill)return Promise.resolve('none');adBusy=true;A('setMuted',true);return new Promise(res=>{adSimR=res;let n=sec||5;$('adsimt').textContent=n;$('adsimx').textContent='Close (no reward)';$('adsim').hidden=false;clearInterval(adSimI);adSimI=setInterval(()=>{n--;$('adsimt').textContent=Math.max(0,n);if(n<=0){clearInterval(adSimI);$('adsimx').textContent='Collect reward';adSimR&&(adSimR.ok=1)}},1000)})},
+ sim(sec){busyOff();if(ttNoFill)return Promise.resolve('none');adBusy=true;A('setMuted',true);return new Promise(res=>{adSimR=res;let n=sec||5;$('adsimt').textContent=n;$('adsimx').textContent='Close (no reward)';$('adsim').hidden=false;clearInterval(adSimI);adSimI=setInterval(()=>{n--;$('adsimt').textContent=Math.max(0,n);if(n<=0){clearInterval(adSimI);$('adsimx').textContent='Collect reward';adSimR&&(adSimR.ok=1)}},1000)})},
  simEnd(){const r=adSimR;if(!r)return;adSimR=null;clearInterval(adSimI);$('adsim').hidden=true;adBusy=false;A('setMuted',!!S.opt.muted);last=performance.now();r(r.ok?'ok':'skip')}
 };
 $('adsimx').addEventListener('click',()=>ADS.simEnd());
-async function watchAd(full,half,sec){if(passOn()){full();A('trophy');buzz(20);return true}const r=await ADS.show(sec);if(r==='ok'){full();A('trophy');buzz(20);return true}
- if(r==='none'){if(half){half();toast('No video right now, so here is a smaller bonus')}else toast('No video right now. Try again soon.');return true}
- if(r==='skip')toast('Watch to the end to get the reward');return false}
+async function watchAd(full,half,sec){if(passOn()){full();A('trophy');buzz(20);return true}if(adBusy)return false;busyOn('Loading video...');let r;try{r=await ADS.show(sec)}finally{busyOff()}if(r==='ok'){full();A('trophy');buzz(20);return true}
+ if(r==='none'){if(half){half();toastNow('No video right now, so here is a smaller bonus')}else toastNow('No video right now. Try again soon.');return true}
+ if(r==='skip')toastNow('Watch to the end to get the reward');return false}
 const clk=sec=>{sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 function adGem(){if(adBusy)return;const left=S.ad.gemUntil-Date.now();if(left>AD_GCAP-AD_GSTEP+1000){toast('Gem boost is maxed at 4 hours');return}
  const add=ms=>{S.ad.gemUntil=Math.min(Date.now()+AD_GCAP,Math.max(Date.now(),S.ad.gemUntil)+ms);storeDirty=true;adHudK='';save()};
@@ -1108,7 +1111,7 @@ function renderStore(){const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!
 $('p-shop').addEventListener('click',e=>{const ad=e.target.closest('[data-ad]');if(ad){A('init');if(ad.dataset.ad==='chest')adChest();else if(ad.dataset.ad==='pass')passClaim();else if(ad.dataset.ad==='vault')vaultOpen();else if(ad.dataset.ad==='warp')adWarp();else adGem();return}
  const b=e.target.closest('[data-buy]');if(b){A('init');const pp=PRODUCTS.find(p=>p.id===b.dataset.buy);IAP.buy(pp);return}
  const pc=e.target.closest('[data-pid]');if(pc&&!e.target.closest('a,button')){A('init');prodInfo(PRODUCTS.find(p=>p.id===pc.dataset.pid));return}
- const k=e.target.closest('[data-skin]');if(k){A('init');const sk=SKINS.find(x=>x.id===k.dataset.skin);if(skinOwned(sk)){S.skin=sk.id;A('buy');toast(sk.name+' equipped');axes.push({x:W/2,y:CY,t:0,side:1});storeDirty=true;aDirty=true;save()}else if(sk.how==='pid'&&!sk.pk)IAP.buy(PRODUCTS.find(p=>p.id===sk.pid));else if(sk.how==='pass')IAP.buy(PRODUCTS.find(p=>p.id===PASS_ID));else toast(sk.txt+' to unlock')}});
+ const k=e.target.closest('[data-skin]');if(k){A('init');const sk=SKINS.find(x=>x.id===k.dataset.skin);if(skinOwned(sk)){S.skin=sk.id;A('buy');toast(sk.name+' equipped');axes.push({x:W/2,y:CY,t:0,side:1});storeDirty=true;aDirty=true;save()}else if(sk.how==='pid'&&!sk.pk)prodInfo(PRODUCTS.find(p=>p.id===sk.pid));else if(sk.how==='pass')prodInfo(PRODUCTS.find(p=>p.id===PASS_ID));else toast(sk.txt+' to unlock')}});
 /* tap a Store card: popup showing what's inside */
 function prodInfo(p){if(!p)return;const R=[],sk=id=>SKINS.find(k=>k.id===id),skRow=k=>R.push([`<span class="pdsk">${skinSvg(k)}</span>`,k.name+' pickaxe',k.bt]);
  const coreRow=(n,first)=>R.push([icoH('core','#ffd84d'),n.toLocaleString('en-US')+' Star Cores',first?'+'+(n*10)+'% damage forever, plus cores to spend on Star perks':'Cores to spend on Star perks']);

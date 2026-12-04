@@ -347,6 +347,7 @@ button{font:inherit;color:inherit}
 .card p{margin:0 0 16px;color:var(--mute)}
 .card .amt{display:flex;justify-content:center;align-items:center;gap:8px;font:400 44px/1 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;color:var(--gem);margin:8px 0 18px;text-shadow:0 3px 0 #000}
 .card .amt svg{width:40px;height:40px}
+.busy{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:13;background:rgba(12,8,28,.9);color:#fff;font-weight:800;padding:12px 18px 12px 44px;border-radius:999px;border:2px solid rgba(255,255,255,.22);box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}.busy::before{content:'';position:absolute;left:16px;top:50%;width:16px;height:16px;margin-top:-11px;border:3px solid rgba(255,255,255,.28);border-top-color:#ffd84d;border-radius:50%;animation:bspin .8s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}.busy[hidden]{display:none}
 .toast{position:fixed;left:50%;top:calc(150px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:linear-gradient(#ffe98a,#ffc53d);color:#2a1a00;font-weight:800;padding:10px 16px;border-radius:12px;border:2px solid #05060c;box-shadow:0 6px 20px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s;z-index:12;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1}
 .up:focus-visible,.mute:focus-visible,.tab:focus-visible,.big:focus-visible,.claim:focus-visible,.seg button:focus-visible,.sw:focus-visible,.danger:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -822,6 +823,7 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
 <div class="modal" id="ri" hidden><div class="card ri" id="ricard"></div></div>
 <div class="modal" id="adsim" hidden><div class="card adsim"><div class="tbtag">TEST VIDEO</div><div class="adsimv"><span id="adsimt">5</span></div><p class="note">Stands in for a real video ad. Real ads only play in the iPhone app.</p><button class="restore" id="adsimx">Close (no reward)</button></div></div>
 <div class="toast" id="toast"></div>
+<div class="busy" id="busy" hidden></div>
 <script>window.RN_TESTER=true</script><script src="js/i18n.js"></script>
 <script>if(window.RN_LANG_CODE&&RN_LANG_CODE!=="en")document.write('<script src="js/lang/'+RN_LANG_CODE+'.js"><\/script>')</script>
 <script src="js/cap-plugins.js"></script>
