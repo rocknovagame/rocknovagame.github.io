@@ -221,7 +221,7 @@ const QT=[
 /* ---------- state ---------- */
 const defSt=()=>({taps:0,crits:0,bosses:0,comets:0,maxCombo:0,novas:0,gold:0,tnt:0,haz:0,time:0,qall:0,ufo:0,shower:0,chest:0,storm:0,race:0,jack:0,j777:0});
 const defOpt=()=>({music:55,sfx:80,shake:true,hap:true,q:'auto',muted:false,flash:!matchMedia('(prefers-reduced-motion: reduce)').matches,buy:1,notif:false,sheet:true,autob:true,aim:true});
-const fresh=()=>({gems:0,total:0,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
+const fresh=()=>({acct:'',gems:0,total:0,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
 let S=fresh(),RV={};
 const lv=id=>S.ups[id]||0, pk=id=>S.perks[id]||0;
 const novaML=(dc,dn)=>Math.log10(1+.1*(S.coresTotal+(dc||0)))+Math.log10(1+.1*pk('power'))+(S.st.novas+(dn||0))*0.0413927;
@@ -268,7 +268,9 @@ function useTF(){TF=true;SVK='rocknova-tf-v1';CLOUD_KEY='rocknova-save-tf'}
 const nat=(pl,fn,arg)=>{try{const P=NP()[pl];if(P&&typeof P[fn]==='function'){const r=P[fn](arg);if(r&&r.catch)r.catch(()=>{});return r}}catch(e){}};
 const buzz=ms=>{if(!S.opt.hap)return;if(NP().Haptics){nat('Haptics','impact',{style:ms>=40?'HEAVY':ms>=15?'MEDIUM':'LIGHT'});return}try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const LB_ON=false;/* Game Center leaderboards come later, once there are enough players */
-const gcScore=()=>LB_ON&&nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.beststage',totalScoreAmount:S.best});
+/* TestFlight builds and the browser preview never post scores (Nathen: test accounts must not count) */
+const lbOk=()=>LB_ON&&!TF&&!testMode();
+const gcScore=()=>lbOk()&&nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.beststage',totalScoreAmount:S.best});
 const gcAch=id=>nat('CapacitorGameConnect','unlockAchievement',{achievementID:'rocknova.'+id});
 function nextUnlock(){const L=[...UPS.filter(u=>u.un).map(u=>[u.name,u.un]),...Object.values(AB).filter(a=>a.un).map(a=>[a.name,a.un]),['Supernova tab',40],['Expeditions',EXP_AT]];if(!S.st.novas)L.push(['Supernova',100]);let b=null;for(const x of L)if(x[1]>S.best&&(!b||x[1]<b[1]))b=x;return b}
 function tip(id,text){if(S.tut<3||S.tips[id])return;S.tips[id]=1;hint(text);clearTimeout(tip.t);tip.t=setTimeout(()=>{if($('hint').dataset.src===text)hint('')},4200)}
@@ -304,7 +306,7 @@ function buildBg(z){let neb2,bgc,far;const Z=ZB[z];seed=7919+z*104729;const c=mk
  if(Z.ring)ring(0);
  neb2=mkc(W,H);const n2=neb2.getContext('2d');n2.globalCompositeOperation=LOOK==='classic'?'lighter':'source-over';for(let j=0;j<24;j++){const col=Z.neb[j%3],x=rnd()*W,y=rnd()*H,r=M*(.08+rnd()*.16);n2.globalAlpha=(.035+rnd()*.05)*NA;for(const ox of[-W,0,W])n2.drawImage(glow(col),x+ox-r,y-r*.6,r*2,r*1.2)}
  bgc=c;
- far=Array.from({length:5},(_,k)=>{const p=[];for(let i=0;i<9;i++)p.push(.75+rnd()*.3);const nc=Z.neb[k%3],rk=mixC(nc,'#8a8696',.55);return{x:rnd()*W,y:H*(.15+rnd()*.75),r:m*(.025+rnd()*.05),rot:rnd()*6,vr:(rnd()-.5)*.3,v:4+rnd()*8,p,c1:mixC(rk,'#0b0812',.42),c2:mixC(rk,'#05060c',.86),rim:mixC(nc,'#ffffff',.35)}});return{bgc,neb2,far}}
+ far=Array.from({length:5},(_,k)=>{const p=[];for(let i=0;i<9;i++)p.push(.75+rnd()*.3);const nc=Z.neb[(k+1)%3];return{x:rnd()*W,y:H*(.15+rnd()*.75),r:m*(.025+rnd()*.05),rot:rnd()*6,vr:(rnd()-.5)*.3,v:4+rnd()*8,p,c1:mixC(nc,'#ffffff',.28),c2:mixC(nc,'#120a1e',.5),rim:'#ffffff'}});return{bgc,neb2,far}}
 /* backgrounds are painted ahead of time and kept for the current and next zone, so a zone change never stalls */
 const BGC=new Map(),bgKey=z=>z+'|'+W+'x'+H+'@'+dpr+LOOK;
 function makeBg(z){const k=bgKey(z);let o=BGC.get(k);if(!o){o=buildBg(z);BGC.set(k,o)}bgc=o.bgc;neb2=o.neb2;far=o.far.map(f=>Object.assign({},f));for(const key of [...BGC.keys()])if(key!==k&&key!==bgKey((z+1)%12))BGC.delete(key)}
@@ -424,7 +426,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.3',BUILD='86';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.4',BUILD='93';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -538,7 +540,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
+function startGame(){if(!titleOn)return;titleOn=false;try{const g=CGS();if(g){g.game.loadingStop();g.game.gameplayStart()}}catch(e){}$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
 /* ---------- deep links: rocknova://event/<slug> (App Store In-App Event cards) ---------- */
 const DL_EV={'meteor-storm':'met',met:'met','gold-rush':'gold',gold:'gold','boss-blitz':'boss',boss:'boss','ufo-invasion':'ufo',ufo:'ufo','weekend-gem-rush':'rush','gem-rush':'rush',rush:'rush','comet-night':'comet',comet:'comet'};
 let dlPend=null,dlLast='',dlLastT=0;
@@ -584,7 +586,7 @@ function update(dt,t){
   const rp=$('rushp'),rs=rushT>0&&!titleOn?'NOVA RUSH ×'+(nm(1000)?10:5)+' · '+Math.ceil(rushT)+'s':'';if(rp.dataset.s!==rs){rp.dataset.s=rs;rp.textContent=rs;rp.hidden=!rs}
   }
  if(clearT>0){clearT-=dt;if(clearT<=0&&clearing&&novaT<=0)spawnStage()}
- const live=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('wb').hidden&&$('dl').hidden&&$('tb').hidden&&$('nx').hidden&&$('ns').hidden&&$('nc').hidden,bossLive=live&&!navOpen;
+ const live=!titleOn&&!adBusy&&!ofrOpen&&!clearing&&$('wb').hidden&&$('dl').hidden&&$('tb').hidden&&$('nx').hidden&&$('ns').hidden&&$('nc').hidden&&$('acm').hidden,bossLive=live&&!navOpen;
  if(bossT>0&&bossLive){bossT-=dt;if(bossT<=0){for(const p of pieces){debris(p.x,p.y,8,true);smoke(p.x,p.y,4,p.r)}pieces=[];hazards=[];clearing=true;banner('ESCAPED!');S.stage=Math.max(1,S.stage-1);clearT=1.2;toast('The boss got away. Upgrade and try again.');offerStart('boss')}}
  if(bossT>0&&bossLive){const b=pieces.find(p=>p.cls===4)||pieces[0];if(b){hazT-=dt;if(hazT<=0){const loop=Math.floor((S.stage-1)/40);hazT=Math.max(1.5,4.2-loop*.3-zone(S.stage)*.1)+Math.random()*1.2;hazards.push({x:b.x,y:b.y,sx:b.x,sy:b.y,tx:W*(.15+Math.random()*.7),ty:hudB+(PB-hudB)*(.2+Math.random()*.6),t:0,dur:2.6,r:10});ringFx(b.x,b.y,b.r*1.3,'#ff2a3a',4)}}}
  for(let i=hazards.length-1;i>=0;i--){const h=hazards[i];if(!bossLive)break;h.t+=dt;const k=Math.min(1,h.t/h.dur),e=1-(1-k)*(1-k);h.x=h.sx+(h.tx-h.sx)*e;h.y=h.sy+(h.ty-h.sy)*e;h.r=10+34*k*k;if(Math.random()<.5)glowP(h.x,h.y,(Math.random()-.5)*30,(Math.random()-.5)*30,h.r*.8,'#ff6a1f',.35);
@@ -783,7 +785,7 @@ function ttSync(){if($('testtools').hidden)return;$('tt-stg').textContent=S.stag
 $('ohp').addEventListener('change',e=>{S.opt.hap=e.target.checked;if(S.opt.hap)buzz(30);save()});
 $('ofl').addEventListener('change',e=>{S.opt.flash=e.target.checked;save()});
 function notifOn(){const r=nat('LocalNotifications','requestPermissions');if(r&&r.then)r.then(x=>{S.opt.notif=!!x&&x.display==='granted';if(S.opt.notif)toast('Notifications on. Change it anytime in Settings');renderSet();save()});else{S.opt.notif=testMode();if(S.opt.notif)toast('Notifications on (test). Real ones work in the iPhone app');save()}}
-function notifAsk(){if(S.opt.notif||(S.unl&&S.unl.nask)||!(NP().LocalNotifications||testMode()))return;if(busyTap()){setTimeout(notifAsk,900);return}if(novaT>0||!$('ns').hidden||!$('nc').hidden||ofrOpen||adBusy||!$('wb').hidden){setTimeout(notifAsk,3000);return}S.unl.nask=1;save();ofrOpen=true;$('nask').hidden=false}
+function notifAsk(){if(CG||S.opt.notif||(S.unl&&S.unl.nask)||!(NP().LocalNotifications||testMode()))return;if(busyTap()){setTimeout(notifAsk,900);return}if(novaT>0||!$('ns').hidden||!$('nc').hidden||ofrOpen||adBusy||!$('wb').hidden){setTimeout(notifAsk,3000);return}S.unl.nask=1;save();ofrOpen=true;$('nask').hidden=false}
 $('naskyes').addEventListener('click',()=>{A('init');$('nask').hidden=true;ofrOpen=false;notifOn()});
 $('naskno').addEventListener('click',()=>{$('nask').hidden=true;ofrOpen=false;toast('No problem. You can turn them on in Settings')});
 $('onot').addEventListener('change',e=>{if(e.target.checked){const r=nat('LocalNotifications','requestPermissions');if(r&&r.then)r.then(x=>{S.opt.notif=!!x&&x.display==='granted';renderSet();save()});else{S.opt.notif=false;renderSet()}}else{S.opt.notif=false;nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3}]});save()}});
@@ -871,9 +873,13 @@ function refreshAb(){for(const k in AB){const a=AB[k],b=$('ab-'+k),on=abOn(a);b.
 function unlockToasts(){if(!S.coach.done)return;for(const u of UPS)if(u.un&&S.best>=u.un&&!S.unl['u_'+u.id]&&performance.now()>unlNext){unlNext=performance.now()+3500;S.unl['u_'+u.id]=1;if(!titleOn)toast('New upgrade unlocked: '+u.name+'!')}}
 
 /* ---------- store & in-app purchases ---------- */
-const TESTER=!!window.RN_TESTER;
+const PLAT=(window.Capacitor&&typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform())||'web',AND=PLAT==='android';
+if(AND)document.documentElement.classList.add('and');
+const CG=!!window.RN_CG,CGS=()=>CG&&window.CrazyGames&&window.CrazyGames.SDK;
+const TESTER=!!window.RN_TESTER||CG;
+if(CG)document.documentElement.classList.add('cg');
 const testMode=()=>!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
-const RC_KEY='appl_JHoqAkwNahXteumnNICAuorRgME';
+const RC_KEY=AND?'goog_REPLACE_WITH_REVENUECAT_GOOGLE_KEY':'appl_JHoqAkwNahXteumnNICAuorRgME';
 const SKINS=[
  {id:'classic',name:'Classic',how:'free',txt:'Evolves as you upgrade',bt:'No bonus'},
  {id:'aurora',name:'Aurora',hl:'#c8fff4',hd:'#16947f',glow:'#5ff2d6',how:'ach',need:8,txt:'Earn 8 trophies',b:{gem:1.15},bt:'+15% gems'},
@@ -940,15 +946,15 @@ function curSkin(){const k=SKINS.find(x=>x.id===S.skin);return k&&k.hl&&skinOwne
 const IAP={objs:{},prices:{},ready:false,busy:false,
  P(){return NP().Purchases},
  avail(){return !!this.P()&&RC_KEY.indexOf('REPLACE')<0},
- async init(){$('iapnote').hidden=this.avail()||!testMode();if(TESTER)$('iapnote').innerHTML='<b style="color:var(--gold)">Tester version.</b> Purchases open in the App Store version. Videos here are 5-second stand-ins that still give the reward.';$('treset').hidden=this.avail()||!testMode()||TESTER;$('testtools').hidden=!testMode()||TESTER;if(!this.avail())return;try{await this.P().configure({apiKey:RC_KEY});const r=await this.P().getProducts({productIdentifiers:PRODUCTS.map(p=>p.id),type:'NON_SUBSCRIPTION'});for(const p of (r&&r.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}try{const r2=await this.P().getProducts({productIdentifiers:[PASS_ID],type:'SUBSCRIPTION'});for(const p of (r2&&r2.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}}catch(e){}this.ready=true;const c=await this.P().getCustomerInfo();this.apply(c&&c.customerInfo,true);storeDirty=true}catch(e){console.warn('store init',e)}},
+ async init(){if(!testMode()&&!this.avail())document.documentElement.classList.add('noiap');$('iapnote').hidden=this.avail()||!testMode();if(CG)$('iapnote').hidden=true;else if(TESTER)$('iapnote').innerHTML='<b style="color:var(--gold)">Tester version.</b> Purchases open in the App Store version. Videos here are 5-second stand-ins that still give the reward.';$('treset').hidden=this.avail()||!testMode()||TESTER;$('testtools').hidden=!testMode()||TESTER;if(!this.avail())return;try{await this.P().configure({apiKey:RC_KEY});const r=await this.P().getProducts({productIdentifiers:PRODUCTS.map(p=>p.id),type:'NON_SUBSCRIPTION'});for(const p of (r&&r.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}try{const r2=await this.P().getProducts({productIdentifiers:[PASS_ID],type:'SUBSCRIPTION'});for(const p of (r2&&r2.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}}catch(e){}this.ready=true;const c=await this.P().getCustomerInfo();this.apply(c&&c.customerInfo,true);storeDirty=true}catch(e){console.warn('store init',e)}},
  apply(ci,quiet){if(!ci)return;const ex=ci.allExpirationDates&&ci.allExpirationDates[PASS_ID],wasP=passOn();if(ex){const t=Date.parse(ex);if(isFinite(t)){S.pass.until=t;storeDirty=true;save()}}if(!wasP&&passOn()&&!quiet)passWelcome();const ids=new Set([...(ci.allPurchasedProductIdentifiers||[]),...((ci.nonSubscriptionTransactions||[]).map(t=>t.productIdentifier))]);let n=0;for(const p of PRODUCTS)if(p.type==='once'&&ids.has(p.id)&&!S.iap[p.id]){grantP(p,quiet);n++}return n},
- async buy(p){if(!this.avail()){if(TESTER){toast('Purchases open in the App Store version. Thanks for testing!');return}if(testMode())testBuy(p);else toast('The store is not set up yet');return}if(this.busy)return;const o=this.objs[p.id];if(!o){toast('The store is not available right now. Try again soon.');return}
-  this.busy=true;busyOn('Opening the App Store...');try{const r=await this.P().purchaseStoreProduct({product:o});busyOff();if(p.type==='sub'){this.apply(r&&r.customerInfo,true);if(passOn())passWelcome()}else grantP(p)}catch(e){const c=e&&(e.userCancelled||String(e.code)==='1');if(!c)toastNow('Purchase did not go through. You were not charged.')}busyOff();this.busy=false},
+ async buy(p){if(CG)return;if(!this.avail()){if(TESTER){toast('Purchases open in the App Store version. Thanks for testing!');return}if(testMode())testBuy(p);else toast('The store is not set up yet');return}if(this.busy)return;const o=this.objs[p.id];if(!o){toast('The store is not available right now. Try again soon.');return}
+  this.busy=true;busyOn(AND?'Opening Google Play...':'Opening the App Store...');try{const r=await this.P().purchaseStoreProduct({product:o});busyOff();if(p.type==='sub'){this.apply(r&&r.customerInfo,true);if(passOn())passWelcome()}else grantP(p)}catch(e){const c=e&&(e.userCancelled||String(e.code)==='1');if(!c)toastNow('Purchase did not go through. You were not charged.')}busyOff();this.busy=false},
  refresh(){if(!this.ready)return;this.P().getCustomerInfo().then(c=>this.apply(c&&c.customerInfo,true)).catch(()=>{})},
  async restore(){if(!this.avail()){toast(testMode()?'Test mode: your test purchases are saved on this device':'The store is not set up yet');return}try{const r=await this.P().restorePurchases();const wp=passOn(),n=this.apply(r&&r.customerInfo,true);toast(n||(!wp&&passOn())?'Purchases restored!':'Nothing new to restore')}catch(e){toast('Could not restore right now. Try again soon.')}}
 };
 /* ---------- rewarded videos (opt-in only, never forced) ---------- */
-const ADMOB_REWARDED='ca-app-pub-3651966969093544/5214271298';
+const ADMOB_REWARDED=AND?'ca-app-pub-3651966969093544/4716389915':'ca-app-pub-3651966969093544/5214271298';
 const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5Z" fill="currentColor"/></svg>';
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
 const ADLOG=[];function adl(m){const d=new Date();ADLOG.push(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);while(ADLOG.length>24)ADLOG.shift();const e=$('adlog');if(e&&TF){e.hidden=false;e.textContent='Ad debug (TestFlight only)\n'+ADLOG.join('\n')}}
@@ -957,10 +963,11 @@ const ADS={prep:null,inited:false,attAsked:false,failAt:0,
  P(){return NP().AdMob},
  native(){return !!this.P()&&ADMOB_REWARDED.indexOf('REPLACE')<0},
  on(){return this.native()||testMode()},
+ cgShow(){adBusy=true;A('setMuted',true);return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;adBusy=false;A('setMuted',!!S.opt.muted);last=performance.now();res(v)};try{const sdk=CGS();if(!sdk){fin('none');return}sdk.ad.requestAd('rewarded',{adStarted:()=>{},adFinished:()=>fin('ok'),adError:()=>fin('none')})}catch(e){fin('none')}setTimeout(()=>fin('none'),90000)})},
  async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load();adl('AdMob init ok')}catch(e){adl('AdMob init error: '+emsg(e))}},
  load(){if(!this.native()||this.prep)return;this.prep=this.P().prepareRewardVideoAd({adId:ADMOB_REWARDED,isTesting:!!TF}).then(()=>true,()=>false).then(ok=>{if(!ok){this.prep=null;this.failAt=Date.now()}return ok})},
  async att(){if(this.attAsked)return;this.attAsked=true;try{const t=await this.P().trackingAuthorizationStatus();if(t&&t.status==='notDetermined')await this.P().requestTrackingAuthorization()}catch(e){}},
- async show(sec){if(adBusy)return 'busy';if(!this.native())return testMode()?this.sim(sec):'none';if(this.inited&&!this.prep&&this.failAt&&Date.now()-this.failAt<90e3){adl('Video tapped');adl('AdMob: no video (failed '+Math.round((Date.now()-this.failAt)/1e3)+'s ago)');this.load();return 'none'}
+ async show(sec){if(adBusy)return 'busy';if(CG){busyOff();return this.cgShow()}if(!this.native())return testMode()?this.sim(sec):'none';if(this.inited&&!this.prep&&this.failAt&&Date.now()-this.failAt<90e3){adl('Video tapped');adl('AdMob: no video (failed '+Math.round((Date.now()-this.failAt)/1e3)+'s ago)');this.load();return 'none'}
   adBusy=true;A('setMuted',true);const P=this.P(),hs=[];
   try{await this.att();await this.init();const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(false),ms))]);adl('Video tapped');let ok=this.prep?await tmo(this.prep,6000):false;this.prep=null;if(!ok)ok=await tmo(P.prepareRewardVideoAd({adId:ADMOB_REWARDED,isTesting:!!TF}).then(()=>true,e=>{this.failAt=Date.now();adl('AdMob load error: '+emsg(e));return false}),8000);adl('AdMob: '+(ok?'loaded':'no video'));if(!ok)return 'none';
    let got=false;
@@ -1048,10 +1055,10 @@ const wkOn=()=>S.best>=40||S.st.novas>0;
 function wkCheck(){const k=wkKey();if(!S.wk||S.wk.k!==k)S.wk={k,base:Math.max(40,S.best),best:S.stage,got:0}}
 const wkT=()=>{const b=S.wk.base,t1=Math.max(20,Math.round(b*.5)),t2=Math.max(t1+5,Math.round(b*.8));return [t1,t2,Math.max(t2+5,b+5)]};
 const wkR=i=>{const v=vaultCap();return [Math.max(3,Math.round(v*.06)),Math.max(8,Math.round(v*.15)),Math.max(20,Math.round(v*.4))][i]};
-let gcWT=0;function gcW(now){if(!S.wk||!S.wk.best)return;const t=Date.now();if(!now&&t-gcWT<20000)return;gcWT=t;if(LB_ON)nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.weekly',totalScoreAmount:S.wk.best})}
+let gcWT=0;function gcW(now){if(!S.wk||!S.wk.best)return;const t=Date.now();if(!now&&t-gcWT<20000)return;gcWT=t;if(lbOk())nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.weekly',totalScoreAmount:S.wk.best})}
 function wkAward(){const T=wkT();while(S.wk.got<3&&S.wk.best>=T[S.wk.got]){const r=wkR(S.wk.got);S.cores+=r;S.wk.got++;const n=S.wk.got;if(n===3)S.st.race++;setTimeout(()=>{banner(n===3?'RACE CHAMPION!':'RACE TIER '+n+'!');toast(`Weekly Rock Race: +${r} Star Cores`)},1000);aDirty=true}gcW();save()}
 function renderRace(){if(!wkOn()){$('race').innerHTML='';return}wkCheck();const T=wkT(),end=wkStart().getTime()+7*864e5,gc=!!NP().CapacitorGameConnect;
- $('race').innerHTML=`<div class="race"><div class="rh">${icoH('flag','#5ff2d6')}<div><b>Weekly Rock Race</b><small>Best stage this week: <span class="hi">${S.wk.best||'none yet'}</span> · resets in <span class="cd" data-end="${end}"></span></small></div></div><div class="rtiers">${T.map((t,i)=>`<div class="rt${S.wk.got>i?' got':''}"><em>Stage ${t}</em><span>+${wkR(i)} cores</span></div>`).join('')}</div>${gc&&LB_ON?'<button class="restore" id="lbw">See this week\'s leaderboard</button>':''}</div>`;cdTick(true)}
+ $('race').innerHTML=`<div class="race"><div class="rh">${icoH('flag','#5ff2d6')}<div><b>Weekly Rock Race</b><small>Best stage this week: <span class="hi">${S.wk.best||'none yet'}</span> · resets in <span class="cd" data-end="${end}"></span></small></div></div><div class="rtiers">${T.map((t,i)=>`<div class="rt${S.wk.got>i?' got':''}"><em>Stage ${t}</em><span>+${wkR(i)} cores</span></div>`).join('')}</div>${gc&&lbOk()?'<button class="restore" id="lbw">See this week\'s leaderboard</button>':''}</div>`;cdTick(true)}
 /* ---------- How to play (Settings) ---------- */
 const HTP=[
  ["rock","#ffb15a","Smash rocks","Tap a rock to crack it into chunks, then smash the chunks for gems. Fill the bar to clear the stage.",null,null],
@@ -1103,7 +1110,7 @@ const skinSvg=(k,pre)=>{const tier=Math.min(4,Math.floor(lv('pick')/6)),hl=k.hl|
 <path d="M2.5 33C11 12.5 29 4 47 7 54.5 8.3 59.5 12.5 63 20 56.5 18.6 49.5 19.6 43 23 35.5 20 27 21 20 24.5 13 28 7.5 31 2.5 33Z" fill="url(#${id})" stroke="#2c0e1e" stroke-width="3" stroke-linejoin="round"/><path d="M9 25.6C17 15 30 10 45 11.6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M50 11.8C54 12.8 57 14.6 59 16.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/>
 <rect x="34" y="14.5" width="12" height="12" rx="3" transform="rotate(37 40 20.5)" fill="#4d273b" stroke="#2c0e1e" stroke-width="2.4"/>${prem?`<path d="M40 15.5 44.5 20.5 40 25.5 35.5 20.5Z" fill="${gl}" stroke="#2c0e1e" stroke-width="1.4"/><path d="M40 15.5 44.5 20.5H35.5Z" fill="#fff" opacity=".6"/>`:`<circle cx="40" cy="20.5" r="2.4" fill="#f0c6d5"/>`}
 ${top?`<path d="M54 36l1.6 3.4 3.4 1.6-3.4 1.6L54 46l-1.6-3.4L49 41l3.4-1.6Z" fill="#fff"/><path d="M10 40l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" fill="${gl}"/><path d="M50 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" fill="${gl}"/>`:''}</g></svg>`};
-function renderStore(){const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!S.iap[p.id]);renderOffers();renderFree();renderPass();renderVault();
+function renderStore(){if(CG)$('cgnote').hidden=false;const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!S.iap[p.id]);renderOffers();renderFree();renderPass();renderVault();
  $('featured').innerHTML=!st?'':`<div class="feat pk${st.pack}" data-pid="${st.id}"><span class="ribbon">${st.pack===1?'One time':st.pack===7?'Final pack':'Pack '+st.pack}</span><svg class="big" viewBox="0 0 40 40"><use href="#core"/></svg><b>${st.name}</b><small>${st.cores.toLocaleString('en-US')} Star Cores, ${fmt(baseGem(Math.max(S.stage,10))*st.gk*gemM())} gems and the ${SKINS.find(k=>k.id===st.skin).name} pickaxe (${SKINS.find(k=>k.id===st.skin).bt})${st.pack<7?'. Buying it unlocks the next pack.':'. The final pack.'}</small>${buyBtn(st)}</div>`;
  $('boosts').innerHTML=PRODUCTS.filter(p=>['rocknova.doubler','rocknova.cargo','rocknova.aim','rocknova.skins.all'].includes(p.id)).map(p=>`<div class="pr" data-pid="${p.id}"${p.wide?' style="grid-column:1/3"':''}>${icoH(p.ic,p.id==='rocknova.cargo'?'#c98a4a':p.id==='rocknova.doubler'?'#5ff2d6':p.id==='rocknova.aim'?'#7dff3a':'#ff9ac6')}<b>${p.name}</b><small>${p.desc}</small>${buyBtn(p)}</div>`).join('');
  $('corepacks').innerHTML=PRODUCTS.filter(p=>p.n).map(p=>`<div class="pr" data-pid="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${icoH('core','#ffd84d')}<b>${p.name}</b><small>${S.cdmg[p.id]?'Cores to spend on star perks':`+${p.n*10}% damage forever (first buy), cores to spend`}</small><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');
@@ -1125,7 +1132,7 @@ function prodInfo(p){if(!p)return;const R=[],sk=id=>SKINS.find(k=>k.id===id),skR
  const pr=priceOf(p),own=p.type==='sub'?passOn():!!S.iap[p.id];
  $('pdcard').innerHTML=`<div class="tbtag">What you get</div><h2>${p.name}</h2><p class="pdp">${p.type==='sub'?pr+' a month':pr}</p><div class="pdl">${R.map(r=>`<div class="pdi">${r[0]}<div><b>${r[1]}</b>${r[2]?`<small>${r[2]}</small>`:''}</div></div>`).join('')}</div>`+
   (own?'<button class="buy owned" disabled>Owned</button>':`<button class="buy" data-buy="${p.id}">${p.type==='sub'?'Start Nova Pass · '+pr+'/month':'Buy · '+pr}</button>`)+
-  (p.type==='sub'?'<p class="fine">Renews automatically every month until you cancel. Cancel anytime in your Apple Account settings.</p>':'')+`<button class="restore" id="pdx" style="margin-top:8px">Close</button>`;
+  (p.type==='sub'?'<p class="fine">'+(AND?'Renews automatically every month until you cancel. Cancel anytime in Google Play, under Subscriptions.':'Renews automatically every month until you cancel. Cancel anytime in your Apple Account settings.')+'</p>':'')+`<button class="restore" id="pdx" style="margin-top:8px">Close</button>`;
  $('pd').hidden=false}
 $('pd').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b){A('init');$('pd').hidden=true;IAP.buy(PRODUCTS.find(p=>p.id===b.dataset.buy));return}if(e.target.id==='pdx'||e.target.id==='pd')$('pd').hidden=true});
 $('restore').addEventListener('click',()=>{A('init');IAP.restore()});
@@ -1216,7 +1223,7 @@ let invT='pick';
 function pkStatus(k){if(k.how==='pid'&&!k.pk){const pp=PRODUCTS.find(p=>p.id===k.pid);return pp?priceOf(pp):k.txt}return k.how==='pass'?'Nova Pass':k.txt}
 function pkProg(k){if(k.how==='ach')return `${Math.min(achN(),k.need)} / ${k.need}`;if(k.how==='novas'||k.how==='nova'){const need=k.need||1;return `${fmt(Math.min(S.st.novas,need))} / ${fmt(need)}`}if(k.how==='pid'||k.how==='pass')return 'In the Store';return ''}
 function renderPicks(){const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!S.iap[p.id]),nextPk=(st&&st.pack)||6;
- const L=SKINS.filter(k=>!k.pk||k.pk<=nextPk||skinOwned(k)),own=L.filter(skinOwned),eq=k=>S.skin===k.id||(!curSkin()&&k.id==='classic');
+ const L=SKINS.filter(k=>(!k.pk||k.pk<=nextPk||skinOwned(k))&&!(CG&&(k.how==='pid'||k.how==='pass')&&!skinOwned(k))),own=L.filter(skinOwned),eq=k=>S.skin===k.id||(!curSkin()&&k.id==='classic');
  const sorted=[...L].sort((a,b)=>(eq(b)-eq(a))||(skinOwned(b)-skinOwned(a)));
  $('pksum').textContent=`${own.length} of ${L.length} pickaxes`;
  $('pkgrid').innerHTML=sorted.map(k=>{const o=skinOwned(k),on=eq(k),pg=o?'':pkProg(k);return `<button class="sk${on?' on':''}${o?'':' lock'}" data-pick="${k.id}">${skinSvg(k,'iv-')}<b>${k.name}</b><small class="skb">${k.bt}</small><small>${on?'Equipped':o?'Tap to equip':pkStatus(k)}</small>${pg?`<small class="skp">${pg}</small>`:''}</button>`}).join('')}
@@ -1276,9 +1283,9 @@ let cloudAt=0,cloudOk=false,cloudLast=null,hadSave=false;
    iCloud has more progress than this phone. A save that was already on this phone and is past the
    tutorial is real progress, so it is backed up right away. A reset or a restored save code always
    goes through. */
-function cloudPush(j,wipe){if(!NP().RNCloud)return;if(!wipe&&(!cloudOk||(cloudLast&&svAhead(cloudLast,S))))return;
+function cloudPush(j,wipe){if(!NP().RNCloud||S.acct)return;if(!wipe&&(!cloudOk||(cloudLast&&svAhead(cloudLast,S))))return;
  cloudAt=Date.now();cloudLast=null;try{cloudLast=JSON.parse(j)}catch(e){}nat('RNCloud','set',{key:CLOUD_KEY,value:j})}
-function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SVK+'-bak',j)}}catch(e){}}
+function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(force==='hard'||force==='wipe'||now-acAt>30000)acPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SVK+'-bak',j)}}catch(e){}}
 function notifSchedule(){if(!S.opt.notif)return;const list=[];if(lv('drone')>0)list.push({id:1,title:TR('Cargo hold full!'),body:TR('Your drones filled up on gems. Come collect them.'),schedule:{at:new Date(Date.now()+(8+4*pk('cargo'))*3600e3)}});const t=new Date();t.setDate(t.getDate()+1);t.setHours(10,0,0,0);list.push({id:2,title:TR('New daily quests'),body:TR('Fresh quests and your daily reward are waiting.'),schedule:{at:t}});{const n=nextEv();if(n&&n.at>Date.now()+3600e3)list.push({id:3,title:TR(n.e.name+' starts now!'),body:TR('A 3-day event with an exclusive pickaxe. Tap to jump in.'),schedule:{at:new Date(n.at+10*3600e3)}})}{const sl=S.ex&&S.ex.slots.filter(x=>x.end>Date.now()+60e3).sort((a,b)=>a.end-b.end)[0];if(sl)list.push({id:4,title:TR('Your ship is back!'),body:TR('Back from the '+TYPES[sl.z].n+' with loot. Tap to collect.'),schedule:{at:new Date(sl.end)}})}nat('LocalNotifications','schedule',{notifications:list})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save('hard');notifSchedule();gcW(true)}else{IAP.refresh();nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3},{id:4}]});expDirty=true;if(hiddenAt){const away=(Date.now()-hiddenAt)/1000;hiddenAt=0;const e=offlineCalc(away);if(e>=1&&away>60){offEarn+=e;$('wbamt').textContent=fmt(offEarn);if(!titleOn)$('wb').hidden=false}else if(!titleOn)checkDaily()}last=performance.now()}});
 setInterval(()=>save(),5000);addEventListener('pagehide',()=>save('hard'));
@@ -1322,12 +1329,183 @@ function introTick(){
  return!!intro}
 /* ---------- player profile (Game Center) ---------- */
 let gcState=0;// 0 signing in, 1 signed in, 2 not signed in
-const gcOn=()=>!testMode()||!!window.__gcSim;
+const gcOn=()=>(!testMode()&&!!NP().CapacitorGameConnect)||!!window.__gcSim;
 function gcAuth(){if(!gcOn())return;const r=window.__gcSim?(window.__gcSim.fail?Promise.reject(0):Promise.resolve(window.__gcSim)):nat('CapacitorGameConnect','signIn');if(!r||!r.then){gcState=2;profUI();return}
  r.then(u=>{const n=u&&String(u.player_name||'').trim();if(n){S.gc={n:n.slice(0,40),id:String(u.player_id||'')};gcState=1;save()}else gcState=2;profUI()}).catch(()=>{gcState=2;profUI()})}
-function profUI(){const on=gcOn(),nm=S.gc&&typeof S.gc.n==='string'?S.gc.n:'',out=gcState===2;$('profsec').hidden=!on;$('tprof').hidden=!(on&&nm&&!out);$('tprofn').textContent=nm||'';try{window.RNL&&RNL.id(on&&nm&&!out?TR('Playing as')+' '+nm:'')}catch(e){}
- $('pname').textContent=out?'Guest':(nm||'Game Center');$('pav').textContent=out||!nm?'?':[...nm][0].toUpperCase();$('psub').textContent=out?'Not signed in to Game Center':gcState===1?'Signed in with Game Center':'Signing in';$('gcnote').hidden=!out;$('gcopen').hidden=out}
+function profUI(){const on=gcOn(),out=gcState===2;$('profsec').hidden=!on;$('gcnote').hidden=!out;$('gcopen').hidden=out;idUI()}
 $('gcopen').addEventListener('click',()=>{A('init');nat('CapacitorGameConnect','showAchievements')});
+/* ---------- account binding (Apple, Google, email) with a cloud save in Firebase ----------
+   Guests play as before (their backup is iCloud). Binding a login attaches the game on this device to an online account (saves/{uid}):
+   - the first bind backs up this game, no questions asked
+   - more logins can be bound to the same game; binding any of them on another device loads it there
+   - binding a login that already belongs to another game asks: load that game, or cancel
+   - unbinding a login keeps the game playing here; unbinding the last one keeps the account (username, player ID, online copy) but with no login it can be lost
+   - there is no sign in or sign out
+   - the same game on two devices: the save with more progress wins
+   S.acct = uid of the account this save belongs to ('' = guest). iCloud only ever holds guest saves.
+   Usernames are unique (usernames/{lowercase} holds the uid), with one free change.
+   Game Center is only Apple's achievements screen; it never decides which save loads.
+   Talks to Firebase over its REST APIs (no SDK); Apple and Google hand the game an ID token via RNAuth. */
+const FB={key:'AIzaSyBmUlpmat3bt_yzZP-WelvFtAYstqNOct0',proj:'rocknova-336f3',gid:'864980027616-kj6qspbs09l3g5kjmikfkc4rm05f2i5m.apps.googleusercontent.com',bid:'com.huntcollective.rocknova'};
+const AKEY='rocknova-acct',PROVS=['apple','google','email'],PID={apple:'apple.com',google:'google.com',email:'password'};
+const acctOn=()=>!CG&&!AND&&(!!NP().RNAuth||testMode()||!!window.__acSim);
+let AC=null,acTok='',acExp=0,acOk=false,acAt=0,acLast=null,acBusy=false,acDelAt=0,acMode='',acUpd=null,acFly=false,acNext=null;
+const acField=()=>TF?'tf':'main';
+function acStore(){const j=AC?JSON.stringify(AC):'';try{j?localStorage.setItem(AKEY,j):localStorage.removeItem(AKEY)}catch(e){}if(j)nat('Preferences','set',{key:AKEY,value:j});else nat('Preferences','remove',{key:AKEY})}
+async function fbCall(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw new Error('NETWORK')}const t=await r.text();let j={};try{j=t?JSON.parse(t):{}}catch(e){}
+ if(!r.ok){if(r.status===404)return null;const m=j&&j.error?(typeof j.error==='string'?j.error:[j.error.message,j.error.status].filter(Boolean).join(' ')):'';const e=new Error(String(m||('HTTP '+r.status)));e.status=r.status;throw e}return j}
+const fbHdr=tok=>{const h={'Content-Type':'application/json','X-Ios-Bundle-Identifier':FB.bid};if(tok)h.Authorization='Bearer '+tok;return h};
+const fbAuth=(path,body)=>fbCall('https://identitytoolkit.googleapis.com/v1/'+path+'?key='+FB.key,{method:'POST',headers:fbHdr(),body:JSON.stringify(body)});
+const FDB='https://firestore.googleapis.com/v1/projects/'+FB.proj+'/databases/(default)/documents/';
+const fbDoc=uid=>FDB+'saves/'+encodeURIComponent(uid);
+const isClash=e=>/FAILED_PRECONDITION|ALREADY_EXISTS/.test(e.message)||e.status===409||e.status===404;
+const inUse=e=>/ALREADY_LINKED|EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(String(e&&e.message||''));
+function acTokSet(j){acTok=j.idToken;acExp=Date.now()+Math.max(300,+j.expiresIn||3600)*1000-120e3;if(j.refreshToken&&AC)AC.rt=j.refreshToken}
+function acSet(j,prov,em){if(!j||!j.idToken||!j.localId)throw new Error(j&&j.needConfirmation?'NEED_CONFIRMATION':'NO_TOKEN');
+ AC={uid:j.localId,rt:j.refreshToken,prov,provs:[prov],email:prov==='email'?String(em||j.email||'').trim():'',uname:'',unameN:0};acTokSet(j);acOk=false;acLast=null;acUpd=null;acStore()}
+async function acToken(){if(!AC)throw new Error('UNBOUND');if(acTok&&Date.now()<acExp)return acTok;
+ try{const j=await fbCall('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:fbHdr(),body:JSON.stringify({grant_type:'refresh_token',refresh_token:AC.rt})});
+  acTok=j.id_token;acExp=Date.now()+Math.max(300,+j.expires_in||3600)*1000-120e3;if(j.refresh_token&&j.refresh_token!==AC.rt){AC.rt=j.refresh_token;acStore()}return acTok}
+ catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|INVALID_GRANT_TYPE/.test(e.message)){acGone('Your login expired. Bind it again to keep backing up.')}throw e}}
+function acGone(msg){AC=null;acTok='';acOk=false;acLast=null;acUpd=null;acNext=null;acStore();if(msg)toast(msg);acUI()}
+/* which logins are bound to this game */
+const provOf=p=>({'apple.com':'apple','google.com':'google','password':'email'})[p];
+function acProvSet(info){if(!AC||!Array.isArray(info))return;AC.provs=PROVS.filter(p=>info.some(x=>provOf(x.providerId)===p));const pw=info.find(x=>x.providerId==='password');AC.email=pw&&pw.email||'';if(AC.provs.length&&!AC.provs.includes(AC.prov))AC.prov=AC.provs[0];acStore();acUI()}
+async function acLookup(){const uid=AC.uid,tok=await acToken(),j=await fbAuth('accounts:lookup',{idToken:tok});const u=j&&j.users&&j.users[0];if(u&&AC&&AC.uid===uid)acProvSet(u.providerUserInfo||[]);return u}
+async function acGet(){const uid=AC.uid,tok=await acToken(),j=await fbCall(fbDoc(uid),{headers:fbHdr(tok)});if(!AC||AC.uid!==uid)throw new Error('UNBOUND');acUpd=j&&j.updateTime||'';
+ const F=j&&j.fields||{};AC.uname=F.uname&&F.uname.stringValue||'';AC.unameN=+(F.unameN&&F.unameN.integerValue)||0;acStore();
+ const f=F[acField()];return f&&typeof f.stringValue==='string'?f.stringValue:null}
+async function acPut(raw,force){const uid=AC.uid,tok=await acToken(),k=acField(),body={fields:{[k]:{stringValue:raw},[k+'At']:{integerValue:String(Date.now())},build:{stringValue:BUILD}}};
+ const pre=force||acUpd==null?'':acUpd?'&currentDocument.updateTime='+encodeURIComponent(acUpd):'&currentDocument.exists=false';
+ const j=await fbCall(fbDoc(uid)+'?updateMask.fieldPaths='+k+'&updateMask.fieldPaths='+k+'At&updateMask.fieldPaths=build'+pre,{method:'PATCH',headers:fbHdr(tok),body:JSON.stringify(body)});
+ if(!j){const e=new Error('FAILED_PRECONDITION');e.status=404;throw e}if(AC&&AC.uid===uid)acUpd=j.updateTime||acUpd;return j}
+const acMine=()=>!!AC&&S.acct===AC.uid;
+/* push from save(): only this account's own save, only once we know what the account holds, never while it has more progress */
+function acPush(j,wipe){if(!AC||!acctOn()||!acMine())return;if(!wipe&&(!acOk||(acLast&&svAhead(acLast,S))))return;acAt=Date.now();if(acFly){acNext={j,wipe};return}acFly=true;
+ acPut(j,wipe).then(()=>{try{acLast=JSON.parse(j)}catch(e){}},e=>{if(isClash(e)){acOk=false;acNext=null;acFly=false;acSync().catch(()=>{});return true}}).then(r=>{if(r)return;acFly=false;if(acNext){const n=acNext;acNext=null;acPush(n.j,n.wipe)}})}
+/* push the current save and wait for it (before switching games): skips if the account already has more progress */
+async function acFlush(){S.saved=Date.now();const raw=JSON.stringify(S);for(let i=0;i<3;i++){try{if(acUpd==null)acLast=svParse(await acGet());if(acLast&&svAhead(acLast,S))return;await acPut(raw);acLast=svParse(raw);return}catch(e){if(isClash(e)){acLast=svParse(await acGet());continue}throw e}}throw new Error('NETWORK')}
+const hasProg=o=>!!o&&((+o.tut||0)>=3||(+o.total||0)>0);
+const stg=o=>Math.max(1,Math.floor(+(o&&(o.best||o.stage))||1));
+function cloudForget(){if(NP().RNCloud){cloudLast=null;nat('RNCloud','set',{key:CLOUD_KEY,value:''})}}
+/* replace this device's save with raw and restart */
+function acLoad(raw,msg){noSave=true;try{localStorage.setItem(SVK,raw);localStorage.removeItem(SVK+'-bak')}catch(e){}nat('Preferences','set',{key:SVK,value:raw});if(msg)toast(msg);setTimeout(()=>location.reload(),1300)}
+/* a small pop-up for account questions; resolves 'ok', 'no', or the typed text */
+const AGW=()=>TR('I AGREE'),agN=v=>String(v||'').toUpperCase().replace(/[^\p{L}]/gu,''),agOk=v=>{const n=agN(v);return !!n&&(n===agN(AGW())||n==='IAGREE')};
+function acAsk(o){return new Promise(res=>{const m=$('acm'),ok=$('acmok'),no=$('acmno'),inp=$('acmin'),er=$('acmerr'),txt=!!(o.input||o.agree);$('acmt').textContent=o.t;$('acmp').textContent=o.agree?TR(o.p)+' '+TR('Type I AGREE to confirm.').replace(/I AGREE/,AGW()):o.p;ok.textContent=o.ok;no.textContent=o.no||'';no.hidden=!o.no;
+ inp.hidden=!txt;inp.type=o.pw?'password':'text';inp.maxLength=o.pw||o.agree?128:16;inp.placeholder=o.agree?AGW():'';inp.autocapitalize=o.agree?'characters':'off';inp.setAttribute('aria-label',o.agree?AGW():o.pw?TR('Password'):TR('Username'));inp.value=o.value||'';er.textContent='';m.hidden=false;
+ const gate=()=>{if(o.agree)ok.disabled=!agOk(inp.value);if(o.live){const m=o.live(inp.value);er.textContent=m?TR(m):'';inp.classList.toggle('bad',!!m);ok.disabled=!!m}};ok.disabled=false;gate();inp.oninput=gate;
+ let wait=false;const done=v=>{m.hidden=true;inp.classList.remove('bad');ok.onclick=no.onclick=inp.onkeydown=inp.oninput=null;ok.disabled=false;inp.value='';res(v)};
+ ok.onclick=async()=>{if(wait)return;A('init');if(o.agree&&!agOk(inp.value)){er.textContent=TR('Type I AGREE to confirm.').replace(/I AGREE/,AGW());return}
+  if(o.check){wait=true;ok.disabled=true;let r;try{r=await o.check(inp.value.trim())}catch(e){r=acErr(e)||"Something went wrong. Try again."}wait=false;ok.disabled=false;if(r!==true){er.textContent=r;inp.classList.add('bad');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}return}}done(o.input?(o.pw?inp.value:inp.value.trim()):'ok')};
+ no.onclick=()=>{A('init');done('no')};if(txt){inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok.click()}};setTimeout(()=>inp.focus(),400)}})}
+/* this device has an account: back up this game there, or load the game the account already has */
+async function acSync(){const raw=await acGet(),c=svParse(raw),uid=AC.uid;acOk=true;acLast=c;acUI();
+ if(acMine()){if(c&&svAhead(c,S)&&!noSave){acLoad(raw,'Loading your progress from your account');return true}save('hard');return false}
+ if(c){if(hasProg(S)&&raw!==JSON.stringify(S)){const a=await acAsk({t:'Load that game?',p:'That login is bound to a game at stage '+stg(c)+'. Load it on this device? The game here (stage '+stg(S)+') will be replaced.',ok:'Load it',no:'Cancel',agree:true});if(a!=='ok')throw new Error('CANCELED')}
+  if(!S.acct)cloudForget();acLoad(raw,'Loading your game');return true}
+ if(!S.acct)cloudForget();S.acct=uid;save('hard');return false}
+/* logins: Apple and Google hand over an ID token, email uses a password */
+const idp=(c,tok)=>fbAuth('accounts:signInWithIdp',Object.assign({postBody:'id_token='+encodeURIComponent(c.a.idToken)+'&providerId='+c.pid+(c.a.nonce?'&nonce='+encodeURIComponent(c.a.nonce):''),requestUri:'http://localhost',returnSecureToken:true,returnIdpCredential:true},tok?{idToken:tok}:{}));
+async function credFor(prov,em,pw){if(prov==='apple')return {a:await NP().RNAuth.apple(),pid:'apple.com'};if(prov==='google')return {a:await NP().RNAuth.google({clientId:FB.gid}),pid:'google.com'};return {em,pw}}
+/* use a login on its own: makes a new account for it, or opens the account it already belongs to */
+async function credOpen(c,create){if(c.pid)return idp(c);
+ if(create){try{return await fbAuth('accounts:signUp',{email:c.em,password:c.pw,returnSecureToken:true})}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e}}
+ return fbAuth('accounts:signInWithPassword',{email:c.em,password:c.pw,returnSecureToken:true})}
+/* add a login to this device's account */
+/* email: signUp with the account's idToken links email + password (accounts:update is refused by Firebase's email protection) */
+async function credLink(c){const tok=await acToken();return c.pid?idp(c,tok):fbAuth('accounts:signUp',{idToken:tok,email:c.em,password:c.pw,returnSecureToken:true})}
+/* some changes need a recent login: confirm with a bound login first */
+function acStale(){try{const p=JSON.parse(atob(acTok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return !!p.auth_time&&Date.now()/1000-p.auth_time>270}catch(e){return false}}
+async function acReauth(){const p=AC.provs.includes(AC.prov)?AC.prov:AC.provs[0];let j;
+ if(p==='email'){const pw=await acAsk({t:"Confirm it's you",p:TR('Enter the password for')+' '+AC.email,ok:'Continue',no:'Cancel',input:true,pw:true});if(pw==='no'||!pw)throw new Error('CANCELED');j=await fbAuth('accounts:signInWithPassword',{email:AC.email,password:pw,returnSecureToken:true})}
+ else{toast(p==='apple'?"Confirm it's you with Apple":"Confirm it's you with Google");j=await idp(await credFor(p))}
+ if(!j||j.localId!==AC.uid)throw new Error('WRONG_ACCOUNT');acTokSet(j);acStore()}
+async function acFresh(fn,recent){const can=!!AC&&AC.provs.length>0;if(recent&&can){await acToken();if(acStale())await acReauth()}try{return await fn()}catch(e){if(!can||!/CREDENTIAL_TOO_OLD|LOGIN_AGAIN/.test(e.message))throw e;await acReauth();return fn()}}
+const BOUND={apple:'Apple bound',google:'Google bound',email:'Email bound'};
+async function acBind(prov,em,pw){if(acBusy||!acctOn())return;acBusy=true;acUI();let fresh=false;
+ try{const c=await credFor(prov,em,pw);
+  if(!AC){const j=await credOpen(c,true);acSet(j,prov,em);fresh=true;await acLookup().catch(()=>{});
+   if(await acSync())return;toast(TR(BOUND[prov])+' ✓');acMode='';$('acpw').value=''}
+  else{let j;try{j=await acFresh(()=>credLink(c))}catch(e){if(!inUse(e))throw e;await acSwitch(c,prov,em);return}
+   if(!j||j.localId!==AC.uid)throw new Error('NO_TOKEN');acTokSet(j);acStore();acMode='';$('acpw').value='';await acLookup().catch(()=>{});toast(TR(BOUND[prov])+' ✓')}
+  acBusy=false;acUI();if(AC&&!AC.uname)await unPick(false)}
+ catch(e){if(fresh&&AC&&!acMine())acGone('');const m=acErr(e);if(m)toast(m)}finally{acBusy=false;acUI()}}
+/* the login belongs to another game: offer to load it (this game stays saved to its own logins) */
+async function acSwitch(c,prov,em){const j=await credOpen(c,false);if(!j||!j.idToken||j.localId===AC.uid)throw new Error('NO_TOKEN');
+ const t2=j.idToken,d=await fbCall(fbDoc(j.localId),{headers:fbHdr(t2)}),F=d&&d.fields||{},f=F[acField()],raw=f&&f.stringValue||null,c2=svParse(raw),nm=F.uname&&F.uname.stringValue||'';
+ if(!c2){/* an empty account with no game: remove it, then bind the login here */
+  if(nm)await fbCall(FDB+'usernames/'+encodeURIComponent(nm.toLowerCase()),{method:'DELETE',headers:fbHdr(t2)}).catch(()=>{});
+  await fbAuth('accounts:delete',{idToken:t2});const k=await acFresh(()=>credLink(c));acTokSet(k);acStore();acMode='';$('acpw').value='';await acLookup().catch(()=>{});toast(TR(BOUND[prov])+' ✓');return}
+ const a=await acAsk({t:'Switch games?',p:'That login is bound to another game at stage '+stg(c2)+'. Load that game on this device? '+(AC.provs.length?'This game stays saved to your other logins.':'This game has no login bound, so it will be lost.'),ok:'Switch',no:'Cancel',agree:true});if(a!=='ok')return;
+ if(acMine())await acFlush();acSet(j,prov,em);await acLookup().catch(()=>{});if(!S.acct)cloudForget();acLoad(raw,'Loading your game')}
+async function acUnbind(prov){if(!AC||acBusy)return;const last=AC.provs.filter(p=>p!==prov).length===0;
+ const a=await acAsk(last?{t:'Unbind your last login?',p:"You keep your game, username and player ID. With no login bound, you can't get this game back if you lose this phone or delete the app.",ok:'Unbind',no:'Cancel',agree:true}
+  :{t:'Unbind this login?',p:'Your game stays bound to your other logins.',ok:'Unbind',no:'Cancel',agree:true});if(a!=='ok'||!AC)return;
+ acBusy=true;acUI();try{const j=await acFresh(async()=>fbAuth('accounts:update',{idToken:await acToken(),deleteProvider:[PID[prov]],returnSecureToken:true}));if(j&&j.idToken)acTokSet(j);
+  if(j&&Array.isArray(j.providerUserInfo))acProvSet(j.providerUserInfo);else if(last){AC.provs=[];AC.email='';acStore()}else await acLookup();
+  /* Firebase keeps the email on the account after its login is removed; clear it so that email can be bound to another game */
+  if(!AC.provs.includes('email'))await acToken().then(t=>fbAuth('accounts:update',{idToken:t,deleteAttribute:['EMAIL'],returnSecureToken:true})).then(k=>{if(k&&k.idToken)acTokSet(k);acStore()}).catch(()=>{});
+  toast(last?'Unbound. No login is bound now, so this game can be lost.':'Unbound')}
+ catch(e){const m=acErr(e);if(m)toast(m)}finally{acBusy=false;acUI()}}
+/* usernames: 3-16 letters, numbers or _, unique (case-insensitive), one free change */
+const UN_RE=/^[A-Za-z0-9_]{3,16}$/,UN_BAD=['fuck','shit','bitch','cunt','nigg','niga','fag','dick','pussy','cock','whore','slut','rape','nazi','hitler','porn','penis','vagina','retard','kys','kkk','anal','admin','moderator','official','rocknova','support','huntcollective'];
+function unBad(n){const l=n.toLowerCase().replace(/_/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/8/g,'b');return UN_BAD.some(w=>l.includes(w))}
+const unLive=v=>/[^A-Za-z0-9_]/.test(v)?(/\s/.test(v)?'No spaces. Use letters, numbers or _':'No symbols. Use letters, numbers or _'):'';
+async function unClaim(n){if(!UN_RE.test(n))return 'Use 3 to 16 letters, numbers or _';if(unBad(n))return "That name isn't allowed. Try another.";
+ const uid=AC.uid,tok=await acToken(),lo=n.toLowerCase(),old=AC.uname||'',oldLo=old.toLowerCase();
+ if(lo!==oldLo){try{await fbCall(FDB+'usernames?documentId='+encodeURIComponent(lo),{method:'POST',headers:fbHdr(tok),body:JSON.stringify({fields:{uid:{stringValue:uid},name:{stringValue:n}}})})}catch(e){if(e.status===409||/ALREADY_EXISTS/.test(e.message))return 'That name is taken. Try another.';throw e}}
+ const cnt=old?(AC.unameN||0)+1:0;const j=await fbCall(fbDoc(uid)+'?updateMask.fieldPaths=uname&updateMask.fieldPaths=unameN',{method:'PATCH',headers:fbHdr(tok),body:JSON.stringify({fields:{uname:{stringValue:n},unameN:{integerValue:String(cnt)}}})});
+ if(j&&j.updateTime)acUpd=j.updateTime;
+ if(old&&lo!==oldLo)fbCall(FDB+'usernames/'+encodeURIComponent(oldLo),{method:'DELETE',headers:fbHdr(tok)}).catch(()=>{});
+ AC.uname=n;AC.unameN=cnt;acStore();acUI();return true}
+async function unPick(change){if(!AC)return;const r=await acAsk({t:change?'Change username':'Choose a username',p:change?'You can change it once. 3 to 16 letters, numbers or _.':'This is how other players will see you. 3 to 16 letters, numbers or _.',ok:'Save',no:change?'Cancel':'',input:true,value:change?AC.uname:'',check:unClaim,live:unLive});
+ if(r!=='no'&&AC&&AC.uname)toast(TR('Username saved')+': '+AC.uname)}
+function acBoot(){if(!acctOn())return;const use=raw=>{try{const a=JSON.parse(raw||'null');if(a&&a.uid&&a.rt){if(!Array.isArray(a.provs))a.provs=a.prov?[a.prov]:[];AC=a;acUI();acLookup().catch(()=>{});
+   acSync().then(m=>{if(!m&&AC&&!AC.uname)unPick(false)},e=>{if(/CANCELED/.test(e&&e.message))acGone('')})}}catch(e){}};
+ let l=null;try{l=localStorage.getItem(AKEY)}catch(e){}if(l){use(l);return}
+ const P=NP().Preferences;if(P&&typeof P.get==='function')Promise.resolve(P.get({key:AKEY})).then(x=>{if(x&&x.value&&!AC){try{localStorage.setItem(AKEY,x.value)}catch(e){}use(x.value)}},()=>{})}
+function acErr(e){const m=String(e&&(e.code||e.message)||e||'');if(/CANCEL/i.test(m)||/CANCEL/i.test(String(e&&e.message||'')))return '';
+ if(/NETWORK|Failed to fetch|Load failed|offline|connection/i.test(m))return "No connection. Try again when you're online.";
+ if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|MISSING_PASSWORD/.test(m))return 'Wrong email or password.';
+ if(/WEAK_PASSWORD/.test(m))return 'Use a password with at least 6 characters.';
+ if(/INVALID_EMAIL|MISSING_EMAIL/.test(m))return 'Enter a valid email address.';
+ if(/TOO_MANY_ATTEMPTS/.test(m))return 'Too many tries. Wait a minute and try again.';
+ if(/WRONG_ACCOUNT/.test(m))return "That login isn't bound to this game.";
+ if(/NEED_CONFIRMATION|FEDERATED|EXISTS_WITH_DIFFERENT|ALREADY_LINKED|EMAIL_EXISTS/.test(m))return 'That email already uses a different login. Bind that one instead.';
+ if(/USER_DISABLED/.test(m))return 'This account is turned off. Contact support.';
+ return "That didn't work. Try again."}
+/* Delete account removes the online account, save and username; the game stays on this device as a guest */
+async function acDelete(){if(!AC||acBusy)return;acBusy=true;acUI();
+ try{const uid=AC.uid,un=(AC.uname||'').toLowerCase(),can=AC.provs.length>0;
+  await acFresh(async()=>{const tok=await acToken();try{await fbCall(fbDoc(uid),{method:'DELETE',headers:fbHdr(tok)})}catch(e){if(e.status!==404)throw e}
+   if(un)await fbCall(FDB+'usernames/'+encodeURIComponent(un),{method:'DELETE',headers:fbHdr(tok)}).catch(()=>{});
+   try{await fbAuth('accounts:delete',{idToken:await acToken()})}catch(e){/* no login left to confirm with: the save and username are gone, the empty login-less record holds nothing */if(can||!/CREDENTIAL_TOO_OLD|LOGIN_AGAIN/.test(e.message))throw e}},true);
+  S.acct='';acGone('');save('hard');toast('Account deleted. Your progress stays on this device.')}
+ catch(e){const m=acErr(e);if(m)toast(/Try again/.test(m)?"Couldn't delete the account. Try again.":m)}finally{acBusy=false;acUI()}}
+function acUI(){idUI();const on=acctOn();$('acctsec').hidden=!on;if(!on)return;$('acem').placeholder=TR('Email');$('acpw').placeholder=TR('Password');
+ const nm=AC&&AC.uname||'';$('acname').textContent=nm||TR(AC?'Player':'Guest');$('acav').textContent=nm?[...nm][0].toUpperCase():'?';
+ const nb=!!AC&&!AC.provs.length;$('acsub').textContent=!AC?'Not backed up online':nb?'No login bound':'Backed up online';$('acsub').classList.toggle('warn',nb);
+ const pid=$('acpid');pid.hidden=!AC;if(AC)pid.textContent=TR('Player ID')+' '+AC.uid.slice(0,10);
+ $('acintro').textContent=nb?"No login is bound, so this game can be lost if you lose this phone or delete the app. Bind a login to keep it safe.":AC?'Bind more logins to load this game from any of them.':'Bind a login to back up your game and play it on other devices. To load a game you bound before, bind the same login here.';
+ const nat_=!!NP().RNAuth||!!window.__acSim;
+ for(const p of PROVS){const b=$('acb'+p),y=!!AC&&AC.provs.includes(p);$('acr'+p).hidden=p!=='email'&&!nat_;
+  $('acs'+p).textContent=y?(p==='email'&&AC.email?AC.email:TR('Bound')):'';b.textContent=y?'Unbind':'Bind';b.classList.toggle('on',y);b.disabled=acBusy}
+ $('acform').hidden=acMode!=='email';$('acgo').disabled=acBusy;
+ $('acextra').hidden=!AC;if(AC){const rn=$('acrename');rn.hidden=!!AC.uname&&(AC.unameN||0)>=1;rn.textContent=AC.uname?'Change username':'Choose a username';rn.disabled=acBusy;
+  $('acdelete').textContent='Delete account';$('acdelete').disabled=acBusy}}
+/* who the player is: the RockNova username when bound (never the Game Center name) */
+function idUI(){const nm=AC&&AC.uname||'';$('tprof').hidden=!nm;$('tprofn').textContent=nm;try{window.RNL&&RNL.id(nm?TR('Playing as')+' '+nm:'')}catch(e){}}
+for(const p of PROVS)$('acb'+p).addEventListener('click',()=>{A('init');if(acBusy)return;if(AC&&AC.provs.includes(p)){acUnbind(p);return}
+ if(p==='email'){acMode=acMode==='email'?'':'email';acUI();if(acMode)$('acem').focus();return}acMode='';acUI();acBind(p)});
+function acEmailGo(){const em=$('acem').value.trim(),pw=$('acpw').value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Enter a valid email address.');return}if(pw.length<6){toast('Use a password with at least 6 characters.');return}acBind('email',em,pw)}
+$('acgo').addEventListener('click',()=>{A('init');acEmailGo()});
+$('acforgot').addEventListener('click',()=>{const em=$('acem').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Type your email first, then tap Forgot password');$('acem').focus();return}
+ fbAuth('accounts:sendOobCode',{requestType:'PASSWORD_RESET',email:em}).then(()=>toast('Check your email for a link to reset your password'),e=>{const m=acErr(e);toast(/Wrong email/.test(m)?'Check your email for a link to reset your password':m||"Couldn't send the email. Try again.")})});
+$('acpid').addEventListener('click',()=>{if(!AC)return;const id=AC.uid;try{navigator.clipboard.writeText(id).then(()=>toast('Player ID copied'),()=>toast(TR('Player ID')+': '+id))}catch(e){toast(TR('Player ID')+': '+id)}});
+$('acrename').addEventListener('click',()=>{A('init');if(!AC||acBusy)return;unPick(!!AC.uname)});
+$('acdelete').addEventListener('click',async()=>{A('init');if(!AC||acBusy)return;const a=await acAsk({t:'Delete account?',p:'This deletes your online backup and your username. Your game stays on this device.',ok:'Delete',no:'Cancel',agree:true});if(a==='ok')acDelete()});
+for(const id of ['acem','acpw'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(id==='acem')$('acpw').focus();else acEmailGo()}});
 function coachTick(){
  if(S.tut>=3&&!S.coach.done){const C=S.coach,now=performance.now();
   if(!C.goal){if(!coachGS){coachGS=S.stage;coachGT=now}else if(S.stage!==coachGS&&now-coachGT>4000)C.goal=1}
@@ -1380,6 +1558,7 @@ function load(data){let d=data&&typeof data.gems==='number'?data:null;
  {const ps=obj(d.pass);S.pass={until:Math.max(0,+ps.until||0),day:typeof ps.day==='string'?ps.day:''};S.offers={};const of=obj(d.offers);for(const k of ['boss','nova'])if(+of[k]>0)S.offers[k]=+of[k];const w=d.wk&&typeof d.wk==='object'?d.wk:null;S.wk=w&&typeof w.k==='string'?{k:w.k,base:Math.max(10,+w.base||10),best:Math.max(0,+w.best||0),got:Math.max(0,Math.min(3,w.got|0))}:null;const e=d.ev&&typeof d.ev==='object'?d.ev:null;S.ev=e&&typeof e.k==='string'?{k:e.k,pts:Math.max(0,+e.pts||0),got:Math.max(0,Math.min(5,e.got|0))}:null;S.evs={};const es=obj(d.evs);for(const k of ['gold','boss','ufo','met'])if(es[k])S.evs[k]=1;S.evSeen=typeof d.evSeen==='string'?d.evSeen:''}
  {const r=obj(d.rel),l=obj(r.lv);S.rel={lv:{},pity:Math.max(0,Math.min(9,r.pity|0)),bd:typeof r.bd==='string'?r.bd:'',bn:Math.max(0,r.bn|0)};for(const q of RELS){const v=Math.floor(+l[q.id]);if(v>0)S.rel.lv[q.id]=Math.min(v,RAR[q.r].mx)}
   const x=obj(d.ex),okO=o=>o&&typeof o==='object'&&Number.isInteger(o.z)&&o.z>=0&&o.z<12&&Number.isInteger(o.d)&&o.d>=0&&o.d<4;S.ex=d.ex?{n:Math.max(0,x.n|0),board:(Array.isArray(x.board)?x.board.filter(okO).map(o=>({z:o.z,d:o.d,g:o.g?1:0})):[]),slots:(Array.isArray(x.slots)?x.slots.filter(o=>okO(o)&&isFinite(+o.end)&&isFinite(+o.t0)).slice(0,3).map(o=>({z:o.z,d:o.d,g:o.g?1:0,t0:+o.t0,end:Math.min(+o.end,Date.now()+480*60e3),half:o.half?1:0,told:o.told?1:0})):[])}:null}
+ S.acct=typeof d.acct==='string'?d.acct.slice(0,128):'';
  if(typeof d.runBest!=='number')S.runBest=Math.max(S.stage,S.best||1);if(typeof d.tut!=='number')S.tut=S.smashed>0?3:0;if(S.tut===2&&S.smashed>30)S.tut=3;
  if(!isFinite(S.gems))S.gems=S.gems>0?1e300:0;if(isBoss(S.stage))S.stage=Math.max(1,S.stage-1);
  const away=(Date.now()-(+d.saved||Date.now()))/1000,earn=offlineCalc(away);if(earn>=1&&away>60){offEarn=earn;$('wbamt').textContent=fmt(earn)}
@@ -1396,7 +1575,7 @@ if(location.hash==='#qa')window.__sh={get load(){return {parts:parts.length,floa
  return o},icon:id=>ICONS[id],get RV(){return RV},axe:(x,y)=>axes.push({x,y,t:.03,side:1}),get etH(){return etH},set etH(v){etH=v},get jack(){return jack},get reel(){return reel},get jackT(){return jackT},jackSpawn,jackHit,exLaunch,exCollect,relRoll,relCalc,showLoot,get lootQ(){return lootQ},get pieces(){return pieces},get hazards(){return hazards},get comet(){return comet},get rushT(){return rushT},boss(st){S.stage=st;spawnStage()},nova:startNova,tap:hit,set noEvt(v){noEvt=!!v},medal:id=>medalSvg(id,true),ach:()=>ACH.map(a=>[a[0],a[1],a[2]]),grant:id=>grantP(PRODUCTS.find(p=>p.id===id)),panel:t=>t?openPanel(t):closePanel(),fx:k=>{if(k==='gb')gemBoostT=Math.min(180,gemBoostT+30);if(k==='ufo')ufoNext=0;if(k==='shower')showerNext=0;if(k==='hole')holeCd=0;if(k==='orbit')orbitCd=0;if(k==='storm'){AB.storm.go();abCd.storm=AB.storm.cd}if(k==='over'){AB.over.go();abCd.over=AB.over.cd}},get ufo(){return ufo},art:{ICONS,icoH,ACH,medalSvg,skinSvg,SKINS},get bossT(){return bossT},set bossT(v){bossT=v},get adBusy(){return adBusy},get offEarn(){return offEarn},gemM:()=>gemM(),vcap:()=>vaultCap(),get hole(){return hole},get shower(){return shower}};
 function silentUnlocks(){for(const u of UPS)if(u.un&&S.best>=u.un)S.unl['u_'+u.id]=1;for(const k in AB)if(S.best>=AB[k].un)S.unl['ab_'+k]=1;if(S.best>=EXP_AT)S.unl.exp=1}
 function start(data){try{window.RN_I18N_START&&window.RN_I18N_START()}catch(e){console.error(e)}
- load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD+(TF?' · TestFlight save':'');$('reset').hidden=!(TF||testMode());if(window.RNL){RNL.ver('v'+APPV+' ('+BUILD+')');RNL.onPlay(()=>{if(titleOn){startGame();A('fanfare')}});RNL.step(85);requestAnimationFrame(()=>requestAnimationFrame(()=>RNL.done()))}$('ttbld').textContent=BUILD;profUI();gcAuth();requestAnimationFrame(frame)}
+ load(data);if(hadSave&&S.tut>=3&&NP().RNCloud&&!cloudOk){cloudOk=true;setTimeout(()=>save('hard'),1500)}relCalc();silentUnlocks();ensureQuests();muteIco();navLayout();size();CY=H*.52;PB=H;spawnStage();setTab('up');IAP.init();$('wbad').hidden=!vOn();$('bld').textContent=BUILD+(TF?' · TestFlight save':'');$('reset').hidden=!(TF||testMode());if(window.RNL){RNL.ver('v'+APPV+' ('+BUILD+')');RNL.onPlay(()=>{if(titleOn){startGame();A('fanfare')}});RNL.step(85);requestAnimationFrame(()=>requestAnimationFrame(()=>RNL.done()))}$('ttbld').textContent=BUILD;profUI();gcAuth();acUI();acBoot();requestAnimationFrame(frame)}
 /* On the phone the save lives in three places: web storage, native storage (Preferences, which
    iOS never clears) and the player's iCloud (key-value storage, which survives deleting the app).
    Before the game starts, read all of them (up to 3 seconds). Between the two copies on this phone the
@@ -1408,7 +1587,7 @@ const svParse=r=>{try{const o=typeof r==='string'?JSON.parse(r):null;return svOk
 const svAhead=(a,b)=>{if(!svOk(a))return false;if(!svOk(b))return true;const f=(o,k)=>{const v=+o[k];return isFinite(v)?v:0};
  for(const k of ['total','coresTotal'])if(f(a,k)!==f(b,k))return f(a,k)>f(b,k);return f(a,'saved')>f(b,'saved')};
 let bootAt=0,cloudSeen=false;
-function cloudAdopt(raw){const c=svParse(raw);if(c){cloudOk=true;cloudLast=c}if(!c||noSave||Date.now()-bootAt>120000||!svAhead(c,S))return false;
+function cloudAdopt(raw){const c=svParse(raw);if(c){cloudOk=true;cloudLast=c}if(!c||S.acct||c.acct||noSave||Date.now()-bootAt>120000||!svAhead(c,S))return false;
  noSave=true;try{localStorage.setItem(SVK,raw)}catch(e){}nat('Preferences','set',{key:SVK,value:raw});
  toast('Welcome back! Loading your progress from iCloud');setTimeout(()=>location.reload(),1200);return true}
 function cloudLate(){const C=NP().RNCloud;if(!C||typeof C.get!=='function')return;
@@ -1426,8 +1605,8 @@ function boot(){try{window.RNL&&RNL.step(40)}catch(e){}let done=false;const go=(
   let lRaw=null;try{lRaw=localStorage.getItem(SVK)}catch(e){}
   const ls=svParse(lRaw),ps=svParse(pRaw),cs=svParse(cRaw);if(cs){cloudSeen=true;cloudOk=true;cloudLast=cs}
   let raw=lRaw,cur=ls;if(ps&&(!ls||(+ps.saved||0)>(+ls.saved||0))){raw=pRaw;cur=ps}
-  if(cs&&svAhead(cs,cur)){raw=cRaw;cur=cs}
-  if(cur){if(raw!==lRaw)localStorage.setItem(SVK,raw);if(raw!==pRaw&&can(P))nat('Preferences','set',{key:SVK,value:raw});if(cs&&raw!==cRaw&&can(C)){cloudLast=cur;nat('RNCloud','set',{key:CLOUD_KEY,value:raw})}}
+  if(cs&&!cs.acct&&!(cur&&cur.acct)&&svAhead(cs,cur)){raw=cRaw;cur=cs}
+  if(cur){if(raw!==lRaw)localStorage.setItem(SVK,raw);if(raw!==pRaw&&can(P))nat('Preferences','set',{key:SVK,value:raw});if(cs&&!cur.acct&&raw!==cRaw&&can(C)){cloudLast=cur;nat('RNCloud','set',{key:CLOUD_KEY,value:raw})}}
  }catch(e){}go()},()=>go())}
 boot();
 }
