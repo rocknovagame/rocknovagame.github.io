@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<style>@font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:block}html.cg #p-shop>*:not(#freesec):not(#freebies):not(#vault):not(#cgnote){display:none!important}html.cg #reset,html.cg #testtools,html.cg .tt-only,html.cg .share,html.and .share{display:none!important}html.and .ios-only,html:not(.and) .and-only{display:none!important}html.noiap #p-shop>*:not(#freesec):not(#freebies):not(#vault){display:none!important}</style>
+<style>@font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:block}html.cg #p-shop>*:not(#freesec):not(#freebies):not(#vault):not(#cgnote){display:none!important}html.web #p-shop>*:not(#freesec):not(#freebies):not(#vault):not(#iapnote){display:none!important}html.cg #reset,html.cg #testtools,html.cg .tt-only,html.cg .share,html.and .ios-only,html:not(.and) .and-only{display:none!important}html.noiap #p-shop>*:not(#freesec):not(#freebies):not(#vault){display:none!important}</style>
 <style>
 /* VOICE occasion: loud, juicy arcade game
    IDEA an asteroid belt you smash apart; every rock splits into chunks you chase across the screen
@@ -757,10 +757,10 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
       <div id="acform" hidden><input id="acem" class="acin" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email" data-noi18n><input id="acpw" class="acin" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" data-noi18n>
       <div class="mini"><button id="acgo">Bind email</button></div><button id="acforgot" class="aclink">Forgot password?</button></div>
       <div id="acextra" hidden><div class="mini"><button id="acrename">Change username</button><button id="acdelete">Delete account</button></div></div></div>
-            <div id="profsec" hidden><div class="sec" style="margin-top:2px">Game Center</div>
-      <p class="note" style="margin-top:0">Your trophies also unlock as Game Center achievements.</p>
-      <p class="note" id="gcnote" hidden style="margin-top:0">Sign in from your iPhone's Settings app, under Game Center, then reopen RockNova.</p>
-      <div class="mini" style="margin-top:0"><button id="gcopen">Open Game Center</button></div></div>
+            <div id="profsec" hidden><div class="sec ios-only" style="margin-top:2px">Game Center</div><div class="sec and-only" style="margin-top:2px">Google Play Games</div>
+      <p class="note ios-only" style="margin-top:0">Your trophies also unlock as Game Center achievements.</p><p class="note and-only" style="margin-top:0">Your trophies also unlock as Google Play Games achievements.</p>
+      <p class="note" id="gcnote" hidden style="margin-top:0"><span class="ios-only">Sign in from your iPhone's Settings app, under Game Center, then reopen RockNova.</span><span class="and-only">Sign in to Google Play Games, then reopen RockNova.</span></p>
+      <div class="mini" style="margin-top:0"><button id="gcopen"><span class="ios-only">Open Game Center</span><span class="and-only">Open Google Play Games</span></button></div></div>
 <div class="srow"><label for="vm">Music</label><input type="range" id="vm" min="0" max="100"></div>
       <div class="srow"><label for="vs">Sound effects</label><input type="range" id="vs" min="0" max="100"></div>
       <div class="srow"><label for="osh">Screen shake</label><input type="checkbox" class="sw" id="osh"></div>

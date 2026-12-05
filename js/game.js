@@ -271,7 +271,9 @@ const LB_ON=false;/* Game Center leaderboards come later, once there are enough 
 /* TestFlight builds and the browser preview never post scores (Nathen: test accounts must not count) */
 const lbOk=()=>LB_ON&&!TF&&!testMode();
 const gcScore=()=>lbOk()&&nat('CapacitorGameConnect','submitScore',{leaderboardID:'rocknova.beststage',totalScoreAmount:S.best});
-const gcAch=id=>nat('CapacitorGameConnect','unlockAchievement',{achievementID:'rocknova.'+id});
+/* Google Play Games ids (Play Console import, Dec 5 2026), 'CgkI4JHPppYZEAIQ' + suffix */
+const PGA={a1:'Ew',a2:'IA',a3:'KA',a4:'BA',a5:'HA',a6:'Eg',a7:'Kw',a29:'HQ',a8:'CQ',a9:'IQ',a10:'Iw',a11:'LQ',a12:'Hg',a13:'Cg',a14:'Aw',a15:'GA',a16:'DA',a17:'Cw',a18:'DQ',a19:'LA',a20:'Fw',a21:'Jg',a22:'GQ',a23:'KQ',a24:'EQ',a25:'Bg',a26:'Gg',a27:'Lg',a28:'CA',a30:'MA',a31:'EA',a32:'Ag',a33:'Jw',a34:'BQ',a35:'Dg',a36:'Dw',a37:'Ig',a38:'Hw',a39:'FA',a40:'JA',a41:'Lw',a42:'Gw',a43:'Bw',a44:'FQ',a45:'JQ',a46:'Kg',a47:'Fg'};
+const gcAch=id=>{if(AND){if(PGA[id])nat('CapacitorGameConnect','unlockAchievement',{achievementID:'CgkI4JHPppYZEAIQ'+PGA[id]});return}nat('CapacitorGameConnect','unlockAchievement',{achievementID:'rocknova.'+id})};
 function nextUnlock(){const L=[...UPS.filter(u=>u.un).map(u=>[u.name,u.un]),...Object.values(AB).filter(a=>a.un).map(a=>[a.name,a.un]),['Supernova tab',40],['Expeditions',EXP_AT]];if(!S.st.novas)L.push(['Supernova',100]);let b=null;for(const x of L)if(x[1]>S.best&&(!b||x[1]<b[1]))b=x;return b}
 function tip(id,text){if(S.tut<3||S.tips[id])return;S.tips[id]=1;hint(text);clearTimeout(tip.t);tip.t=setTimeout(()=>{if($('hint').dataset.src===text)hint('')},4200)}
 
@@ -540,7 +542,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;try{const g=CGS();if(g){g.game.loadingStop();g.game.gameplayStart()}}catch(e){}$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
+function startGame(){if(!titleOn)return;titleOn=false;try{const g=CGS();if(g){g.game.loadingStop();g.game.gameplayStart();const mu=()=>{try{if(g.game.settings&&g.game.settings.muteAudio)A('setMuted',true);else A('setMuted',!!S.opt.muted)}catch(e){}};mu();try{g.game.addSettingsChangeListener(mu)}catch(e){}}}catch(e){}$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
 /* ---------- deep links: rocknova://event/<slug> (App Store In-App Event cards) ---------- */
 const DL_EV={'meteor-storm':'met',met:'met','gold-rush':'gold',gold:'gold','boss-blitz':'boss',boss:'boss','ufo-invasion':'ufo',ufo:'ufo','weekend-gem-rush':'rush','gem-rush':'rush',rush:'rush','comet-night':'comet',comet:'comet'};
 let dlPend=null,dlLast='',dlLastT=0;
@@ -799,8 +801,9 @@ $('bkload').addEventListener('click',()=>{const ta=$('savecode');if(ta.hidden||!
  try{const d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!d||typeof d.gems!=='number')throw 0;d.saved=Date.now();noSave=true;{const j=JSON.stringify(d);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});nat('RNCloud','set',{key:CLOUD_KEY,value:j})}toast('Save restored!');setTimeout(()=>location.reload(),600)}catch(e){toast('That code did not work. Check it and try again.')}});
 $('oq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.opt.q=b.dataset.q;renderSet();save()});
 /* sharing: a picture of the player's moment + the App Store link through the iOS share sheet (never rewarded, never on CrazyGames) */
-const STORE_URL='https://apps.apple.com/app/id6841028678';
-const shareOn=()=>!CG&&!AND;
+const STORE_URL_IOS='https://apps.apple.com/app/id6841028678',STORE_URL_PLAY='https://play.google.com/store/apps/details?id=com.huntcollective.rocknova';
+const storeUrl=()=>AND?STORE_URL_PLAY:STORE_URL_IOS;
+const shareOn=()=>!CG;
 let shareBusy=false;
 async function shareCard(h1,h2){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cv=$('cv');
  x.fillStyle='#1a0b2e';x.fillRect(0,0,W,H);try{const k=Math.max(W/cv.width,H/cv.height),w=cv.width*k,h=cv.height*k;x.drawImage(cv,(W-w)/2,(H-h)/2,w,h)}catch(e){}
@@ -813,17 +816,17 @@ async function shareCard(h1,h2){const W=1080,H=1350,c=document.createElement('ca
  x.fillStyle='#e9e2f2';x.fillText('ROCK',lx,150);g=x.createLinearGradient(lx+rw,90,lx+rw+16+nw,150);g.addColorStop(0,'#ffd34d');g.addColorStop(.5,'#ff8a3d');g.addColorStop(1,'#ff4fa8');x.fillStyle=g;x.fillText('NOVA',lx+rw+16,150);x.textAlign='center';
  g=x.createLinearGradient(0,200,0,330);g.addColorStop(0,'#fff6c2');g.addColorStop(1,'#ffc23d');out(h1,320,120,g);out(h2,410,54,'#ffffff');
  try{const ic=new Image();ic.src='icons/icon-192.png';await ic.decode();x.save();x.beginPath();x.roundRect?x.roundRect(W/2-76,H-330,152,152,34):x.rect(W/2-76,H-330,152,152);x.clip();x.drawImage(ic,W/2-76,H-330,152,152);x.restore()}catch(e){}
- out('RockNova: Asteroid Smash',H-120,58,'#ffffff');out(TR('Free on the App Store'),H-56,42,'#ffd34d',6);
+ out('RockNova: Asteroid Smash',H-120,58,'#ffffff');out(TR(AND?'Free on Google Play':'Free on the App Store'),H-56,42,'#ffd34d',6);
  return c.toDataURL('image/jpeg',.86)}
 async function shareMoment(k){if(!shareOn()||shareBusy)return;shareBusy=true;A('init');
  const best=fmt(S.best),n=S.st.novas;let h1,h2,text;
  if(k==='nova'){h1='SUPERNOVA #'+fmt(n);h2=TR('I just went Supernova!');text=TR('I just went Supernova #'+n+' in RockNova: Asteroid Smash. Come smash some space rocks!')}
  else{h1=TR('Stage '+best);h2=TR('Can you smash further?');text=TR('I reached stage '+best+' in RockNova: Asteroid Smash. Can you beat it?')}
  try{const url=await shareCard(h1,h2),b64=url.split(',')[1],P=NP().RNShare;
-  if(P&&typeof P.share==='function'){await P.share({text,url:STORE_URL,image:b64});S.st.shares=(S.st.shares||0)+1;save();return}
-  if(navigator.share){let d={text,url:STORE_URL};try{const bl=await (await fetch(url)).blob(),f=new File([bl],'rocknova.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}catch(e){}
+  if(P&&typeof P.share==='function'){await P.share({text,url:storeUrl(),image:b64});S.st.shares=(S.st.shares||0)+1;save();return}
+  if(navigator.share){let d={text,url:storeUrl()};try{const bl=await (await fetch(url)).blob(),f=new File([bl],'rocknova.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}catch(e){}
    try{await navigator.share(d);S.st.shares=(S.st.shares||0)+1;save()}catch(e){}return}
-  try{await navigator.clipboard.writeText(text+' '+STORE_URL);toast('Link copied. Paste it to a friend!')}catch(e){toast(STORE_URL)}}
+  try{await navigator.clipboard.writeText(text+' '+storeUrl());toast('Link copied. Paste it to a friend!')}catch(e){toast(storeUrl())}}
  catch(e){}finally{shareBusy=false}}
 const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
 function renderStats(){const st=S.st,rows=[['Rocks smashed',fmt(S.smashed)],['Taps',fmt(st.taps)],['Crits',fmt(st.crits)],['Best combo',fmt(st.maxCombo)],['Bosses beaten',fmt(st.bosses)],['Comets caught',fmt(st.comets)],['Golden rocks',fmt(st.gold)],['TNT set off',fmt(st.tnt)],['Meteors blocked',fmt(st.haz)],['Supernovas',fmt(st.novas)],['UFOs shot down',fmt(st.ufo)],['Treasure rocks',fmt(st.chest)],['Storms called',fmt(st.storm)],['Best stage',fmt(S.best)],['Play time',hm(st.time)]];
@@ -906,10 +909,11 @@ function unlockToasts(){if(!S.coach.done)return;for(const u of UPS)if(u.un&&S.be
 const PLAT=(window.Capacitor&&typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform())||'web',AND=PLAT==='android';
 if(AND)document.documentElement.classList.add('and');
 const CG=!!window.RN_CG,CGS=()=>CG&&window.CrazyGames&&window.CrazyGames.SDK;
-const TESTER=!!window.RN_TESTER||CG;
+const TESTER=!!window.RN_TESTER||CG,WEB=TESTER&&!CG;
 if(CG)document.documentElement.classList.add('cg');
+if(WEB)document.documentElement.classList.add('web');
 const testMode=()=>!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
-const RC_KEY=AND?'goog_REPLACE_WITH_REVENUECAT_GOOGLE_KEY':'appl_JHoqAkwNahXteumnNICAuorRgME';
+const RC_KEY=AND?'goog_GxDoTrvscOEYqfnELRsBGOwkORW':'appl_JHoqAkwNahXteumnNICAuorRgME';
 const SKINS=[
  {id:'classic',name:'Classic',how:'free',txt:'Evolves as you upgrade',bt:'No bonus'},
  {id:'aurora',name:'Aurora',hl:'#c8fff4',hd:'#16947f',glow:'#5ff2d6',how:'ach',need:8,txt:'Earn 8 trophies',b:{gem:1.15},bt:'+15% gems'},
@@ -976,9 +980,9 @@ function curSkin(){const k=SKINS.find(x=>x.id===S.skin);return k&&k.hl&&skinOwne
 const IAP={objs:{},prices:{},ready:false,busy:false,
  P(){return NP().Purchases},
  avail(){return !!this.P()&&RC_KEY.indexOf('REPLACE')<0},
- async init(){if(!testMode()&&!this.avail())document.documentElement.classList.add('noiap');$('iapnote').hidden=this.avail()||!testMode();if(CG)$('iapnote').hidden=true;else if(TESTER)$('iapnote').innerHTML='<b style="color:var(--gold)">Web version.</b> Purchases and online backup are in the iPhone app. Videos here are 5-second stand-ins that still give the reward. <a class="plink" href="https://apps.apple.com/app/id6841028678" target="_blank" rel="noopener">Get it on the App Store</a>';$('treset').hidden=this.avail()||!testMode()||TESTER;$('testtools').hidden=!testMode()||TESTER;if(!this.avail())return;try{await this.P().configure({apiKey:RC_KEY});const r=await this.P().getProducts({productIdentifiers:PRODUCTS.map(p=>p.id),type:'NON_SUBSCRIPTION'});for(const p of (r&&r.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}try{const r2=await this.P().getProducts({productIdentifiers:[PASS_ID],type:'SUBSCRIPTION'});for(const p of (r2&&r2.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}}catch(e){}this.ready=true;const c=await this.P().getCustomerInfo();this.apply(c&&c.customerInfo,true);storeDirty=true}catch(e){console.warn('store init',e)}},
- apply(ci,quiet){if(!ci)return;const ex=ci.allExpirationDates&&ci.allExpirationDates[PASS_ID],wasP=passOn();if(ex){const t=Date.parse(ex);if(isFinite(t)){S.pass.until=t;storeDirty=true;save()}}if(!wasP&&passOn()&&!quiet)passWelcome();const ids=new Set([...(ci.allPurchasedProductIdentifiers||[]),...((ci.nonSubscriptionTransactions||[]).map(t=>t.productIdentifier))]);let n=0;for(const p of PRODUCTS)if(p.type==='once'&&ids.has(p.id)&&!S.iap[p.id]){grantP(p,quiet);n++}return n},
- async buy(p){if(CG)return;if(!this.avail()){if(TESTER){toast('Purchases open in the App Store version. Thanks for testing!');return}if(testMode())testBuy(p);else toast('The store is not set up yet');return}if(this.busy)return;const o=this.objs[p.id];if(!o){toast('The store is not available right now. Try again soon.');return}
+ async init(){if(!testMode()&&!this.avail())document.documentElement.classList.add('noiap');$('iapnote').hidden=this.avail()||!testMode();if(CG)$('iapnote').hidden=true;else if(TESTER){$('iapnote').hidden=false;$('iapnote').innerHTML='More pickaxes, the Nova Pass and online backup are in the free iPhone app. <a class="plink" href="https://apps.apple.com/app/id6841028678" target="_blank" rel="noopener">Get it on the App Store</a>'};$('treset').hidden=this.avail()||!testMode()||TESTER;$('testtools').hidden=!testMode()||TESTER;if(!this.avail())return;try{await this.P().configure({apiKey:RC_KEY});const r=await this.P().getProducts({productIdentifiers:PRODUCTS.map(p=>p.id),type:'NON_SUBSCRIPTION'});for(const p of (r&&r.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}try{const r2=await this.P().getProducts({productIdentifiers:[PASS_ID],type:'SUBSCRIPTION'});for(const p of (r2&&r2.products)||[]){/* Google names it rocknova.pass:monthly (product:base plan) */const id=String(p.identifier).startsWith(PASS_ID)?PASS_ID:p.identifier;this.objs[id]=p;this.prices[id]=p.priceString}}catch(e){}this.ready=true;const c=await this.P().getCustomerInfo();this.apply(c&&c.customerInfo,true);storeDirty=true}catch(e){console.warn('store init',e)}},
+ apply(ci,quiet){if(!ci)return;const xd=ci.allExpirationDates||{},xk=Object.keys(xd).filter(k=>k===PASS_ID||k.startsWith(PASS_ID+':')).sort((a,b)=>Date.parse(xd[b]||0)-Date.parse(xd[a]||0))[0],ex=xk?xd[xk]:null,wasP=passOn();if(ex){const t=Date.parse(ex);if(isFinite(t)){S.pass.until=t;storeDirty=true;save()}}if(!wasP&&passOn()&&!quiet)passWelcome();const ids=new Set([...(ci.allPurchasedProductIdentifiers||[]),...((ci.nonSubscriptionTransactions||[]).map(t=>t.productIdentifier))]);let n=0;for(const p of PRODUCTS)if(p.type==='once'&&ids.has(p.id)&&!S.iap[p.id]){grantP(p,quiet);n++}return n},
+ async buy(p){if(CG)return;if(!this.avail()){if(TESTER){toast('Purchases are in the free iPhone app.');return}if(testMode())testBuy(p);else toast('The store is not set up yet');return}if(this.busy)return;const o=this.objs[p.id];if(!o){toast('The store is not available right now. Try again soon.');return}
   this.busy=true;busyOn(AND?'Opening Google Play...':'Opening the App Store...');try{const r=await this.P().purchaseStoreProduct({product:o});busyOff();if(p.type==='sub'){this.apply(r&&r.customerInfo,true);if(passOn())passWelcome()}else grantP(p)}catch(e){const c=e&&(e.userCancelled||String(e.code)==='1');if(!c)toastNow('Purchase did not go through. You were not charged.')}busyOff();this.busy=false},
  refresh(){if(!this.ready)return;this.P().getCustomerInfo().then(c=>this.apply(c&&c.customerInfo,true)).catch(()=>{})},
  async restore(){if(!this.avail()){toast(testMode()?'Test mode: your test purchases are saved on this device':'The store is not set up yet');return}try{const r=await this.P().restorePurchases();const wp=passOn(),n=this.apply(r&&r.customerInfo,true);toast(n||(!wp&&passOn())?'Purchases restored!':'Nothing new to restore')}catch(e){toast('Could not restore right now. Try again soon.')}}
@@ -993,7 +997,7 @@ const ADS={prep:null,inited:false,attAsked:false,failAt:0,
  P(){return NP().AdMob},
  native(){return !!this.P()&&ADMOB_REWARDED.indexOf('REPLACE')<0},
  on(){return this.native()||testMode()},
- cgShow(){adBusy=true;A('setMuted',true);return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;adBusy=false;A('setMuted',!!S.opt.muted);last=performance.now();res(v)};try{const sdk=CGS();if(!sdk){fin('none');return}sdk.ad.requestAd('rewarded',{adStarted:()=>{},adFinished:()=>fin('ok'),adError:()=>fin('none')})}catch(e){fin('none')}setTimeout(()=>fin('none'),90000)})},
+ cgShow(){adBusy=true;A('setMuted',true);return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;adBusy=false;let cm=false;try{const q=CGS();cm=!!(q&&q.game.settings&&q.game.settings.muteAudio)}catch(e){}A('setMuted',!!S.opt.muted||cm);last=performance.now();res(v)};try{const sdk=CGS();if(!sdk){fin('none');return}sdk.ad.requestAd('rewarded',{adStarted:()=>{},adFinished:()=>fin('ok'),adError:()=>fin('none')})}catch(e){fin('none')}setTimeout(()=>fin('none'),90000)})},
  async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load();adl('AdMob init ok')}catch(e){adl('AdMob init error: '+emsg(e))}},
  load(){if(!this.native()||this.prep)return;this.prep=this.P().prepareRewardVideoAd({adId:ADMOB_REWARDED,isTesting:!!TF}).then(()=>true,()=>false).then(ok=>{if(!ok){this.prep=null;this.failAt=Date.now()}return ok})},
  async att(){if(this.attAsked)return;this.attAsked=true;try{const t=await this.P().trackingAuthorizationStatus();if(t&&t.status==='notDetermined')await this.P().requestTrackingAuthorization()}catch(e){}},
@@ -1253,7 +1257,7 @@ let invT='pick';
 function pkStatus(k){if(k.how==='pid'&&!k.pk){const pp=PRODUCTS.find(p=>p.id===k.pid);return pp?priceOf(pp):k.txt}return k.how==='pass'?'Nova Pass':k.txt}
 function pkProg(k){if(k.how==='ach')return `${Math.min(achN(),k.need)} / ${k.need}`;if(k.how==='novas'||k.how==='nova'){const need=k.need||1;return `${fmt(Math.min(S.st.novas,need))} / ${fmt(need)}`}if(k.how==='pid'||k.how==='pass')return 'In the Store';return ''}
 function renderPicks(){const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!S.iap[p.id]),nextPk=(st&&st.pack)||6;
- const L=SKINS.filter(k=>(!k.pk||k.pk<=nextPk||skinOwned(k))&&!(CG&&(k.how==='pid'||k.how==='pass')&&!skinOwned(k))),own=L.filter(skinOwned),eq=k=>S.skin===k.id||(!curSkin()&&k.id==='classic');
+ const L=SKINS.filter(k=>(!k.pk||k.pk<=nextPk||skinOwned(k))&&!((CG||WEB)&&(k.how==='pid'||k.how==='pass')&&!skinOwned(k))),own=L.filter(skinOwned),eq=k=>S.skin===k.id||(!curSkin()&&k.id==='classic');
  const sorted=[...L].sort((a,b)=>(eq(b)-eq(a))||(skinOwned(b)-skinOwned(a)));
  $('pksum').textContent=`${own.length} of ${L.length} pickaxes`;
  $('pkgrid').innerHTML=sorted.map(k=>{const o=skinOwned(k),on=eq(k),pg=o?'':pkProg(k);return `<button class="sk${on?' on':''}${o?'':' lock'}" data-pick="${k.id}">${skinSvg(k,'iv-')}<b>${k.name}</b><small class="skb">${k.bt}</small><small>${on?'Equipped':o?'Tap to equip':pkStatus(k)}</small>${pg?`<small class="skp">${pg}</small>`:''}</button>`}).join('')}
@@ -1361,7 +1365,7 @@ function introTick(){
 let gcState=0;// 0 signing in, 1 signed in, 2 not signed in
 const gcOn=()=>(!testMode()&&!!NP().CapacitorGameConnect)||!!window.__gcSim;
 function gcAuth(){if(!gcOn())return;const r=window.__gcSim?(window.__gcSim.fail?Promise.reject(0):Promise.resolve(window.__gcSim)):nat('CapacitorGameConnect','signIn');if(!r||!r.then){gcState=2;profUI();return}
- r.then(u=>{const n=u&&String(u.player_name||'').trim();if(n){S.gc={n:n.slice(0,40),id:String(u.player_id||'')};gcState=1;save()}else gcState=2;profUI()}).catch(()=>{gcState=2;profUI()})}
+ r.then(u=>{const n=u&&String(u.player_name||'').trim();if(n){S.gc={n:n.slice(0,40),id:String(u.player_id||'')};gcState=1;save();if(AND)for(const id in S.ach)if(S.ach[id])gcAch(id)}else gcState=2;profUI()}).catch(()=>{gcState=2;profUI()})}
 function profUI(){const on=gcOn(),out=gcState===2;$('profsec').hidden=!on;$('gcnote').hidden=!out;$('gcopen').hidden=out;idUI()}
 $('gcopen').addEventListener('click',()=>{A('init');nat('CapacitorGameConnect','showAchievements')});
 /* ---------- account binding (Apple, Google, email) with a cloud save in Firebase ----------
@@ -1376,9 +1380,9 @@ $('gcopen').addEventListener('click',()=>{A('init');nat('CapacitorGameConnect','
    Usernames are unique (usernames/{lowercase} holds the uid), with one free change.
    Game Center is only Apple's achievements screen; it never decides which save loads.
    Talks to Firebase over its REST APIs (no SDK); Apple and Google hand the game an ID token via RNAuth. */
-const FB={key:'AIzaSyBmUlpmat3bt_yzZP-WelvFtAYstqNOct0',proj:'rocknova-336f3',gid:'864980027616-kj6qspbs09l3g5kjmikfkc4rm05f2i5m.apps.googleusercontent.com',bid:'com.huntcollective.rocknova'};
+const FB={key:'AIzaSyBmUlpmat3bt_yzZP-WelvFtAYstqNOct0',proj:'rocknova-336f3',gid:'864980027616-kj6qspbs09l3g5kjmikfkc4rm05f2i5m.apps.googleusercontent.com',wid:'864980027616-53vmc8346rub7caevtjfmudd72lq14uk.apps.googleusercontent.com',bid:'com.huntcollective.rocknova'};
 const AKEY='rocknova-acct',PROVS=['apple','google','email'],PID={apple:'apple.com',google:'google.com',email:'password'};
-const acctOn=()=>!CG&&!AND&&(!!NP().RNAuth||testMode()||!!window.__acSim);
+const acctOn=()=>!CG&&(!!NP().RNAuth||testMode()||!!window.__acSim);
 let AC=null,acTok='',acExp=0,acOk=false,acAt=0,acLast=null,acBusy=false,acDelAt=0,acMode='',acUpd=null,acFly=false,acNext=null;
 const acField=()=>TF?'tf':'main';
 function acStore(){const j=AC?JSON.stringify(AC):'';try{j?localStorage.setItem(AKEY,j):localStorage.removeItem(AKEY)}catch(e){}if(j)nat('Preferences','set',{key:AKEY,value:j});else nat('Preferences','remove',{key:AKEY})}
@@ -1437,7 +1441,7 @@ async function acSync(){const raw=await acGet(),c=svParse(raw),uid=AC.uid;acOk=t
  if(!S.acct)cloudForget();S.acct=uid;save('hard');return false}
 /* logins: Apple and Google hand over an ID token, email uses a password */
 const idp=(c,tok)=>fbAuth('accounts:signInWithIdp',Object.assign({postBody:'id_token='+encodeURIComponent(c.a.idToken)+'&providerId='+c.pid+(c.a.nonce?'&nonce='+encodeURIComponent(c.a.nonce):''),requestUri:'http://localhost',returnSecureToken:true,returnIdpCredential:true},tok?{idToken:tok}:{}));
-async function credFor(prov,em,pw){if(prov==='apple')return {a:await NP().RNAuth.apple(),pid:'apple.com'};if(prov==='google')return {a:await NP().RNAuth.google({clientId:FB.gid}),pid:'google.com'};return {em,pw}}
+async function credFor(prov,em,pw){if(prov==='apple')return {a:await NP().RNAuth.apple(),pid:'apple.com'};if(prov==='google')return {a:await NP().RNAuth.google({clientId:FB.gid,webClientId:FB.wid}),pid:'google.com'};return {em,pw}}
 /* use a login on its own: makes a new account for it, or opens the account it already belongs to */
 async function credOpen(c,create){if(c.pid)return idp(c);
  if(create){try{return await fbAuth('accounts:signUp',{email:c.em,password:c.pw,returnSecureToken:true})}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e}}
@@ -1519,7 +1523,7 @@ function acUI(){idUI();const on=acctOn();$('acctsec').hidden=!on;if(!on)return;$
  const pid=$('acpid');pid.hidden=!AC;if(AC)pid.textContent=TR('Player ID')+' '+AC.uid.slice(0,10);
  $('acintro').textContent=nb?"No login is bound, so this game can be lost if you lose this phone or delete the app. Bind a login to keep it safe.":AC?'Bind more logins to load this game from any of them.':'Bind a login to back up your game and play it on other devices. To load a game you bound before, bind the same login here.';
  const nat_=!!NP().RNAuth||!!window.__acSim;
- for(const p of PROVS){const b=$('acb'+p),y=!!AC&&AC.provs.includes(p);$('acr'+p).hidden=p!=='email'&&!nat_;
+ for(const p of PROVS){const b=$('acb'+p),y=!!AC&&AC.provs.includes(p);$('acr'+p).hidden=(p!=='email'&&!nat_)||(AND&&p==='apple'&&!y);
   $('acs'+p).textContent=y?(p==='email'&&AC.email?AC.email:TR('Bound')):'';b.textContent=y?'Unbind':'Bind';b.classList.toggle('on',y);b.disabled=acBusy}
  $('acform').hidden=acMode!=='email';$('acgo').disabled=acBusy;
  $('acextra').hidden=!AC;if(AC){const rn=$('acrename');rn.hidden=!!AC.uname&&(AC.unameN||0)>=1;rn.textContent=AC.uname?'Change username':'Choose a username';rn.disabled=acBusy;
@@ -1627,7 +1631,7 @@ function cloudLate(){const C=NP().RNCloud;if(!C||typeof C.get!=='function')retur
  setTimeout(()=>{if(!cloudOk){cloudOk=true;save('hard')}},121000)}
 function boot(){try{window.RNL&&RNL.step(40)}catch(e){}let done=false;const go=()=>{if(done)return;done=true;try{window.RNL&&RNL.step(65)}catch(e){}bootAt=Date.now();start({});cloudLate()};
  const N=NP(),P=N.Preferences,C=N.RNCloud,can=(o)=>o&&typeof o.get==='function';
- if(!can(P)&&!can(C)){go();return}
+ if(!can(P)&&!can(C)){/* CrazyGames: wait for the SDK to load the player's saved data first */if(window.RN_CGWAIT)Promise.race([window.RN_CGWAIT,new Promise(r=>setTimeout(r,6000))]).then(go,go);else go();return}
  setTimeout(go,4500);
  const ask=(o,key)=>can(o)?Promise.resolve().then(()=>o.get({key})).then(x=>x&&x.value||null,()=>null):Promise.resolve(null);
  const env=new Promise(res=>{setTimeout(res,1500);try{if(C&&typeof C.env==='function')Promise.resolve(C.env()).then(x=>{if(x&&x.testflight)useTF();res()},()=>res());else res()}catch(e){res()}});
