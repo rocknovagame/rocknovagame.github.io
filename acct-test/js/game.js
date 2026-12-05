@@ -1346,7 +1346,7 @@ let AC=null,acTok='',acExp=0,acOk=false,acAt=0,acLast=null,acBusy=false,acDelAt=
 const acField=()=>TF?'tf':'main';
 function acStore(){const j=AC?JSON.stringify(AC):'';try{j?localStorage.setItem(AKEY,j):localStorage.removeItem(AKEY)}catch(e){}if(j)nat('Preferences','set',{key:AKEY,value:j});else nat('Preferences','remove',{key:AKEY})}
 async function fbCall(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw new Error('NETWORK')}const t=await r.text();let j={};try{j=t?JSON.parse(t):{}}catch(e){}
- if(!r.ok){if(r.status===404)return null;const m=j&&j.error?(typeof j.error==='string'?j.error:(j.error.message||j.error.status)):'';const e=new Error(String(m||('HTTP '+r.status)));e.status=r.status;throw e}return j}
+ if(!r.ok){if(r.status===404)return null;const m=j&&j.error?(typeof j.error==='string'?j.error:[j.error.message,j.error.status].filter(Boolean).join(' ')):'';const e=new Error(String(m||('HTTP '+r.status)));e.status=r.status;throw e}return j}
 const fbHdr=tok=>{const h={'Content-Type':'application/json','X-Ios-Bundle-Identifier':FB.bid};if(tok)h.Authorization='Bearer '+tok;return h};
 const fbAuth=(path,body)=>fbCall('https://identitytoolkit.googleapis.com/v1/'+path+'?key='+FB.key,{method:'POST',headers:fbHdr(),body:JSON.stringify(body)});
 const fbDoc=uid=>'https://firestore.googleapis.com/v1/projects/'+FB.proj+'/databases/(default)/documents/saves/'+encodeURIComponent(uid);
