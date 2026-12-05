@@ -1342,7 +1342,7 @@ $('gcopen').addEventListener('click',()=>{A('init');nat('CapacitorGameConnect','
 const FB={key:'AIzaSyBmUlpmat3bt_yzZP-WelvFtAYstqNOct0',proj:'rocknova-336f3',gid:'864980027616-kj6qspbs09l3g5kjmikfkc4rm05f2i5m.apps.googleusercontent.com',bid:'com.huntcollective.rocknova'};
 const AKEY='rocknova-acct';
 const acctOn=()=>!CG&&!AND&&(!!NP().RNAuth||testMode()||!!window.__acSim);
-let AC=null,acTok='',acExp=0,acOk=false,acAt=0,acLast=null,acBusy=false,acDelAt=0,acDelNext=false,acMode='';
+let AC=null,acTok='',acExp=0,acOk=false,acAt=0,acLast=null,acBusy=false,acDelAt=0,acDelNext=false,acMode='',acUpd=null,acFly=false,acNext=null;
 const acField=()=>TF?'tf':'main';
 function acStore(){const j=AC?JSON.stringify(AC):'';try{j?localStorage.setItem(AKEY,j):localStorage.removeItem(AKEY)}catch(e){}if(j)nat('Preferences','set',{key:AKEY,value:j});else nat('Preferences','remove',{key:AKEY})}
 async function fbCall(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw new Error('NETWORK')}const t=await r.text();let j={};try{j=t?JSON.parse(t):{}}catch(e){}
@@ -1357,12 +1357,15 @@ async function acToken(){if(!AC)throw new Error('SIGNED_OUT');if(acTok&&Date.now
  try{const j=await fbCall('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:fbHdr(),body:JSON.stringify({grant_type:'refresh_token',refresh_token:AC.rt})});
   acTok=j.id_token;acExp=Date.now()+Math.max(300,+j.expires_in||3600)*1000-120e3;if(j.refresh_token&&j.refresh_token!==AC.rt){AC.rt=j.refresh_token;acStore()}return acTok}
  catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|INVALID_GRANT_TYPE/.test(e.message)){acGone('Your sign-in expired. Sign in again to keep backing up.')}throw e}}
-function acGone(msg){AC=null;acTok='';acOk=false;acLast=null;acStore();if(msg)toast(msg);acUI()}
-async function acGet(){const uid=AC.uid,tok=await acToken(),j=await fbCall(fbDoc(uid),{headers:fbHdr(tok)});const f=j&&j.fields&&j.fields[acField()];return f&&typeof f.stringValue==='string'?f.stringValue:null}
-async function acPut(raw){const uid=AC.uid,tok=await acToken(),k=acField(),body={fields:{[k]:{stringValue:raw},[k+'At']:{integerValue:String(Date.now())},build:{stringValue:BUILD}}};
- return fbCall(fbDoc(uid)+'?updateMask.fieldPaths='+k+'&updateMask.fieldPaths='+k+'At&updateMask.fieldPaths=build',{method:'PATCH',headers:fbHdr(tok),body:JSON.stringify(body)})}
+function acGone(msg){AC=null;acTok='';acOk=false;acLast=null;acUpd=null;acNext=null;acStore();if(msg)toast(msg);acUI()}
+async function acGet(){const uid=AC.uid,tok=await acToken(),j=await fbCall(fbDoc(uid),{headers:fbHdr(tok)});acUpd=j&&j.updateTime||'';const f=j&&j.fields&&j.fields[acField()];return f&&typeof f.stringValue==='string'?f.stringValue:null}
+async function acPut(raw,force){const uid=AC.uid,tok=await acToken(),k=acField(),body={fields:{[k]:{stringValue:raw},[k+'At']:{integerValue:String(Date.now())},build:{stringValue:BUILD}}};
+ const pre=force||acUpd==null?'':acUpd?'&currentDocument.updateTime='+encodeURIComponent(acUpd):'&currentDocument.exists=false';
+ const j=await fbCall(fbDoc(uid)+'?updateMask.fieldPaths='+k+'&updateMask.fieldPaths='+k+'At&updateMask.fieldPaths=build'+pre,{method:'PATCH',headers:fbHdr(tok),body:JSON.stringify(body)});
+ if(!j){const e=new Error('FAILED_PRECONDITION');e.status=404;throw e}if(AC&&AC.uid===uid)acUpd=j.updateTime||acUpd;return j}
 /* push from save(): only once we know what the account holds, never while it has more progress (a reset or restored code always goes through) */
-function acPush(j,wipe){if(!AC||!acctOn())return;if(!wipe&&(!acOk||(acLast&&svAhead(acLast,S))))return;acAt=Date.now();try{acLast=JSON.parse(j)}catch(e){}acPut(j).catch(()=>{})}
+function acPush(j,wipe){if(!AC||!acctOn())return;if(!wipe&&(!acOk||(acLast&&svAhead(acLast,S))))return;acAt=Date.now();if(acFly){acNext={j,wipe};return}acFly=true;
+ acPut(j,wipe).then(()=>{try{acLast=JSON.parse(j)}catch(e){}},e=>{if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.message)||e.status===409||e.status===404){acOk=false;acNext=null;acFly=false;acSync().catch(()=>{});return true}}).then(r=>{if(r)return;acFly=false;if(acNext){const n=acNext;acNext=null;acPush(n.j,n.wipe)}})}
 /* after signing in, and at every launch while signed in */
 async function acSync(){const raw=await acGet(),c=svParse(raw);acOk=true;acLast=c;
  if(c&&svAhead(c,S)&&!noSave){noSave=true;try{localStorage.setItem(SVK,raw)}catch(e){}nat('Preferences','set',{key:SVK,value:raw});if(NP().RNCloud){cloudLast=c;nat('RNCloud','set',{key:CLOUD_KEY,value:raw})}
