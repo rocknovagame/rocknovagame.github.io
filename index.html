@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<style>@font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:block}html.cg #p-shop>*:not(#freesec):not(#freebies):not(#vault):not(#cgnote){display:none!important}html.cg #reset,html.cg #testtools,html.cg .tt-only{display:none!important}html.and .ios-only,html:not(.and) .and-only{display:none!important}html.noiap #p-shop>*:not(#freesec):not(#freebies):not(#vault){display:none!important}</style>
+<style>@font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:block}html.cg #p-shop>*:not(#freesec):not(#freebies):not(#vault):not(#cgnote){display:none!important}html.cg #reset,html.cg #testtools,html.cg .tt-only,html.cg .share,html.and .share{display:none!important}html.and .ios-only,html:not(.and) .and-only{display:none!important}html.noiap #p-shop>*:not(#freesec):not(#freebies):not(#vault){display:none!important}</style>
 <style>
 /* VOICE occasion: loud, juicy arcade game
    IDEA an asteroid belt you smash apart; every rock splits into chunks you chase across the screen
@@ -773,7 +773,7 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
       <div class="sec">How to play</div>
       <div class="htpw" id="htp"></div>
       <div class="sec">Stats</div>
-      <div class="stats" id="stats"></div>
+      <div class="stats" id="stats"></div><div class="mini share"><button id="shstats">Share my progress</button></div>
       <div class="sec">Backup</div>
       <p class="note" id="bknote" style="margin-top:0">Your progress is saved on this device. Copy a save code to keep it safe or move it to another device.</p>
       <div class="mini"><button id="bkcopy">Copy save code</button><button id="bkload">Restore from code</button></div>
@@ -822,7 +822,7 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
 <div id="ncms"></div><button class="big" id="ncok">Go Supernova</button><button class="restore" id="ncno">Not yet</button></div></div>
 <div class="modal" id="ns" hidden><div class="card nsum"><div class="nstag" id="nsn">SUPERNOVA #1</div><svg class="nscore"><use href="#core"/></svg><div class="nsgain">+<span id="nsg">0</span> Star Cores</div>
 <div class="nsrow"><span>Damage</span><b id="nsm"></b></div><div class="nsrow"><span>New run</span><b id="nsr"></b></div><div class="nsrow rush"><span>Nova Rush</span><b id="nsu"></b></div>
-<div id="nsms"></div><button class="big adbig" id="nsad" hidden></button><button class="big" id="nsok">Let's go!</button></div></div>
+<div id="nsms"></div><button class="big adbig" id="nsad" hidden></button><button class="big" id="nsok">Let's go!</button><button class="restore share" id="nsshare">Share</button></div></div>
 <div class="modal" id="acm" hidden><div class="card acmc"><div class="tbtag acmtag">ACCOUNT</div><h2 id="acmt"></h2><p id="acmp"></p><input id="acmin" class="acin" hidden maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Username"><p class="acmerr" id="acmerr" aria-live="polite"></p><button class="big" id="acmok"></button><button class="restore" id="acmno" style="margin-top:8px"></button></div></div>
 <div class="modal" id="tb" hidden><div class="card tbuy"><div class="tbtag">TEST PURCHASE</div><h2 id="tbname">Item</h2><p id="tbdesc"></p><div class="tbprice"><span id="tbprice">$0.99</span><small>No money will be charged. This only works in the test preview.</small></div><button class="big" id="tbok">Buy (test)</button><button class="restore" id="tbno" style="margin-top:8px">Cancel</button></div></div>
 <div class="modal" id="dl" hidden><div class="card"><h2>Daily reward</h2><div class="streak" id="dlstreak">Day 1 streak</div><div class="days" id="days"></div><button class="big" id="dlok">Claim</button><p class="note" style="margin-top:10px">Come back tomorrow to keep your streak going.</p></div></div>

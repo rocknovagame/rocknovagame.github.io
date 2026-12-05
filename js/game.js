@@ -219,7 +219,7 @@ const QT=[
 ];
 
 /* ---------- state ---------- */
-const defSt=()=>({taps:0,crits:0,bosses:0,comets:0,maxCombo:0,novas:0,gold:0,tnt:0,haz:0,time:0,qall:0,ufo:0,shower:0,chest:0,storm:0,race:0,jack:0,j777:0});
+const defSt=()=>({taps:0,crits:0,bosses:0,comets:0,maxCombo:0,novas:0,gold:0,tnt:0,haz:0,time:0,qall:0,ufo:0,shower:0,chest:0,storm:0,race:0,jack:0,j777:0,shares:0});
 const defOpt=()=>({music:55,sfx:80,shake:true,hap:true,q:'auto',muted:false,flash:!matchMedia('(prefers-reduced-motion: reduce)').matches,buy:1,notif:false,sheet:true,autob:true,aim:true});
 const fresh=()=>({acct:'',gems:0,total:0,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
 let S=fresh(),RV={};
@@ -426,7 +426,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.4',BUILD='93';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.4',BUILD='94';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -484,7 +484,7 @@ function shatter(p){const i=pieces.indexOf(p);if(i<0)return;pieces.splice(i,1);S
 function stageClear(){const boss=isBoss(S.stage);clearing=true;bossT=0;if(S.stage>=S.runBest)vaultAdd(vaultCap()/120*(boss?3:1)*(1+(RV.vault||0)));
  for(const h of hazards){sparks(h.x,h.y,8,'#ff8a2a')}hazards=[];
  spawnGems(W/2,CY,baseGem(S.stage)*(boss?25:5)*gemM(),boss?10:6);
- if(boss){S.st.bosses++;bump('boss');bossRelic();evPts('boss',3);if(S.st.bosses===3)setTimeout(notifAsk,2600)}bump('stage');
+ if(boss){S.st.bosses++;bump('boss');bossRelic();evPts('boss',3);if(S.st.bosses===3)setTimeout(notifAsk,2600);if(S.st.bosses>=5&&!S.unl.rvb&&(S.st.time||0)>=420)S.unl.rvp=1}bump('stage');
  banner(boss?'BOSS DOWN!':'CLEAR!');A('fanfare');A('warp');S.stage+=(S.stage<S.best*.5?(nm(300)?5:nm(150)?3:nm(75)?2:1):1);{const ob=S.best;S.best=Math.max(S.best,S.stage);if(S.best>ob)gcScore()}S.runBest=Math.max(S.runBest,S.stage);wkCheck();if(S.stage>S.wk.best){S.wk.best=S.stage;if(wkOn())wkAward()}clearT=.9;
  if(S.tut===1){S.tut=2;setTab('up');if(navOn){const tb=document.querySelector('.tab[data-tab=up]');if(tb)tb.classList.add('pulse')}const c=$('u-pick');if(c)c.classList.add('pulse')}
  save()}
@@ -717,7 +717,9 @@ function draw(t){
 
 /* ---------- menus ---------- */
 let tab='up';
-function setTab(t){tab=t;if(t==='set')setTimeout(renderHelp,0);if(typeof navOn!=='undefined'&&navOn)markTabs();else document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));['up','shop','nova','exp','quest','ach','set'].forEach(k=>{$('p-'+k).hidden=k!==t});if(t==='exp')expDirty=true;if(t==='shop'){S.unl.shopSeen=1;storeDirty=true}qDirty=true;aDirty=true;if(t==='set')renderSet();refresh()}
+/* first rating ask: after the 5th boss and 7+ minutes played, the next time the player opens a menu (not mid-tap) */
+function rvMaybe(){if(!S.unl.rvp||S.unl.rvb||TF)return;S.unl.rvb=1;delete S.unl.rvp;save();setTimeout(()=>nat('InAppReview','requestReview'),900)}
+function setTab(t){tab=t;if(t)rvMaybe();if(t==='set')setTimeout(renderHelp,0);if(typeof navOn!=='undefined'&&navOn)markTabs();else document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));['up','shop','nova','exp','quest','ach','set'].forEach(k=>{$('p-'+k).hidden=k!==t});if(t==='exp')expDirty=true;if(t==='shop'){S.unl.shopSeen=1;storeDirty=true}qDirty=true;aDirty=true;if(t==='set')renderSet();refresh()}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{A('init');const t=b.dataset.tab;if(navOn){if(navOpen&&tab===t)closePanel();else openPanel(t)}else{setTab(t);if(t==='nova'&&!S.tips.novaInfo){S.tips.novaInfo=1;$('nx').hidden=false}}}));
 const cardHTML=(u,pfx,core)=>`<button class="up${core?' core':''}" style="--ic:${u.c}" data-${pfx}="${u.id}" id="${pfx==='u'?'u':'k'}-${u.id}"><span class="ico" style="--ic:${u.c}"><svg viewBox="0 0 32 32">${ICONS[u.id]}</svg></span><b>${u.name}</b><span class="lv" id="${pfx}l-${u.id}">Lv 0</span><small id="${pfx}e-${u.id}"></small><span class="cost"><svg><use href="#${core?'core':'gm'}"/></svg><span id="${pfx}c-${u.id}"></span></span><span class="af"><i id="${pfx}a-${u.id}"></i></span></button>`;
 $('grid').innerHTML=UPS.map(u=>cardHTML(u,'u',false)).join('');
@@ -796,10 +798,38 @@ $('bkload').addEventListener('click',()=>{const ta=$('savecode');if(ta.hidden||!
  if(!rsArm){rsArm=true;$('bkload').textContent='Tap again to overwrite';clearTimeout(rsT);rsT=setTimeout(()=>{rsArm=false;$('bkload').textContent='Restore from code'},4000);return}
  try{const d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!d||typeof d.gems!=='number')throw 0;d.saved=Date.now();noSave=true;{const j=JSON.stringify(d);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});nat('RNCloud','set',{key:CLOUD_KEY,value:j})}toast('Save restored!');setTimeout(()=>location.reload(),600)}catch(e){toast('That code did not work. Check it and try again.')}});
 $('oq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.opt.q=b.dataset.q;renderSet();save()});
+/* sharing: a picture of the player's moment + the App Store link through the iOS share sheet (never rewarded, never on CrazyGames) */
+const STORE_URL='https://apps.apple.com/app/id6841028678';
+const shareOn=()=>!CG&&!AND;
+let shareBusy=false;
+async function shareCard(h1,h2){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cv=$('cv');
+ x.fillStyle='#1a0b2e';x.fillRect(0,0,W,H);try{const k=Math.max(W/cv.width,H/cv.height),w=cv.width*k,h=cv.height*k;x.drawImage(cv,(W-w)/2,(H-h)/2,w,h)}catch(e){}
+ let g=x.createLinearGradient(0,0,0,H*.42);g.addColorStop(0,'rgba(8,4,20,.88)');g.addColorStop(1,'rgba(8,4,20,0)');x.fillStyle=g;x.fillRect(0,0,W,H*.42);
+ g=x.createLinearGradient(0,H*.66,0,H);g.addColorStop(0,'rgba(8,4,20,0)');g.addColorStop(1,'rgba(8,4,20,.94)');x.fillStyle=g;x.fillRect(0,H*.66,W,H*.34);
+ try{await document.fonts.load("100px 'Lilita One'")}catch(e){}
+ const F=n=>`${n}px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
+ const out=(t,y,n,fill,lw)=>{x.font=F(n);let s=n;while(x.measureText(t).width>W-90&&s>30){s-=4;x.font=F(s)}x.lineWidth=lw||Math.round(s/7);x.strokeStyle='#05060c';x.strokeText(t,W/2,y);x.fillStyle=fill;x.fillText(t,W/2,y)};
+ x.font=F(92);const rw=x.measureText('ROCK').width,nw=x.measureText('NOVA').width,lx=W/2-(rw+nw+16)/2;x.textAlign='left';x.lineWidth=12;x.strokeStyle='#05060c';x.strokeText('ROCK',lx,150);x.strokeText('NOVA',lx+rw+16,150);
+ x.fillStyle='#e9e2f2';x.fillText('ROCK',lx,150);g=x.createLinearGradient(lx+rw,90,lx+rw+16+nw,150);g.addColorStop(0,'#ffd34d');g.addColorStop(.5,'#ff8a3d');g.addColorStop(1,'#ff4fa8');x.fillStyle=g;x.fillText('NOVA',lx+rw+16,150);x.textAlign='center';
+ g=x.createLinearGradient(0,200,0,330);g.addColorStop(0,'#fff6c2');g.addColorStop(1,'#ffc23d');out(h1,320,120,g);out(h2,410,54,'#ffffff');
+ try{const ic=new Image();ic.src='icons/icon-192.png';await ic.decode();x.save();x.beginPath();x.roundRect?x.roundRect(W/2-76,H-330,152,152,34):x.rect(W/2-76,H-330,152,152);x.clip();x.drawImage(ic,W/2-76,H-330,152,152);x.restore()}catch(e){}
+ out('RockNova: Asteroid Smash',H-120,58,'#ffffff');out(TR('Free on the App Store'),H-56,42,'#ffd34d',6);
+ return c.toDataURL('image/jpeg',.86)}
+async function shareMoment(k){if(!shareOn()||shareBusy)return;shareBusy=true;A('init');
+ const best=fmt(S.best),n=S.st.novas;let h1,h2,text;
+ if(k==='nova'){h1='SUPERNOVA #'+fmt(n);h2=TR('I just went Supernova!');text=TR('I just went Supernova #'+n+' in RockNova: Asteroid Smash. Come smash some space rocks!')}
+ else{h1=TR('Stage '+best);h2=TR('Can you smash further?');text=TR('I reached stage '+best+' in RockNova: Asteroid Smash. Can you beat it?')}
+ try{const url=await shareCard(h1,h2),b64=url.split(',')[1],P=NP().RNShare;
+  if(P&&typeof P.share==='function'){await P.share({text,url:STORE_URL,image:b64});S.st.shares=(S.st.shares||0)+1;save();return}
+  if(navigator.share){let d={text,url:STORE_URL};try{const bl=await (await fetch(url)).blob(),f=new File([bl],'rocknova.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f]}catch(e){}
+   try{await navigator.share(d);S.st.shares=(S.st.shares||0)+1;save()}catch(e){}return}
+  try{await navigator.clipboard.writeText(text+' '+STORE_URL);toast('Link copied. Paste it to a friend!')}catch(e){toast(STORE_URL)}}
+ catch(e){}finally{shareBusy=false}}
 const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
 function renderStats(){const st=S.st,rows=[['Rocks smashed',fmt(S.smashed)],['Taps',fmt(st.taps)],['Crits',fmt(st.crits)],['Best combo',fmt(st.maxCombo)],['Bosses beaten',fmt(st.bosses)],['Comets caught',fmt(st.comets)],['Golden rocks',fmt(st.gold)],['TNT set off',fmt(st.tnt)],['Meteors blocked',fmt(st.haz)],['Supernovas',fmt(st.novas)],['UFOs shot down',fmt(st.ufo)],['Treasure rocks',fmt(st.chest)],['Storms called',fmt(st.storm)],['Best stage',fmt(S.best)],['Play time',hm(st.time)]];
  $('stats').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
 let armed=false,armT=0;
+$('shstats').addEventListener('click',()=>shareMoment('stage'));$('nsshare').addEventListener('click',()=>shareMoment('nova'));
 $('reset').addEventListener('click',()=>{if(!(TF||testMode()))return;if(!armed){armed=true;$('reset').textContent='Tap again to erase everything';clearTimeout(armT);armT=setTimeout(()=>{armed=false;$('reset').textContent='Reset all progress'},3000);return}
  const opt=S.opt;S=fresh();S.opt=opt;ensureQuests();armed=false;$('reset').textContent='Reset all progress';combo=0;fren=0;frenLeft=0;gemsF=[];shown=0;droneCd=[];prevDr=0;novaT=0;clearT=0;save('wipe');spawnStage();aDirty=true;qDirty=true;hint('Tap the asteroid to crack it');refresh()});
 
@@ -946,7 +976,7 @@ function curSkin(){const k=SKINS.find(x=>x.id===S.skin);return k&&k.hl&&skinOwne
 const IAP={objs:{},prices:{},ready:false,busy:false,
  P(){return NP().Purchases},
  avail(){return !!this.P()&&RC_KEY.indexOf('REPLACE')<0},
- async init(){if(!testMode()&&!this.avail())document.documentElement.classList.add('noiap');$('iapnote').hidden=this.avail()||!testMode();if(CG)$('iapnote').hidden=true;else if(TESTER)$('iapnote').innerHTML='<b style="color:var(--gold)">Tester version.</b> Purchases open in the App Store version. Videos here are 5-second stand-ins that still give the reward.';$('treset').hidden=this.avail()||!testMode()||TESTER;$('testtools').hidden=!testMode()||TESTER;if(!this.avail())return;try{await this.P().configure({apiKey:RC_KEY});const r=await this.P().getProducts({productIdentifiers:PRODUCTS.map(p=>p.id),type:'NON_SUBSCRIPTION'});for(const p of (r&&r.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}try{const r2=await this.P().getProducts({productIdentifiers:[PASS_ID],type:'SUBSCRIPTION'});for(const p of (r2&&r2.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}}catch(e){}this.ready=true;const c=await this.P().getCustomerInfo();this.apply(c&&c.customerInfo,true);storeDirty=true}catch(e){console.warn('store init',e)}},
+ async init(){if(!testMode()&&!this.avail())document.documentElement.classList.add('noiap');$('iapnote').hidden=this.avail()||!testMode();if(CG)$('iapnote').hidden=true;else if(TESTER)$('iapnote').innerHTML='<b style="color:var(--gold)">Web version.</b> Purchases and online backup are in the iPhone app. Videos here are 5-second stand-ins that still give the reward. <a class="plink" href="https://apps.apple.com/app/id6841028678" target="_blank" rel="noopener">Get it on the App Store</a>';$('treset').hidden=this.avail()||!testMode()||TESTER;$('testtools').hidden=!testMode()||TESTER;if(!this.avail())return;try{await this.P().configure({apiKey:RC_KEY});const r=await this.P().getProducts({productIdentifiers:PRODUCTS.map(p=>p.id),type:'NON_SUBSCRIPTION'});for(const p of (r&&r.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}try{const r2=await this.P().getProducts({productIdentifiers:[PASS_ID],type:'SUBSCRIPTION'});for(const p of (r2&&r2.products)||[]){this.objs[p.identifier]=p;this.prices[p.identifier]=p.priceString}}catch(e){}this.ready=true;const c=await this.P().getCustomerInfo();this.apply(c&&c.customerInfo,true);storeDirty=true}catch(e){console.warn('store init',e)}},
  apply(ci,quiet){if(!ci)return;const ex=ci.allExpirationDates&&ci.allExpirationDates[PASS_ID],wasP=passOn();if(ex){const t=Date.parse(ex);if(isFinite(t)){S.pass.until=t;storeDirty=true;save()}}if(!wasP&&passOn()&&!quiet)passWelcome();const ids=new Set([...(ci.allPurchasedProductIdentifiers||[]),...((ci.nonSubscriptionTransactions||[]).map(t=>t.productIdentifier))]);let n=0;for(const p of PRODUCTS)if(p.type==='once'&&ids.has(p.id)&&!S.iap[p.id]){grantP(p,quiet);n++}return n},
  async buy(p){if(CG)return;if(!this.avail()){if(TESTER){toast('Purchases open in the App Store version. Thanks for testing!');return}if(testMode())testBuy(p);else toast('The store is not set up yet');return}if(this.busy)return;const o=this.objs[p.id];if(!o){toast('The store is not available right now. Try again soon.');return}
   this.busy=true;busyOn(AND?'Opening Google Play...':'Opening the App Store...');try{const r=await this.P().purchaseStoreProduct({product:o});busyOff();if(p.type==='sub'){this.apply(r&&r.customerInfo,true);if(passOn())passWelcome()}else grantP(p)}catch(e){const c=e&&(e.userCancelled||String(e.code)==='1');if(!c)toastNow('Purchase did not go through. You were not charged.')}busyOff();this.busy=false},
