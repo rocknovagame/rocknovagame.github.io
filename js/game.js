@@ -333,7 +333,7 @@ const BGC=new Map(),bgKey=z=>z+'|'+W+'x'+H+'@'+dpr+LOOK;
 function makeBg(z){const k=bgKey(z);let o=BGC.get(k);if(!o){o=buildBg(z);BGC.set(k,o)}bgc=o.bgc;neb2=o.neb2;far=o.far.map(f=>Object.assign({},f));for(const key of [...BGC.keys()])if(key!==k&&key!==bgKey((z+1)%12))BGC.delete(key)}
 let preT=0;function preBg(z){const k=bgKey(z);if(BGC.has(k)||preT)return;preT=setTimeout(()=>{preT=0;if(BGC.has(bgKey(z)))return;const o=buildBg(z);BGC.set(bgKey(z),o);try{cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.01;cx.drawImage(o.bgc,0,0,1,1);cx.drawImage(o.neb2,0,0,1,1);cx.restore()}catch(e){}},400)}
 let hsCd=0;const hstop=v=>{if(hsCd>0&&v<.2)return;hs=Math.max(hs,v);hsCd=.8};
-let dprCap=2,layoutDirty=true,stageR=null,tabsH=0,pwLow=false,pwHeat=0,ecoD=false;
+let dprCap=2,layoutDirty=true,stageR=null,tabsH=0,pwLow=false,pwHeat=0,ecoD=false,ecoN=0;const ecoAt=[0,-1e9,-1e9];
 let LOOK='vivid';try{LOOK=localStorage.getItem('rn-look')||'vivid'}catch(e){}
 const mixC=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const satA=(c,k,l)=>{const m=(c[0]+c[1]+c[2])/3;return c.map(v=>Math.max(0,Math.min(255,Math.round((m+(v-m)*k)*l))))};
@@ -460,7 +460,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.8',BUILD='114';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.8',BUILD='115';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -790,7 +790,7 @@ const ACHM={a1:['rock',1],a2:['rock',2],a3:['rock',3],a4:['rock',4],a5:['flag',1
 const TIERC=[0,['#ffc48a','#b0612a','#6a3410'],['#ffffff','#ccaeb9','#5a6478'],['#fff3a0','#e0a20f','#8a5a0a'],['#ffd0fa','#ff6fe0','#6a1aa8']];
 function medalSvg(id,got){const [em,t]=ACHM[id]||['crit',1],c=TIERC[t],g=got?'':'filter:grayscale(1) brightness(.45)';return `<svg viewBox="0 0 40 44" style="${g}"><defs><linearGradient id="md-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><path d="M11 30 7 43l6-3 4 4 3-12Z" fill="${t===4?'#8a1aff':'#ff4f6a'}" stroke="#2c0e1e" stroke-width="1.4" stroke-linejoin="round"/><path d="M29 30l4 13-6-3-4 4-3-12Z" fill="${t===4?'#ff6fe0':'#3a6fd8'}" stroke="#2c0e1e" stroke-width="1.4" stroke-linejoin="round"/><circle cx="20" cy="19" r="17" fill="url(#md-${id})" stroke="#2c0e1e" stroke-width="2"/><circle cx="20" cy="19" r="13" fill="#3b1127" stroke="#2c0e1e" stroke-width="1.2"/><path d="M8 13a13 13 0 0 1 9-8.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>${t>=3?`<path d="M20 1.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4Z" fill="#fff6c0" stroke="#2c0e1e" stroke-width=".8"/>`:''}<svg x="8.5" y="7.5" width="23" height="23" viewBox="0 0 32 32">${ICONS[em]}</svg></svg>`}
 function renderAch(){const n=achN();$('achsum').textContent=`${n} of ${ACH.length} unlocked · each trophy adds 2% gems (now +${n*2}%)`;$('alist').innerHTML=ACH.map(([id,nm,ds])=>{const g=!!S.ach[id],t=(ACHM[id]||[0,1])[1];return `<div class="tr${g?' got t'+t:''}">${medalSvg(id,g)}<b>${nm}</b><small>${ds}</small></div>`}).join('')}
-function renderSet(){ttSync();{const n=$('bknote');if(n){const t=NP().RNCloud?'Your progress is saved to iCloud, so it comes back if you reinstall the game or switch iPhones. You can also copy a save code.':'Your progress is saved on this device. Copy a save code to keep it safe or move it to another device.';if(n.dataset.t!==t){n.dataset.t=t;n.textContent=t}}}$('ofl').checked=!!S.opt.flash;$('onot').checked=!!S.opt.notif;$('nrow').hidden=!NP().LocalNotifications;$('vm').value=S.opt.music;$('vs').value=S.opt.sfx;$('osh').checked=!!S.opt.shake;$('aimrow').hidden=!S.iap['rocknova.aim'];$('oaim').checked=S.opt.aim!==false;$('ohp').checked=!!S.opt.hap;document.querySelectorAll('#oq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.opt.q?'true':'false'));hzShow()}
+function renderSet(){ttSync();ecoNote();{const n=$('bknote');if(n){const t=NP().RNCloud?'Your progress is saved to iCloud, so it comes back if you reinstall the game or switch iPhones. You can also copy a save code.':'Your progress is saved on this device. Copy a save code to keep it safe or move it to another device.';if(n.dataset.t!==t){n.dataset.t=t;n.textContent=t}}}$('ofl').checked=!!S.opt.flash;$('onot').checked=!!S.opt.notif;$('nrow').hidden=!NP().LocalNotifications;$('vm').value=S.opt.music;$('vs').value=S.opt.sfx;$('osh').checked=!!S.opt.shake;$('aimrow').hidden=!S.iap['rocknova.aim'];$('oaim').checked=S.opt.aim!==false;$('ohp').checked=!!S.opt.hap;document.querySelectorAll('#oq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.opt.q?'true':'false'));hzShow()}
 const vol=()=>A('setVolumes',{music:S.opt.music/100,sfx:S.opt.sfx/100});
 $('vm').addEventListener('input',e=>{S.opt.music=+e.target.value;A('init');vol()});
 $('vs').addEventListener('input',e=>{S.opt.sfx=+e.target.value;A('init');vol()});
@@ -1405,8 +1405,14 @@ const IDLE_MS=6000;let lastIn=performance.now(),wasSlow=false;
 /* The phone tells the game (native RNPower plugin) when Low Power Mode / Battery Saver is on or when it is running hot
    (heat: 0 normal, 1 warm, 2 hot, 3 very hot). While either is true, the Auto settings ease off: Frame rate Auto = 30,
    Graphics Auto = lighter effects and 1.25x resolution. Fixed choices (30/60, High/Low) are left alone. Goes back by itself. */
-const eco=()=>pwLow||pwHeat>=2;
+function eco(){return pwLow||pwHeat>=2}
 function pwSet(d){if(!d||typeof d!=='object')return;pwLow=!!d.lowPower;pwHeat=+d.heat||0}
+/* Tell the player why the game looks different, so they don't think the game is slow: a toast when it starts (at most once every
+   5 minutes per reason) and a line under Settings > Frame rate while it lasts. Only when something really changes for them:
+   an Auto setting is in use, or it is an iPhone in Low Power Mode (iOS itself holds the game to 30 there). 1 = power saving, 2 = heat. */
+function ecoWhy(){return !eco()?0:((pwLow&&PLAT==='ios')||S.opt.fps==='auto'||S.opt.q==='auto')?(pwLow?1:2):0}
+function ecoMsg(w){return w===1?(AND?'Battery Saver is on: graphics are reduced to save battery':'Low Power Mode is on: graphics are reduced to save battery'):'Your phone is hot: graphics are reduced until it cools down'}
+function ecoNote(){const n=$('econote');if(!n)return;const w=ecoWhy();if(n.hidden!==!w)n.hidden=!w;if(w){const m=ecoMsg(w);if(n.dataset.m!==m){n.dataset.m=m;n.textContent=m}}}
 (function(){const P=NP().RNPower;if(!P||typeof P.status!=='function')return;const ask=()=>{try{const r=P.status();if(r&&r.then)r.then(pwSet).catch(()=>{})}catch(e){}};ask();try{const l=P.addListener('change',pwSet);if(l&&l.catch)l.catch(()=>{})}catch(e){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)ask()})})();
 let hzP=0,hzA=[],dispHz=60;const hzName=()=>{let b=120,bd=1e9;for(const v of[75,90,120,144,165,240]){const d=Math.abs(v-dispHz);if(d<bd){bd=d;b=v}}return String(b)};
 function hzShow(){const b=$('ofpsmax');if(!b)return;const on=dispHz>70;if(b.hidden===on)b.hidden=!on;if(on&&b.textContent!==hzName())b.textContent=hzName();const cur=S.opt.fps==='max'&&!on?'60':(S.opt.fps||'auto');document.querySelectorAll('#ofps button').forEach(x=>{const v=x.dataset.f===cur?'true':'false';if(x.getAttribute('aria-pressed')!==v)x.setAttribute('aria-pressed',v)})}
@@ -1653,6 +1659,7 @@ function coachTick(){
 function frame(now){requestAnimationFrame(frame);hzTick(now);const fo=S.opt.fps,lim=fo==='30'?28:fo==='60'?12:fo==='max'?0:(eco()||S.opt.q==='low'||(navOn&&navOpen)||(now-lastIn>IDLE_MS&&novaT<=0))?28:12;if(now-last<lim)return;const slow=lim>20,raw=Math.min(.05,Math.max(0,(now-last)/1000));if(slow===wasSlow)ft=ft*.95+Math.min(80,now-last)*(slow?.5:1)*.05;last=now;wasSlow=slow;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
  if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(eco())Q=.55;else if(ft>25)Q=.55;else if(ft<18)Q=1;
  {const e=eco()&&S.opt.q!=='high'&&S.opt.q!=='low';if(e!==ecoD){ecoD=e;size()}}
+ {const w=titleOn?ecoN:ecoWhy();if(w!==ecoN){ecoN=w;ecoNote();if(w&&now-ecoAt[w]>300000){ecoAt[w]=now;toast(ecoMsg(w))}}}
  {if(S.opt.q==='low'){if(dprCap!==1.25){dprCap=1.25;size()}}else if(S.opt.q==='high'){if(dprCap!==2){dprCap=2;size()}}else if(dprCap===2&&!titleOn){lagT=ft>30?lagT+raw:Math.max(0,lagT-raw*2);if(lagT>4){dprCap=1.25;size()}}}
  if(!S.opt.shake){shake=0;zoom=0}
  let dt=raw;if(hs>0){hs-=raw;dt=raw*.08}if(hsCd>0)hsCd-=raw;if(introTick())dt=0;
