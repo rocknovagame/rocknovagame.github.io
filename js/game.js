@@ -447,7 +447,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.6',BUILD='108';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.6',BUILD='109';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -1055,6 +1055,8 @@ const recentG=m=>Math.max(0,(S&&S.rate)||0)*m;
 const coreR=(b,f)=>S.st.novas>=1?Math.max(b,Math.round(vaultCap()*f)):b;
 /* paid Star Cores grow with the player's Core Vault after the first Supernova (listed amount x vault/25), so they stay worth buying */
 const pcN=n=>Math.round(n*(S.st.novas>=1?Math.max(1,vaultCap()/25):1)),cf=n=>n<1e4?Math.round(n).toLocaleString('en-US'):fmt(n),pname=p=>p.n?cf(pcN(p.n))+' Cores':p.name;
+/* paid gem hauls: never less than the old stage-based amount, and at least gk/5 minutes of the player's recent income (Starter 30 min ... Infinity 60 h) */
+const pkG=p=>Math.max(baseGem(Math.max(S.stage,10))*p.gk*(p.offer?offM():gemM()),recentG(p.gk/5));
 const chestR=()=>({g:Math.max(baseGem(Math.max(S.stage,10))*40*offM(),recentG(3)),c:S.st.novas>=1?coreR(2,.03):0});
 function adChest(){if(adBusy||S.ad.chest===dayKey())return;const R=chestR();
  const give=(g,c)=>{S.ad.chest=dayKey();S.gems+=g;S.total+=g;spawnGems(W/2,CY,1e-9,12);ringFx(W/2,CY,160,'#ffd84d',8);if(c){S.cores+=c;S.coresTotal+=c}A('fanfare');banner('DAILY CHEST!');toast('+'+fmt(g)+' gems'+(c?` and +${c} Star Cores`:''));storeDirty=true;aDirty=true;save()};
@@ -1105,7 +1107,7 @@ function passHud(){const k=passOn()?'p':'v';if(k===passK)return;passK=k;adHudK='
 const OFR_MS=48*3600e3;
 const offersLive=()=>PRODUCTS.filter(p=>p.offer&&S.offers[p.offer]&&!S.iap[p.id]&&S.offers[p.offer]+OFR_MS>Date.now());
 function offerStart(k){if(TESTER||S.offers[k]||S.tut<3||!(IAP.avail()||testMode()))return;const p=PRODUCTS.find(x=>x.offer===k);if(!p||S.iap[p.id])return;S.offers[k]=Date.now();save();storeDirty=true;setTimeout(()=>showOffer(p),1700)}
-function offerDesc(p){const g=baseGem(Math.max(S.stage,10))*p.gk*offM();return cf(pcN(p.cores))+' Star Cores, '+fmt(g)+' gems and '+(p.boostH===1?'1 hour':p.boostH+' hours')+' of ×2 gems'}
+function offerDesc(p){const g=pkG(p);return cf(pcN(p.cores))+' Star Cores, '+fmt(g)+' gems and '+(p.boostH===1?'1 hour':p.boostH+' hours')+' of ×2 gems'}
 function showOffer(p){if(busyTap()||novaT>0||!$('ns').hidden||!$('nc').hidden){setTimeout(()=>showOffer(p),1200);return}ofrOpen=true;$('ofrico').innerHTML=icoH(p.ic,'#ffd84d');$('ofrname').textContent=p.name;$('ofrdesc').textContent=offerDesc(p);$('ofrbuy').dataset.buy=p.id;$('ofrbuy').textContent=priceOf(p);$('ofrt').dataset.end=S.offers[p.offer]+OFR_MS;cdTick(true);$('ofr').hidden=false;A('fanfare')}
 $('ofrno').addEventListener('click',()=>{$('ofr').hidden=true;ofrOpen=false;toast('It stays in the Store until the timer runs out')});
 $('ofrbuy').addEventListener('click',()=>{A('init');IAP.buy(PRODUCTS.find(p=>p.id===$('ofrbuy').dataset.buy))});
@@ -1162,8 +1164,8 @@ $('evp').addEventListener('click',()=>{A('init');openPanel('quest')});
 
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='lbw'){A('init');nat('CapacitorGameConnect','showLeaderboard',{leaderboardID:'rocknova.weekly'})}});
 function grantP(p,quiet){if(!p)return;setTimeout(()=>save(true),0);if(p.type==='sub'){S.pass.until=Math.max(Date.now(),S.pass.until)+30*864e5;storeDirty=true;save();if(!quiet)passWelcome();return}if(p.type==='once'){if(S.iap[p.id])return;S.iap[p.id]=true}const gn=pcN(p.n||p.cores||0);if(p.n){S.cores+=gn;if(!S.cdmg[p.id]){S.cdmg[p.id]=1;S.coresTotal+=gn}}
- if(p.offer){S.cores+=gn;S.coresTotal+=gn;const g=baseGem(Math.max(S.stage,10))*p.gk*offM();S.gems+=g;S.total+=g;S.ad.gemUntil=Math.max(Date.now(),S.ad.gemUntil)+p.boostH*3600e3;adHudK='';$('ofr').hidden=true;ofrOpen=false}
- if(p.pack){S.cores+=gn;S.coresTotal+=gn;const g=baseGem(Math.max(S.stage,10))*p.gk*gemM();S.gems+=g;S.total+=g}if(p.grant)p.grant();const sk=SKINS.find(k=>k.pid===p.id);if(sk)S.skin=sk.id;
+ if(p.offer){S.cores+=gn;S.coresTotal+=gn;const g=pkG(p);S.gems+=g;S.total+=g;S.ad.gemUntil=Math.max(Date.now(),S.ad.gemUntil)+p.boostH*3600e3;adHudK='';$('ofr').hidden=true;ofrOpen=false}
+ if(p.pack){S.cores+=gn;S.coresTotal+=gn;const g=pkG(p);S.gems+=g;S.total+=g}if(p.grant)p.grant();const sk=SKINS.find(k=>k.pid===p.id);if(sk)S.skin=sk.id;
  storeDirty=true;aDirty=true;save();if(quiet)return;banner('THANK YOU!');flashA=.35;A('trophy');buzz(30);spawnGems(W/2,CY,1e-9,10);ringFx(W/2,CY,160,'#ffd84d',8);toast(p.n?`+${cf(gn)} Star Cores!`:p.offer?`${p.name}! +${cf(gn)} Star Cores and ${p.boostH}h of ×2 gems`:p.pack?`${p.name} unlocked! +${cf(gn)} Star Cores`:`${p.name} unlocked!`);if(p.pack&&p.pack<7)setTimeout(()=>toast('A new pack just appeared in the Store...'),400)}
 const icoH=(ic,c)=>`<span class="ico" style="--ic:${c}">${ic==='core'?'<svg viewBox="0 0 40 40"><use href="#core"/></svg>':`<svg viewBox="0 0 32 32">${ICONS[ic]}</svg>`}</span>`;
 const priceOf=p=>IAP.prices[p.id]||p.price;
@@ -1175,7 +1177,7 @@ const skinSvg=(k,pre)=>{const tier=Math.min(4,Math.floor(lv('pick')/6)),hl=k.hl|
 <rect x="34" y="14.5" width="12" height="12" rx="3" transform="rotate(37 40 20.5)" fill="#4d273b" stroke="#2c0e1e" stroke-width="2.4"/>${prem?`<path d="M40 15.5 44.5 20.5 40 25.5 35.5 20.5Z" fill="${gl}" stroke="#2c0e1e" stroke-width="1.4"/><path d="M40 15.5 44.5 20.5H35.5Z" fill="#fff" opacity=".6"/>`:`<circle cx="40" cy="20.5" r="2.4" fill="#f0c6d5"/>`}
 ${top?`<path d="M54 36l1.6 3.4 3.4 1.6-3.4 1.6L54 46l-1.6-3.4L49 41l3.4-1.6Z" fill="#fff"/><path d="M10 40l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" fill="${gl}"/><path d="M50 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" fill="${gl}"/>`:''}</g></svg>`};
 function renderStore(){if(CG)$('cgnote').hidden=false;const packs=PRODUCTS.filter(p=>p.pack),st=packs.find(p=>!S.iap[p.id]);renderOffers();renderFree();renderPass();renderVault();
- $('featured').innerHTML=!st?'':`<div class="feat pk${st.pack}" data-pid="${st.id}"><span class="ribbon">${st.pack===1?'One time':st.pack===7?'Final pack':'Pack '+st.pack}</span><svg class="big" viewBox="0 0 40 40"><use href="#core"/></svg><b>${st.name}</b><small>${cf(pcN(st.cores))} Star Cores, ${fmt(baseGem(Math.max(S.stage,10))*st.gk*gemM())} gems and the ${SKINS.find(k=>k.id===st.skin).name} pickaxe (${SKINS.find(k=>k.id===st.skin).bt})${st.pack<7?'. Buying it unlocks the next pack.':'. The final pack.'}</small>${buyBtn(st)}</div>`;
+ $('featured').innerHTML=!st?'':`<div class="feat pk${st.pack}" data-pid="${st.id}"><span class="ribbon">${st.pack===1?'One time':st.pack===7?'Final pack':'Pack '+st.pack}</span><svg class="big" viewBox="0 0 40 40"><use href="#core"/></svg><b>${st.name}</b><small>${cf(pcN(st.cores))} Star Cores, ${fmt(pkG(st))} gems and the ${SKINS.find(k=>k.id===st.skin).name} pickaxe (${SKINS.find(k=>k.id===st.skin).bt})${st.pack<7?'. Buying it unlocks the next pack.':'. The final pack.'}</small>${buyBtn(st)}</div>`;
  $('boosts').innerHTML=PRODUCTS.filter(p=>['rocknova.doubler','rocknova.cargo','rocknova.aim','rocknova.skins.all'].includes(p.id)).map(p=>`<div class="pr" data-pid="${p.id}"${p.wide?' style="grid-column:1/3"':''}>${icoH(p.ic,p.id==='rocknova.cargo'?'#c98a4a':p.id==='rocknova.doubler'?'#5ff2d6':p.id==='rocknova.aim'?'#7dff3a':'#ff9ac6')}<b>${p.name}</b><small>${p.desc}</small>${buyBtn(p)}</div>`).join('');
  $('corepacks').innerHTML=PRODUCTS.filter(p=>p.n).map(p=>`<div class="pr" data-pid="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${icoH('core','#ffd84d')}<b>${pname(p)}</b><small>${S.cdmg[p.id]?'Cores to spend on star perks':`+${fmt(pcN(p.n)*10)}% damage forever (first buy), cores to spend`}</small><button class="buy" data-buy="${p.id}">${priceOf(p)}</button></div>`).join('');
  const nextPk=(st&&st.pack)||6;$('skins').innerHTML=SKINS.filter(k=>(k.how==='pid'||k.how==='pass')&&(!k.pk||k.pk<=nextPk||skinOwned(k))).map(k=>{const own=skinOwned(k),on=S.skin===k.id||(!curSkin()&&k.id==='classic'),pp=k.pid&&PRODUCTS.find(p=>p.id===k.pid);return `<button class="sk${on?' on':''}${own?'':' lock'}" data-skin="${k.id}">${skinSvg(k)}<b>${k.name}</b><small class="skb">${k.bt}</small><small>${on?'Equipped':own?'Tap to equip':k.how==='pid'&&!k.pk?priceOf(pp):k.how==='pass'?'Nova Pass':k.txt}</small></button>`}).join('')}
@@ -1186,9 +1188,9 @@ $('p-shop').addEventListener('click',e=>{const ad=e.target.closest('[data-ad]');
 /* tap a Store card: popup showing what's inside */
 function prodInfo(p){if(!p)return;const R=[],sk=id=>SKINS.find(k=>k.id===id),skRow=k=>R.push([`<span class="pdsk">${skinSvg(k)}</span>`,k.name+' pickaxe',k.bt]);
  const coreRow=(n0,first)=>{const n=pcN(n0);R.push([icoH('core','#ffd84d'),cf(n)+' Star Cores',first?'+'+fmt(n*10)+'% damage forever, plus cores to spend on Star perks':'Cores to spend on Star perks'])};
- const gemRow=g=>R.push([icoH('greed','#5ff2d6'),fmt(g)+' gems','Grows as you reach higher stages']);
- if(p.pack){coreRow(p.cores,true);gemRow(baseGem(Math.max(S.stage,10))*p.gk*gemM());skRow(sk(p.skin));if(p.pack<7)R.push([icoH('start','#ff9ac6'),'Unlocks the next pack','A bigger pack appears in the Store'])}
- else if(p.offer){coreRow(p.cores,true);gemRow(baseGem(Math.max(S.stage,10))*p.gk*offM());R.push([icoH('surge','#ffb84d'),p.boostH===1?'1 hour of ×2 gems':p.boostH+' hours of ×2 gems','Every gem you earn counts double'])}
+ const gemRow=g=>R.push([icoH('greed','#5ff2d6'),fmt(g)+' gems','Grows the faster you earn']);
+ if(p.pack){coreRow(p.cores,true);gemRow(pkG(p));skRow(sk(p.skin));if(p.pack<7)R.push([icoH('start','#ff9ac6'),'Unlocks the next pack','A bigger pack appears in the Store'])}
+ else if(p.offer){coreRow(p.cores,true);gemRow(pkG(p));R.push([icoH('surge','#ffb84d'),p.boostH===1?'1 hour of ×2 gems':p.boostH+' hours of ×2 gems','Every gem you earn counts double'])}
  else if(p.n)coreRow(p.n,!S.cdmg[p.id]);
  else if(p.id==='rocknova.skins.all')['neon','lava','candy','galaxy'].forEach(id=>skRow(sk(id)));
  else if(p.type==='sub'){R.push([icoH('chest','#ffd84d'),'Every video reward instantly, no videos','Daily chest, Time warp, ×2 gems, boss time and more']);R.push([icoH('core','#ffd84d'),cf(pcN(5))+' Star Cores every day','Collect them in the Store']);R.push([icoH('cargo','#c98a4a'),'2× offline mining','Drones bring back twice as much']);skRow(sk('eclipse'))}
