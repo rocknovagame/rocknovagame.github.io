@@ -161,10 +161,10 @@ const PERKS=[
 ];
 const PDESC={start:'Begin every run further out, with the gems you would have earned',auto:'Hits a random rock for you',timer:'More time to beat bosses',luck:'More comets and golden rocks',mega:'Some crits hit three times harder',cargo:'Drones mine longer while you are away',yield:'More Star Cores from every Supernova',rush:'Longer Nova Rush (×5 damage) after each Supernova',qc:'Abilities recharge faster',power:'More damage. No max level'};
 const pmax=u=>u.max+(u.mx2&&nm(3)?u.mx2:0)+(u.max<999?2*((nm(13)?1:0)+(nm(45)?1:0)+(nm(3000)?1:0)):0);
-const OC_AT=[2,4,6,8,10,13,16,20,25,30,40,50,60,75,90,125,175,250,400,750,1500,4000];const OC_DR=12;/* tiers 1-12 also add +5 drone slots (max 80) */const ocN=()=>OC_AT.filter(n=>nm(n)).length;
+const OC_AT=[2,4,6,8,10,13,16,20,25,30,40,50,60,75,90,125,175,250,400,750,1500,4000];const DR_AT=[2,6,10,16,25,40,60,90,125,175,250,400];/* Overclock tiers that also add +5 drone slots (max 80) */const drN=()=>DR_AT.filter(n=>nm(n)).length;const ocN=()=>OC_AT.filter(n=>nm(n)).length;
 const nextOC=()=>OC_AT.find(n=>S.st.novas<n);
 const UHC={crit:24,lucky:29,chain:18};/* past these levels the effect is already at its ceiling */
-const umax=u=>{if(u.max>=999)return u.max;const n=ocN();const m=u.id==='drone'?u.max+5*Math.min(n,OC_DR):u.max+5*n;return UHC[u.id]?Math.min(UHC[u.id],m):m};
+const umax=u=>{if(u.max>=999)return u.max;const n=ocN();const m=u.id==='drone'?u.max+5*drN():u.max+5*n;return UHC[u.id]?Math.min(UHC[u.id],m):m};
 const rushDur=L=>Math.round((60+15*L)*(nm(30)?2:1)*(1+(RV.rush||0)));
 const NOVA_MS=[
  {n:1,ic:'drone',c:'#7fe3ff',t:'Starting fleet',d:'Every run starts with 3 laser drones'},
@@ -202,7 +202,7 @@ const NOVA_MS=[
  {n:5000,ic:'pick',sk:'eternity',c:'#ffffff',t:'Eternity pickaxe',d:'Color-shifting skin that reacts to your hits: 3× damage, 3× gems, +10% crit, +3s frenzy'}
 ];
 {const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII'],C=['#ff8a4a','#ff6a3a','#ff3d9a','#b48bff'];
- OC_AT.forEach((n,k)=>NOVA_MS.push({n,ic:'overclock',c:C[k%4],t:'Overclock '+R[k],d:k===0?'+5 drone slots (max 25) and +5 max level on every capped upgrade':k<OC_DR?'+5 more drone slots (max '+(25+5*k)+') and +5 more max levels':'+5 more max levels on every capped upgrade'}));
+ OC_AT.forEach((n,k)=>NOVA_MS.push({n,ic:'overclock',c:C[k%4],t:'Overclock '+R[k],d:k===0?'+5 drone slots (max 25) and +5 max level on every capped upgrade':DR_AT.includes(n)?'+5 more drone slots (max '+(20+5*(DR_AT.indexOf(n)+1))+') and +5 more max levels':'+5 more max levels on every capped upgrade'}));
  NOVA_MS.sort((a,b)=>a.n-b.n)};
 const ACH=[
  ['a1','First Crack','Smash a rock',()=>S.smashed>=1],['a2','Rock Breaker','Smash 100 rocks',()=>S.smashed>=100],['a3','Demolition Crew','Smash 1,000 rocks',()=>S.smashed>=1000],['a4','Planet Cracker','Smash 10,000 rocks',()=>S.smashed>=1e4],
@@ -442,7 +442,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.6',BUILD='99';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.6',BUILD='100';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
