@@ -333,12 +333,12 @@ const BGC=new Map(),bgKey=z=>z+'|'+W+'x'+H+'@'+dpr+LOOK;
 function makeBg(z){const k=bgKey(z);let o=BGC.get(k);if(!o){o=buildBg(z);BGC.set(k,o)}bgc=o.bgc;neb2=o.neb2;far=o.far.map(f=>Object.assign({},f));for(const key of [...BGC.keys()])if(key!==k&&key!==bgKey((z+1)%12))BGC.delete(key)}
 let preT=0;function preBg(z){const k=bgKey(z);if(BGC.has(k)||preT)return;preT=setTimeout(()=>{preT=0;if(BGC.has(bgKey(z)))return;const o=buildBg(z);BGC.set(bgKey(z),o);try{cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.01;cx.drawImage(o.bgc,0,0,1,1);cx.drawImage(o.neb2,0,0,1,1);cx.restore()}catch(e){}},400)}
 let hsCd=0;const hstop=v=>{if(hsCd>0&&v<.2)return;hs=Math.max(hs,v);hsCd=.8};
-let dprCap=2,layoutDirty=true,stageR=null,tabsH=0;
+let dprCap=2,layoutDirty=true,stageR=null,tabsH=0,pwLow=false,pwHeat=0,ecoD=false;
 let LOOK='vivid';try{LOOK=localStorage.getItem('rn-look')||'vivid'}catch(e){}
 const mixC=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const satA=(c,k,l)=>{const m=(c[0]+c[1]+c[2])/3;return c.map(v=>Math.max(0,Math.min(255,Math.round((m+(v-m)*k)*l))))};
 const BOOST={};function tyL(t){if(LOOK==='classic')return t;const k=LOOK+t.n;if(BOOST[k])return BOOST[k];const S=LOOK==='sunset'?1.75:1.55,L=LOOK==='sunset'?1.12:1.08;return BOOST[k]=Object.assign({},t,{base:satA(t.base,S,L),rim:satA(t.rim,1.3,1.1)})}
-function size(){layoutDirty=true;const b=stage.getBoundingClientRect();dpr=Math.min(dprCap,window.devicePixelRatio||1);W=Math.max(200,b.width);H=Math.max(200,b.height);cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+function size(){layoutDirty=true;const b=stage.getBoundingClientRect();dpr=Math.min(ecoD?Math.min(dprCap,1.25):dprCap,window.devicePixelRatio||1);W=Math.max(200,b.width);H=Math.max(200,b.height);cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
  vig=null;{const ve=$('vigl');if(ve)ve.style.background='radial-gradient(circle '+(Math.max(W,H)*.75)+'px at 50% 50%,rgba(0,0,0,0) '+(Math.min(W,H)*.35)+'px,rgba(0,0,0,'+(LOOK==='classic'?.6:LOOK==='vivid'?.32:.22)+') '+(Math.max(W,H)*.75)+'px)'}let g,rg;
  fedge=mkc(W,H);g=fedge.getContext('2d');rg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);rg.addColorStop(0,'rgba(255,79,154,0)');rg.addColorStop(1,'rgba(255,79,154,.55)');g.fillStyle=rg;g.fillRect(0,0,W,H);
  twk=Array.from({length:24},()=>({x:Math.random()*W,y:Math.random()*H,p:Math.random()*6,s:5+Math.random()*9}));
@@ -442,12 +442,25 @@ const glowP=(x,y,vx,vy,s,c,life)=>parts.push({k:'gl',x,y,vx,vy,s,c,t:0,life,a:.9
 const twinkle=(x,y,s)=>parts.push({k:'twk',x,y,s,t:0,life:.5});
 const TR=x=>window.RN_T?window.RN_T(x):x;
 function float(x,y,txt,c,s,cr){floats.push({x:x+(Math.random()-.5)*20,y,txt:TR(txt),c,s,t:0,cr})}
+/* Floating numbers: drawn as text only while they pop (first ~0.12s, size changes). After that each one is drawn once into a
+   small picture (outline in the top half, fill in the bottom half, so fading looks the same as text) and that picture is moved.
+   Same text+colour+size share one picture. At most FS_MAX pictures exist; if none is free the number is drawn as text. */
+const FSC=new Map(),FS_MAX=48,FFONT="px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif";let fsFont=false;
+function fSpr(f){const K=(f.k||(f.k=f.txt+'|'+f.c+'|'+f.s))+'|'+dpr;let sp=FSC.get(K);if(sp){sp.last=fc;return sp}
+ if(!fsFont){try{fsFont=!document.fonts||document.fonts.check("20px 'Lilita One'")}catch(e){fsFont=true}if(!fsFont)return null}
+ let cv=null;if(FSC.size<FS_MAX)cv=document.createElement('canvas');else for(const [k,v] of FSC)if(v.last<fc-1){FSC.delete(k);cv=v.cv;break}
+ if(!cv)return null;
+ const g=cv.getContext('2d'),fs=f.s,lw=fs>30?7:5,font=fs+FFONT;g.font=font;const m=g.measureText(f.txt),pad=lw/2+2,asc=(m.actualBoundingBoxAscent||fs*.8)+pad,des=(m.actualBoundingBoxDescent||fs*.25)+pad;
+ const pw=Math.max(2,Math.ceil((m.width+pad*2+fs*.2)*dpr)),ph=Math.max(2,Math.ceil((asc+des)*dpr));cv.width=pw;cv.height=ph*2;
+ const bx=pw/dpr/2,by=asc;g.setTransform(dpr,0,0,dpr,0,0);g.font=font;g.textAlign='center';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='#05060c';g.strokeText(f.txt,bx,by);
+ const y2=ph/dpr+by,gr=g.createLinearGradient(0,y2-fs*.8,0,y2);gr.addColorStop(0,'#ffffff');gr.addColorStop(.55,f.c);gr.addColorStop(1,f.c);g.fillStyle=gr;g.fillText(f.txt,bx,y2);
+ sp={cv,pw,ph,w:pw/dpr,h:ph/dpr,bx,by,last:fc};FSC.set(K,sp);return sp}
 const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(c)))};
 /* banners play one at a time (about 0.85s each) and wait for the boss WARNING strip; a long backlog keeps only the newest 2 */
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.8',BUILD='113';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.8',BUILD='114';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -732,7 +745,7 @@ function draw(t){
  for(const g of gemsF)drawGem(g,t);
  drawJack(t);drawReel(t);
  if(comet){const c=comet;const cg=cx.createRadialGradient(c.x-5,c.y-5,2,c.x,c.y,15);cg.addColorStop(0,'#ffffff');cg.addColorStop(.4,'#ffe27a');cg.addColorStop(1,'#ff9a1f');cx.fillStyle=cg;cx.strokeStyle='#05060c';cx.lineWidth=3;cx.beginPath();cx.arc(c.x,c.y,15,0,7);cx.fill();cx.stroke()}
- cx.textAlign='center';cx.lineJoin='round';for(const f of floats){const k=Math.max(0,f.t)/.85,sc=1+.6*Math.max(0,1-k*7),fs=f.s*sc;cx.globalAlpha=1-k*k;cx.font=`${fs}px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif`;cx.lineWidth=fs>30?7:5;cx.strokeStyle='#05060c';const y=f.y-k*55;cx.strokeText(f.txt,f.x,y);const gr=cx.createLinearGradient(0,y-fs*.8,0,y);gr.addColorStop(0,'#ffffff');gr.addColorStop(.55,f.c);gr.addColorStop(1,f.c);cx.fillStyle=gr;cx.fillText(f.txt,f.x,y)}cx.globalAlpha=1;
+ cx.textAlign='center';cx.lineJoin='round';for(const f of floats){const k=Math.max(0,f.t)/.85,sc=1+.6*Math.max(0,1-k*7),fs=f.s*sc,y=f.y-k*55;cx.globalAlpha=1-k*k;if(sc===1&&!window.__fsOff){const sp=fSpr(f);if(sp){const dx=Math.round((f.x-sp.bx)*dpr)/dpr,dy=Math.round((y-sp.by)*dpr)/dpr;cx.drawImage(sp.cv,0,0,sp.pw,sp.ph,dx,dy,sp.w,sp.h);cx.drawImage(sp.cv,0,sp.ph,sp.pw,sp.ph,dx,dy,sp.w,sp.h);continue}}cx.font=fs+FFONT;cx.lineWidth=fs>30?7:5;cx.strokeStyle='#05060c';cx.strokeText(f.txt,f.x,y);const gr=cx.createLinearGradient(0,y-fs*.8,0,y);gr.addColorStop(0,'#ffffff');gr.addColorStop(.55,f.c);gr.addColorStop(1,f.c);cx.fillStyle=gr;cx.fillText(f.txt,f.x,y)}cx.globalAlpha=1;
  cx.restore();
  if(vig)cx.drawImage(vig,0,0,W,H);
  if(scr.length){cx.lineCap='round';cx.lineJoin='round';for(const s of scr){const a=Math.min(1,(2.2-s.t)/.8);for(const l of s.L){cx.beginPath();l.forEach(([x,y],j)=>j?cx.lineTo(x,y):cx.moveTo(x,y));cx.globalAlpha=a*.7;cx.strokeStyle='#000000';cx.lineWidth=3.5;cx.stroke();cx.globalAlpha=a*.9;cx.strokeStyle='#ffffff';cx.lineWidth=1.2;cx.stroke()}cx.globalAlpha=a*.5;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(s.x,s.y,7,0,7);cx.fill()}cx.globalAlpha=1}
@@ -1389,6 +1402,12 @@ setInterval(()=>save(),5000);addEventListener('pagehide',()=>save('hard'));
 let last=performance.now(),lastUI=0;
 /* frame pacing (Settings > Frame rate). Auto: 60 while playing, 30 when nobody has touched the screen for 6s, a menu covers the play area or Graphics is Low; the Supernova animation always runs at 60. 30 and 60 are fixed caps; max = the screen's own rate (only offered on screens faster than 60Hz) */
 const IDLE_MS=6000;let lastIn=performance.now(),wasSlow=false;
+/* The phone tells the game (native RNPower plugin) when Low Power Mode / Battery Saver is on or when it is running hot
+   (heat: 0 normal, 1 warm, 2 hot, 3 very hot). While either is true, the Auto settings ease off: Frame rate Auto = 30,
+   Graphics Auto = lighter effects and 1.25x resolution. Fixed choices (30/60, High/Low) are left alone. Goes back by itself. */
+const eco=()=>pwLow||pwHeat>=2;
+function pwSet(d){if(!d||typeof d!=='object')return;pwLow=!!d.lowPower;pwHeat=+d.heat||0}
+(function(){const P=NP().RNPower;if(!P||typeof P.status!=='function')return;const ask=()=>{try{const r=P.status();if(r&&r.then)r.then(pwSet).catch(()=>{})}catch(e){}};ask();try{const l=P.addListener('change',pwSet);if(l&&l.catch)l.catch(()=>{})}catch(e){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)ask()})})();
 let hzP=0,hzA=[],dispHz=60;const hzName=()=>{let b=120,bd=1e9;for(const v of[75,90,120,144,165,240]){const d=Math.abs(v-dispHz);if(d<bd){bd=d;b=v}}return String(b)};
 function hzShow(){const b=$('ofpsmax');if(!b)return;const on=dispHz>70;if(b.hidden===on)b.hidden=!on;if(on&&b.textContent!==hzName())b.textContent=hzName();const cur=S.opt.fps==='max'&&!on?'60':(S.opt.fps||'auto');document.querySelectorAll('#ofps button').forEach(x=>{const v=x.dataset.f===cur?'true':'false';if(x.getAttribute('aria-pressed')!==v)x.setAttribute('aria-pressed',v)})}
 function hzTick(now){const d=now-hzP;hzP=now;if(d>2&&d<50)hzA.push(d);if(hzA.length>=90){hzA.sort((a,b)=>a-b);const h=1000/hzA[45];hzA=[];if(h>dispHz+8){dispHz=h;hzShow()}}}
@@ -1631,8 +1650,9 @@ function coachTick(){
  {let th=false;if(!hold){const L=bx-sr.left,Tp=by-sr.top,R=L+cBW,B=Tp+cBH,ov=o=>o&&o.x+o.r>L&&o.x-o.r<R&&o.y+o.r>Tp&&o.y-o.r<B;for(const q of pieces)if(ov(q)){th=true;break}if(!th)th=ov(jack)||ov(comet&&{x:comet.x,y:comet.y,r:26})||ov(ufo&&{x:ufo.x,y:ufo.y,r:40})}
   if(th!==cThru){cThru=th;cBub.classList.toggle('thru',th)}}
  if(nw||Math.abs(bx-cBX)>.5||Math.abs(by-cBY)>.5){cBX=bx;cBY=by;cBub.style.left=bx.toFixed(1)+'px';cBub.style.top=by.toFixed(1)+'px'}}
-function frame(now){requestAnimationFrame(frame);hzTick(now);const fo=S.opt.fps,lim=fo==='30'?28:fo==='60'?12:fo==='max'?0:(S.opt.q==='low'||(navOn&&navOpen)||(now-lastIn>IDLE_MS&&novaT<=0))?28:12;if(now-last<lim)return;const slow=lim>20,raw=Math.min(.05,Math.max(0,(now-last)/1000));if(slow===wasSlow)ft=ft*.95+Math.min(80,now-last)*(slow?.5:1)*.05;last=now;wasSlow=slow;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
- if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(ft>25)Q=.55;else if(ft<18)Q=1;
+function frame(now){requestAnimationFrame(frame);hzTick(now);const fo=S.opt.fps,lim=fo==='30'?28:fo==='60'?12:fo==='max'?0:(eco()||S.opt.q==='low'||(navOn&&navOpen)||(now-lastIn>IDLE_MS&&novaT<=0))?28:12;if(now-last<lim)return;const slow=lim>20,raw=Math.min(.05,Math.max(0,(now-last)/1000));if(slow===wasSlow)ft=ft*.95+Math.min(80,now-last)*(slow?.5:1)*.05;last=now;wasSlow=slow;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
+ if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(eco())Q=.55;else if(ft>25)Q=.55;else if(ft<18)Q=1;
+ {const e=eco()&&S.opt.q!=='high'&&S.opt.q!=='low';if(e!==ecoD){ecoD=e;size()}}
  {if(S.opt.q==='low'){if(dprCap!==1.25){dprCap=1.25;size()}}else if(S.opt.q==='high'){if(dprCap!==2){dprCap=2;size()}}else if(dprCap===2&&!titleOn){lagT=ft>30?lagT+raw:Math.max(0,lagT-raw*2);if(lagT>4){dprCap=1.25;size()}}}
  if(!S.opt.shake){shake=0;zoom=0}
  let dt=raw;if(hs>0){hs-=raw;dt=raw*.08}if(hsCd>0)hsCd-=raw;if(introTick())dt=0;
