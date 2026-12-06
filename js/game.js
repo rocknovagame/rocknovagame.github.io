@@ -149,16 +149,16 @@ const UPS=[
  {id:'hole',name:'Black hole',c:'#7a3dff',un:24,base:1.5e5,grow:3,max:20,eff:L=>L?'every '+holeT(L)+'s · ×'+r1(1+.3*L)+' dmg':'off'}
 ];
 const PERKS=[
- {id:'start',name:'Head start',c:'#8fb8ff',max:6,mx2:4,cost:L=>Math.round(10*Math.pow(1.9,L)),eff:L=>'stage '+(1+5*L)+(L?' + gems':'')},
- {id:'ptap',name:'Power taps',c:'#ffd84d',max:8,mx2:4,cost:L=>Math.round(8*Math.pow(1.8,L)),eff:L=>'+'+L*15+'% tap'},
- {id:'timer',name:'Boss timer',c:'#fff2e8',max:6,mx2:4,cost:L=>Math.round(5*Math.pow(1.7,L)),eff:L=>'+'+L*5+'s'},
- {id:'luck',name:'Lucky stars',c:'#7dff3a',max:5,mx2:3,cost:L=>Math.round(8*Math.pow(1.9,L)),eff:L=>'+'+L*20+'% luck'},
- {id:'mega',name:'Mega crits',c:'#ff4f9a',max:6,mx2:4,cost:L=>Math.round(12*Math.pow(1.8,L)),eff:L=>L*5+'% ×3'},
- {id:'cargo',name:'Cargo hold',c:'#c98a4a',max:6,mx2:2,cost:L=>Math.round(5*Math.pow(1.7,L)),eff:L=>(8+L*4)+'h offline'},
- {id:'yield',name:'Core magnet',c:'#ffd84d',max:10,mx2:5,cost:L=>Math.round(20*Math.pow(2.0,L)),eff:L=>'+'+L*10+'% cores'},
- {id:'rush',name:'Nova rush',c:'#ff6fe0',max:6,mx2:4,cost:L=>Math.round(10*Math.pow(1.8,L)),eff:L=>rushDur(L)+'s rush'},
+ {id:'start',name:'Head start',c:'#8fb8ff',max:6,mx2:4,cost:L=>Math.round(10*Math.pow(2.1,L)),eff:L=>'stage '+(1+5*L)+(L?' + gems':'')},
+ {id:'ptap',name:'Power taps',c:'#ffd84d',max:8,mx2:4,cost:L=>Math.round(8*Math.pow(2,L)),eff:L=>'+'+L*15+'% tap'},
+ {id:'timer',name:'Boss timer',c:'#fff2e8',max:6,mx2:4,cost:L=>Math.round(5*Math.pow(1.9,L)),eff:L=>'+'+L*5+'s'},
+ {id:'luck',name:'Lucky stars',c:'#7dff3a',max:5,mx2:3,cost:L=>Math.round(8*Math.pow(2.1,L)),eff:L=>'+'+L*20+'% luck'},
+ {id:'mega',name:'Mega crits',c:'#ff4f9a',max:6,mx2:4,cost:L=>Math.round(12*Math.pow(2,L)),eff:L=>L*5+'% ×3'},
+ {id:'cargo',name:'Cargo hold',c:'#c98a4a',max:6,mx2:2,cost:L=>Math.round(5*Math.pow(1.9,L)),eff:L=>(8+L*4)+'h offline'},
+ {id:'yield',name:'Core magnet',c:'#ffd84d',max:10,mx2:5,cost:L=>Math.round(20*Math.pow(2.1,L)),eff:L=>'+'+L*10+'% cores'},
+ {id:'rush',name:'Nova rush',c:'#ff6fe0',max:6,mx2:4,cost:L=>Math.round(10*Math.pow(2,L)),eff:L=>rushDur(L)+'s rush'},
  {id:'power',name:'Star power',c:'#ff8a4a',max:999,cost:L=>Math.round(50*Math.pow(1.25,L)),eff:L=>'+'+L*10+'% damage'},
- {id:'qc',name:'Quick charge',c:'#8fe9ff',max:5,mx2:3,cost:L=>Math.round(15*Math.pow(1.9,L)),eff:L=>'-'+L*8+'% cooldowns'}
+ {id:'qc',name:'Quick charge',c:'#8fe9ff',max:5,mx2:3,cost:L=>Math.round(15*Math.pow(2.1,L)),eff:L=>'-'+L*8+'% cooldowns'}
 ];
 const PDESC={start:'Begin every run further out, with the gems you would have earned',auto:'Hits a random rock for you',timer:'More time to beat bosses',luck:'More comets and golden rocks',mega:'Some crits hit three times harder',cargo:'Drones mine longer while you are away',yield:'More Star Cores from every Supernova',rush:'Longer Nova Rush (×5 damage) after each Supernova',qc:'Abilities recharge faster',power:'More damage. No max level'};
 const pmax=u=>u.max+(u.mx2&&nm(3)?u.mx2:0)+(u.max<999?2*((nm(13)?1:0)+(nm(45)?1:0)+(nm(3000)?1:0)):0);
@@ -263,7 +263,8 @@ function giveHS(a,b){const g=hsGems(a,b);if(g>0&&isFinite(g)){S.gems+=g;S.total+
 const NOVA_AT=100,nm=n=>S.st.novas>=n;
 /* Supernova gate: stage 100 for the first, +10 stages per Supernova after, capped at 500 */
 const novaAt=()=>Math.min(500,NOVA_AT+10*S.st.novas);
-const coresFor=rb=>rb<NOVA_AT?0:20*Math.pow((rb-80)/20,2.5);
+/* cores: same curve up to stage 200, slower growth after (x^1.5) so pushing far doesn't explode */
+const coresFor=rb=>{if(rb<NOVA_AT)return 0;const x=(rb-80)/20;return x<=6?20*Math.pow(x,2.5):20*Math.pow(6,2.5)*Math.pow(x/6,1.5)};
 const coreYM=()=>(1+.1*pk('yield'))*(1+(RV.core||0))*(nm(2000)?4:nm(200)?3:nm(25)?2:1);
 const gainAt=rb=>rb<novaAt()?0:Math.max(0,Math.floor((coresFor(rb)-coresFor(startStage()))*coreYM()));
 const nextCore=()=>{const g=gainAt(S.runBest);let nx=Math.max(novaAt(),S.runBest+1);while(gainAt(nx)<=g&&nx<S.runBest+400)nx++;return nx};
@@ -443,7 +444,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.6',BUILD='103';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.6',BUILD='104';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
