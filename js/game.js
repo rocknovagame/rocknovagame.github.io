@@ -124,13 +124,13 @@ function fmt(n){if(typeof n!=='number'||Number.isNaN(n))return '?';if(!isFinite(
  return r.toFixed(r<10?2:r<100?1:0)+sfx(i-1)}
 const msN=L=>(L>=10?1:0)+(L>=25?1:0)+Math.max(0,Math.floor((L-25)/25));
 const nextMs=L=>L<10?10:L<25?25:(Math.floor(L/25)+1)*25;
-const tapD=L=>(1+L)*Math.pow(1.18,L)*Math.pow(2,msN(L));
+const tapD=L=>(1+L)*Math.pow(1.18,L)*Math.pow(2,msN(L))*(nm(9)?1.25:1);
 const critC=L=>Math.min(L>15?.75:.5,.05+.03*L);
-const critM=L=>5+L;
-const droneD=L=>10*Math.pow(1.5,L)*Math.pow(2,msN(L));
+const critM=L=>(5+L)*(nm(35)?1.5:1);
+const droneD=L=>10*Math.pow(1.5,L)*Math.pow(2,msN(L))*(nm(6)?1.5:1)*(nm(22)?2:1);
 const bombN=L=>Math.max(L>10?3:6,26-2*L);
-const frenDur=L=>6+L;
-const luckyC=L=>Math.min(.6,.02+.02*L),chainC=L=>Math.min(L>12?.95:.8,.1+.06*L),chainN=L=>2+Math.floor(L/3),comboCap=L=>100+50*L,shockP=L=>.15+.05*L,orbitT=L=>Math.max(L>10?4:8,30-2*L),holeT=L=>Math.max(L>10?10:20,50-3*L);
+const frenDur=L=>6+L+(nm(14)?2:0);
+const luckyC=L=>Math.min(.6,.02+.02*L),chainC=L=>Math.min(L>12?.95:.8,.1+.06*L),chainN=L=>Math.min(8,2+Math.floor(L/3)),comboCap=L=>100+50*L,shockP=L=>.15+.05*L,orbitT=L=>Math.max(L>10?4:8,30-2*L),holeT=L=>Math.max(L>10?10:20,50-3*L);
 const UPS=[
  {id:'pick',name:'Pickaxe',c:'#f0c6d5',base:25,grow:1.5,max:999,eff:L=>fmtL(Math.log10(tapD(L))+novaML())+' dmg'},
  {id:'crit',name:'Crit chance',c:'#ffd84d',base:40,grow:1.9,max:15,eff:L=>Math.round(critC(L)*100)+'%'},
@@ -160,10 +160,11 @@ const PERKS=[
  {id:'qc',name:'Quick charge',c:'#8fe9ff',max:5,mx2:3,cost:L=>Math.round(15*Math.pow(1.9,L)),eff:L=>'-'+L*8+'% cooldowns'}
 ];
 const PDESC={start:'Begin every run further out, with the gems you would have earned',auto:'Hits a random rock for you',timer:'More time to beat bosses',luck:'More comets and golden rocks',mega:'Some crits hit three times harder',cargo:'Drones mine longer while you are away',yield:'More Star Cores from every Supernova',rush:'Longer Nova Rush (×5 damage) after each Supernova',qc:'Abilities recharge faster',power:'More damage. No max level'};
-const pmax=u=>u.max+(u.mx2&&nm(3)?u.mx2:0);
-const ocN=()=>(nm(10)?1:0)+(nm(20)?1:0)+(nm(40)?1:0)+(nm(50)?1:0);
-const nextOC=()=>[10,20,40,50].find(n=>S.st.novas<n);
-const umax=u=>u.max>=999?u.max:u.max+(u.id==='drone'?10:5)*ocN();
+const pmax=u=>u.max+(u.mx2&&nm(3)?u.mx2:0)+(u.max<999?2*((nm(13)?1:0)+(nm(45)?1:0)+(nm(3000)?1:0)):0);
+const OC_AT=[10,20,40,50,60,90,125,175,250,400,1500,4000];const ocN=()=>OC_AT.filter(n=>nm(n)).length;
+const nextOC=()=>OC_AT.find(n=>S.st.novas<n);
+const UHC={crit:24,lucky:29,chain:18};/* past these levels the effect is already at its ceiling */
+const umax=u=>{if(u.max>=999)return u.max;const n=ocN();const m=u.id==='drone'?u.max+10*Math.min(n,4)+5*Math.min(Math.max(n-4,0),4):u.max+5*n;return UHC[u.id]?Math.min(UHC[u.id],m):m};
 const rushDur=L=>Math.round((60+15*L)*(nm(30)?2:1)*(1+(RV.rush||0)));
 const NOVA_MS=[
  {n:1,ic:'drone',c:'#7fe3ff',t:'Starting fleet',d:'Every run starts with 3 laser drones'},
@@ -172,24 +173,44 @@ const NOVA_MS=[
  {n:3,ic:'rocket',c:'#ff7a1f',t:'Hangar II',d:'A second expedition ship'},
  {n:4,ic:'pick',sk:'pulsar',c:'#7ad8ff',t:'Pulsar pickaxe',d:'New skin: +50% tap damage, +25% gems'},
  {n:5,ic:'fleet',c:'#5ff2d6',t:'Big fleet',d:'Every run starts with 8 drones and Pickaxe Lv 10'},
+ {n:6,ic:'dpow',c:'#5ff2d6',t:'Drone uplink',d:'+50% drone damage, forever'},
  {n:7,ic:'nb',c:'#ff6fe0',t:'Nova Bomb',d:'New ability: blasts every rock on screen'},
  {n:8,ic:'rocket',c:'#ff4f6a',t:'Hangar III',d:'A third expedition ship'},
+ {n:9,ic:'pick',c:'#f0c6d5',t:'Sharp edges',d:'+25% tap damage, forever'},
  {n:10,ic:'overclock',c:'#ff8a4a',t:'Overclock I',d:'+10 drone slots (max 30) and +5 max level on every capped upgrade'},
+ {n:11,ic:'lucky',c:'#7dff3a',t:'Lucky streak',d:'+25% more comets and golden rocks'},
  {n:12,ic:'golden',c:'#ffd84d',t:'Golden age',d:'2× gems, forever'},
+ {n:13,ic:'perk2',c:'#b48bff',t:'Star perks III',d:'+2 max levels on every star perk'},
+ {n:14,ic:'fren',c:'#ff9ac6',t:'Long frenzy',d:'+2s frenzy, forever'},
  {n:15,ic:'pick',sk:'quasar',c:'#ff9af0',t:'Quasar pickaxe',d:'New skin: 2× all damage, +50% gems'},
+ {n:17,ic:'rocket',c:'#7fe3ff',t:'Hangar IV',d:'A fourth expedition ship'},
+ {n:18,ic:'greed',c:'#8ffbe6',t:'Gem rain II',d:'+50% gems, forever'},
  {n:20,ic:'overclock',c:'#ff6a3a',t:'Overclock II',d:'+10 more drone slots (max 40) and +5 more max levels'},
+ {n:22,ic:'drone',c:'#7fe3ff',t:'Drone swarm',d:'2× drone damage, forever'},
  {n:25,ic:'surge',c:'#ffd84d',t:'Core surge',d:'2× Star Cores from every Supernova'},
  {n:30,ic:'rush',c:'#ff6fe0',t:'Endless rush',d:'Nova Rush lasts twice as long'},
+ {n:35,ic:'critp',c:'#ff8a4a',t:'Crit storm',d:'1.5× crit power, forever'},
  {n:40,ic:'overclock',c:'#ff3d9a',t:'Overclock III',d:'+10 more drone slots (max 50) and +5 more max levels'},
+ {n:45,ic:'perk2',c:'#ff6fe0',t:'Star perks IV',d:'+2 more max levels on every star perk'},
  {n:50,ic:'overclock',c:'#b48bff',t:'Overclock IV',d:'+10 more drone slots (max 60) and +5 more max levels'},
+ {n:60,ic:'overclock',c:'#ff8a4a',t:'Overclock V',d:'+5 more drone slots (max 65) and +5 more max levels'},
  {n:75,ic:'rush',c:'#5ff2d6',t:'Warp drive I',d:'Below half your best stage, every clear jumps 2 stages'},
+ {n:90,ic:'overclock',c:'#ff6a3a',t:'Overclock VI',d:'+5 more drone slots (max 70) and +5 more max levels'},
  {n:100,ic:'pick',c:'#ffd84d',t:'Hyperdrive',d:'Every run starts with Pickaxe and Laser power Lv 100'},
+ {n:125,ic:'overclock',c:'#ff3d9a',t:'Overclock VII',d:'+5 more drone slots (max 75) and +5 more max levels'},
  {n:150,ic:'rush',c:'#7fe3ff',t:'Warp drive II',d:'Below half your best stage, every clear jumps 3 stages'},
+ {n:175,ic:'overclock',c:'#b48bff',t:'Overclock VIII',d:'+5 more drone slots (max 80) and +5 more max levels'},
  {n:200,ic:'surge',c:'#ff6fe0',t:'Core surge II',d:'3× Star Cores from every Supernova'},
+ {n:250,ic:'overclock',c:'#7fe3ff',t:'Overclock IX',d:'+5 more max levels on every capped upgrade'},
  {n:300,ic:'rush',c:'#b48bff',t:'Warp drive III',d:'Below half your best stage, every clear jumps 5 stages'},
+ {n:400,ic:'overclock',c:'#5ff2d6',t:'Overclock X',d:'+5 more max levels on every capped upgrade'},
  {n:500,ic:'pick',sk:'singularity',c:'#ffb84d',t:'Singularity pickaxe',d:'New skin: 2× tap damage, 2× gems'},
+ {n:750,ic:'golden',c:'#ffd84d',t:'Gem rain III',d:'2× gems, forever'},
  {n:1000,ic:'rush',c:'#ff3d9a',t:'Hyper rush',d:'Nova Rush hits ×10 instead of ×5'},
+ {n:1500,ic:'overclock',c:'#ffd84d',t:'Overclock XI',d:'+5 more max levels on every capped upgrade'},
  {n:2000,ic:'surge',c:'#ffd84d',t:'Core surge III',d:'4× Star Cores from every Supernova'},
+ {n:3000,ic:'perk2',c:'#ffffff',t:'Star perks V',d:'+2 more max levels on every star perk'},
+ {n:4000,ic:'overclock',c:'#ffffff',t:'Overclock XII',d:'+5 more max levels on every capped upgrade'},
  {n:5000,ic:'pick',sk:'eternity',c:'#ffffff',t:'Eternity pickaxe',d:'Color-shifting skin that reacts to your hits: 3× damage, 3× gems, +10% crit, +3s frenzy'}
 ];;
 const ACH=[
@@ -230,8 +251,8 @@ const novaM=()=>Math.pow(10,Math.min(300,novaML()-cS()));
 const achN=()=>Object.keys(S.ach).length;
 let noEvt=false;const evt=()=>{if(noEvt)return '';const d=new Date().getDay();return d===0||d===6?'rush':d===3?'comet':''};
 function adGemOn(){return !!(S&&S.ad&&S.ad.gemUntil>Date.now())}
-const gemM=()=>(jackT>0?7:1)*(gemBoostT>0?2:1)*(adGemOn()?2:1)*(nm(12)?2:1)*(nm(2)?1.25:1)*(1+.1*lv('greed'))*(1+.02*achN())*(evt()==='rush'?2:1)*(S.iap&&S.iap['rocknova.doubler']?2:1)*sbv('gem',1);
-const luck=()=>1+.2*pk('luck');
+const gemM=()=>(jackT>0?7:1)*(gemBoostT>0?2:1)*(adGemOn()?2:1)*(nm(12)?2:1)*(nm(2)?1.25:1)*(nm(18)?1.5:1)*(nm(750)?2:1)*(1+.1*lv('greed'))*(1+.02*achN())*(evt()==='rush'?2:1)*(S.iap&&S.iap['rocknova.doubler']?2:1)*sbv('gem',1);
+const luck=()=>(1+.2*pk('luck'))*(nm(11)?1.25:1);
 const baseGem=s=>Math.min(1e290,0.12*Math.pow(1.2,s-1));
 const hpEase=s=>s>8&&s<40?1-.5*Math.sin(Math.PI*(s-8)/32):1;
 const logHP=s=>1.2552725+(s-1)*0.0863598+1.2*Math.log10(Math.max(1,s))+Math.log10(hpEase(s));
@@ -428,7 +449,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.4',BUILD='94';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.6',BUILD='97';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -513,7 +534,7 @@ function hit(x,y){lookX=x;lookY=y;
  if(!best){ringFx(x,y,22,'#ffffff',2);A('whiff');return}
  combo++;comboT=1.5;S.st.taps++;if(combo>S.st.maxCombo)S.st.maxCombo=combo;bump('combo',combo);
  if([10,25,50,100,200,300,500].includes(combo)){const cc=combo>=50?'#ff4f9a':combo>=25?'#ff9a3d':'#ffd84d';floats.push({x:W/2,y:hudB+(PB-hudB)*.2,txt:TR(combo+' COMBO!'),c:cc,s:42,t:-.25,cr:1});ringFx(W/2,hudB+(PB-hudB)*.2,130,cc,5)}
- const crit=frenLeft>0||Math.random()<Math.min(.75,critC(lv('crit'))+sbv('crit',0)),mega=crit&&Math.random()<pk('mega')*.05;
+ const crit=frenLeft>0||Math.random()<Math.min(.75,critC(lv('crit'))+sbv('crit',0)),mega=crit&&Math.random()<Math.min(.9,pk('mega')*.05);
  const d=tapD(lv('pick'))*novaM()*sbv('tap',1)*bossM()*(crit?critM(lv('critp'))+sbv('critp',0):1)*(mega?3:1)*comboMult()*(frenLeft>0?1.5:1);
  if(crit){S.st.crits++;bump('crit')}
  const bx=best.x,by=best.y;damage(best,d,x,y,crit,'tap');A('hit',crit,combo);
@@ -1223,13 +1244,13 @@ const EXD=[{m:15,K:12,rc:.15,c:0,l:'15 min'},{m:60,K:35,rc:.4,c:.02,l:'1 hour'},
 const ZSET=[0,1,5,2,0,3,3,5,4,1,4,2];const zSet=z=>ZSET[z%12];
 const exDur=ms=>{const m=Math.round(ms/60e3),h=Math.floor(m/60);return h?(m%60?h+'h '+m%60+'m':h+(h>1?' hours':' hour')):m+' min'};
 const EXP_AT=15,expOn=()=>S.best>=EXP_AT||(S.ex&&S.ex.n>0);
-const exSlots=()=>1+(nm(3)?1:0)+(nm(8)?1:0);
+const exSlots=()=>1+(nm(3)?1:0)+(nm(8)?1:0)+(nm(17)?1:0);
 let expDirty=true;
 const exZ=()=>Math.floor(Math.random()*(Math.min(11,Math.floor((Math.max(1,S.best)-1)/5))+1));
 const exOffer=d=>({z:exZ(),d});
 function exBoard(){if(!S.ex)S.ex={slots:[],board:[],n:0};const b=S.ex.board;if(!Array.isArray(b)||b.length!==3){S.ex.board=[S.ex.n?exOffer(Math.random()<.5?0:1):Object.assign(exOffer(0),{z:0,g:1}),exOffer(2),exOffer(3)]}}
 const exLoot=s=>{const D=EXD[s.d],v=vaultCap();return{g:baseGem(Math.max(S.stage,10))*D.K*offM()*(1+(RV.expr||0)),c:S.st.novas>=1&&D.c?Math.max(s.d===1?1:3,Math.round(v*D.c)):0}};
-function exLaunch(i){exBoard();const o=S.ex.board[i];if(!o)return;if(S.ex.slots.length>=exSlots()){toast('All ships are out. '+(exSlots()<3?'More hangars come with Supernovas.':'Wait for one to come back.'));return}
+function exLaunch(i){exBoard();const o=S.ex.board[i];if(!o)return;if(S.ex.slots.length>=exSlots()){toast('All ships are out. '+(exSlots()<4?'More hangars come with Supernovas.':'Wait for one to come back.'));return}
  const ms=EXD[o.d].m*60e3*Math.max(.5,1-(RV.exps||0)),now=Date.now();S.ex.slots.push({z:o.z,d:o.d,g:o.g?1:0,t0:now,end:now+ms,half:0});S.ex.board[i]=exOffer(o.d);
  A('warp');buzz(30);banner('LAUNCHED!');toast('Ship sent to the '+TYPES[o.z].n+'. Back in '+exDur(ms));tip('exp1','Ships keep flying while the game is closed');expDirty=true;save()}
 function exHalf(i){const s=S.ex.slots[i];if(!s||s.half||adBusy)return;const cut=f=>{const now=Date.now();s.end=now+Math.max(0,s.end-now)*f;s.half=1;expDirty=true;save()};watchAd(()=>{cut(.5);toast('Trip time cut in half!')},()=>cut(.75))}
