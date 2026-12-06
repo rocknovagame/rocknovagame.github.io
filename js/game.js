@@ -460,7 +460,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.8',BUILD='115';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.9',BUILD='116';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -574,7 +574,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;try{const g=CGS();if(g){g.game.loadingStop();g.game.gameplayStart();const mu=()=>{try{if(g.game.settings&&g.game.settings.muteAudio)A('setMuted',true);else A('setMuted',!!S.opt.muted)}catch(e){}};mu();try{g.game.addSettingsChangeListener(mu)}catch(e){}}}catch(e){}$('title').classList.add('off');setTimeout(()=>{$('title').style.display='none'},700);audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
+function startGame(){if(!titleOn)return;titleOn=false;try{const g=CGS();if(g){g.game.loadingStop();g.game.gameplayStart();const mu=()=>{try{if(g.game.settings&&g.game.settings.muteAudio)A('setMuted',true);else A('setMuted',!!S.opt.muted)}catch(e){}};mu();try{g.game.addSettingsChangeListener(mu)}catch(e){}}}catch(e){}$('title').classList.add('off');setTimeout(()=>{$('title').style.display='none'},700);audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>{ADS.init();acFirst()},()=>acFirst()),900);else setTimeout(acFirst,700);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
 /* ---------- deep links: rocknova://event/<slug> (App Store In-App Event cards) ---------- */
 const DL_EV={'meteor-storm':'met',met:'met','gold-rush':'gold',gold:'gold','boss-blitz':'boss',boss:'boss','ufo-invasion':'ufo',ufo:'ufo','weekend-gem-rush':'rush','gem-rush':'rush',rush:'rush','comet-night':'comet',comet:'comet'};
 let dlPend=null,dlLast='',dlLastT=0;
@@ -1427,7 +1427,7 @@ let fc=0,errN=0,lagT=0,gemsTx=null;const gemsEl=$('gems');
 let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,coachKT=0,cThru=false,cUp=0,cBT=0,cBW=0,cBH=0,cBX=-1,cBY=-1,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
 function coachEl(el){if(!el||el.offsetParent===null)return null;const R=el.getBoundingClientRect();return R.width?{x:R.left+R.width/2,y:R.top+R.height/2,r:Math.min(R.width,R.height)/2}:null}
 function coachPlan(){
- if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('nc').hidden||!$('tb').hidden)return null;
+ if(titleOn||novaT>0||adBusy||ofrOpen||!$('wb').hidden||!$('dl').hidden||!$('nx').hidden||!$('ns').hidden||!$('nc').hidden||!$('tb').hidden||!$('acm').hidden||(S.tut<2&&navOn&&navOpen))return null;
  const sr=stageR||stage.getBoundingClientRect(),rk=p=>({x:sr.left+p.x,y:sr.top+p.y,r:p.r*.9});
  const upOpen=tab==='up'&&(!navOn||navOpen),tabUp=document.querySelector('.tab[data-tab=up]');
  if(S.tut===0)return!clearing&&pieces[0]?{k:'t0',t:'Tap the asteroid to crack it',pt:rk(pieces[0])}:null;
@@ -1546,6 +1546,13 @@ async function acReauth(){const p=AC.provs.includes(AC.prov)?AC.prov:AC.provs[0]
  if(!j||j.localId!==AC.uid)throw new Error('WRONG_ACCOUNT');acTokSet(j);acStore()}
 async function acFresh(fn,recent){const can=!!AC&&AC.provs.length>0;if(recent&&can){await acToken();if(acStale())await acReauth()}try{return await fn()}catch(e){if(!can||!/CREDENTIAL_TOO_OLD|LOGIN_AGAIN/.test(e.message))throw e;await acReauth();return fn()}}
 const BOUND={apple:'Apple bound',google:'Google bound',email:'Email bound'};
+/* Brand new install (no save was found on the device or in iCloud, no account on it, nothing played yet): ask once, right after
+   "Tap to play" (after Apple's tracking prompt on iPhone), whether the player already has an account. "Log in" opens
+   Settings at the Account section, where binding a login that already has a game loads that game. "Play" just starts.
+   Players with a save never see it. Nathen, Dec 6 2026. */
+function acFirst(){if(hadSave||AC||!acctOn()||S.tut!==0||S.tips.acq||hasProg(S)||noSave)return;S.tips.acq=1;
+ acAsk({t:'Already have an account?',p:'Log in to load your saved game, or start a new one.',ok:'Play',no:'Log in'}).then(r=>{if(r!=='no')return;
+  openPanel('set');setTimeout(()=>{const a=$('acctsec');if(a&&!a.hidden){try{a.scrollIntoView({block:'start'})}catch(e){}toast('Choose the login you used before')}},400)})}
 async function acBind(prov,em,pw){if(acBusy||!acctOn())return;acBusy=true;acUI();let fresh=false;
  try{const c=await credFor(prov,em,pw);
   if(!AC){const j=await credOpen(c,true);acSet(j,prov,em);fresh=true;await acLookup().catch(()=>{});
