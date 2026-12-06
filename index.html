@@ -117,6 +117,8 @@ button{font:inherit;color:inherit}
 .ttctl{display:flex;gap:6px;margin-top:8px}.ttctl button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:color-mix(in srgb,var(--zn) 32%,#27272a);color:#fff;font-weight:800;cursor:pointer}
 .ttctl input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#330a20;color:#fff;font-size:18px;font-weight:800;text-align:center}
 .mini button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:color-mix(in srgb,var(--zn) 32%,#27272a);color:#fff;font-weight:800;cursor:pointer}
+.mini.promo input{flex:2;min-width:0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:color-mix(in srgb,var(--zn) 26%,#0f0f12);color:#fff;font-size:17px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:0 12px}
+.mini.promo button{flex:1}
 #savecode{width:100%;margin-top:8px;min-height:70px;border-radius:12px;background:color-mix(in srgb,var(--zn) 26%,#0f0f12);color:#ffecdf;border:1px solid rgba(255,255,255,.15);padding:8px;font:13px/1.3 ui-monospace,Menlo,monospace;resize:vertical}
 #savecode[hidden]{display:none}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:14px 0 18px}
@@ -781,6 +783,8 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
       <p class="note" id="bknote" style="margin-top:0">Your progress is saved on this device. Copy a save code to keep it safe or move it to another device.</p>
       <div class="mini"><button id="bkcopy">Copy save code</button><button id="bkload">Restore from code</button></div>
       <textarea id="savecode" hidden placeholder="Paste a save code here, then tap Restore again" aria-label="Save code"></textarea>
+      <div class="sec">Promo code</div>
+      <div class="mini promo"><input id="pcode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Enter a code" aria-label="Promo code"><button id="pcgo">Redeem</button></div>
       <div id="testtools" hidden><div class="sec">Cheat menu (preview only) · build <span id="ttbld"></span></div>
       <div class="ttcard"><div class="tthead">Stage <b id="tt-stg">1</b><small id="tt-stb"></small></div>
       <div class="ttctl"><button data-tt="st-10">−10</button><button data-tt="st-1">−1</button><input id="tt-stin" type="number" inputmode="numeric" min="1" aria-label="Stage number"><button data-tt="st+1">+1</button><button data-tt="st+10">+10</button></div>

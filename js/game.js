@@ -236,7 +236,7 @@ const QT=[
 /* ---------- state ---------- */
 const defSt=()=>({taps:0,crits:0,bosses:0,comets:0,maxCombo:0,novas:0,gold:0,tnt:0,haz:0,time:0,qall:0,ufo:0,shower:0,chest:0,storm:0,race:0,jack:0,j777:0,shares:0});
 const defOpt=()=>({music:55,sfx:80,shake:true,hap:true,q:'auto',muted:false,flash:!matchMedia('(prefers-reduced-motion: reduce)').matches,buy:1,buyk:1,notif:false,sheet:true,autob:true,aim:true});
-const fresh=()=>({acct:'',gems:0,total:0,rate:0,pkv:2,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
+const fresh=()=>({acct:'',gems:0,total:0,rate:0,pkv:2,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},promo:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
 let S=fresh(),RV={};
 const lv=id=>S.ups[id]||0, pk=id=>S.perks[id]||0;
 const PKK=Object.fromEntries(PERKS.map(u=>[u.id,u.K||1])),pe=id=>pk(id)/PKK[id];
@@ -447,7 +447,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.6',BUILD='109';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.6',BUILD='110';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -1337,6 +1337,32 @@ function drawReel(t){const r=reel;if(!r)return;const a=r.t<.15?r.t/.15:r.t>2.2?M
   if(r.t<stop){const off=(r.t*900)%ch;for(let k=-1;k<2;k++)drawSym((Math.floor(r.t*20)+k+i)%3,x+cw/2,y0+ch/2+k*ch+off-ch/2,30)}else{const b=Math.min(1,(r.t-stop)/.12),bo=Math.sin(b*Math.PI)*6;drawSym(r.sym[i],x+cw/2,y0+ch/2-bo,30)}cx.restore()}
  if(r.done){const lbl=TR(r.out==='mega'?'×777!':r.out==='rush'?'×7 · 10s':r.out==='gem'?'×77 GEMS':'STAR CORES');cx.font=`26px 'Lilita One','Arial Rounded MT Bold',sans-serif`;cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#05060c';const yy=y0+ch+40;cx.strokeText(lbl,r.x,yy);cx.fillStyle='#ffe14d';cx.fillText(lbl,r.x,yy)}cx.restore()}
 
+
+/* ---------- promo codes ---------- */
+/* Codes live in promo.json on the game's website, so new codes need no app update. Each entry:
+   {"h": codeHash("CODE"), "until": "2027-01-31", "gemMin": 60, "cores": 10, "boostH": 2}
+   gemMin = minutes of the player's recent gem income (never less than a small stage-based amount),
+   cores = like a paid core pack (grows with the Core Vault after the first Supernova), boostH = hours of ×2 gems.
+   One use per save. The file only holds hashes, so it doesn't reveal the codes. */
+const PROMO_URL='https://rocknovagame.github.io/promo.json';
+const codeHash=c=>{let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(const ch of 'rocknova:'+c){const k=ch.charCodeAt(0);h1=Math.imul(h1^k,2654435761);h2=Math.imul(h2^k,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')};
+let pcBusy=false;
+async function promoRedeem(){if(pcBusy)return;const el=$('pcode'),c=String(el.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c){toastNow('Enter a code');return}
+ if(!S.promo||typeof S.promo!=='object')S.promo={};const h=codeHash(c);if(S.promo[h]){toastNow('You already used that code');return}
+ pcBusy=true;$('pcgo').disabled=true;let list=null;try{const r=await fetch(PROMO_URL+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();list=Array.isArray(j)?j:j&&Array.isArray(j.codes)?j.codes:null}}catch(e){}pcBusy=false;$('pcgo').disabled=false;
+ if(!list){toastNow("Couldn't check the code. Check your connection and try again.");return}
+ const e=list.find(x=>x&&x.h===h);if(!e){toastNow("That code doesn't exist");return}
+ if(e.until&&Date.now()>Date.parse(e.until+'T23:59:59')){toastNow('That code has expired');return}
+ if(e.from&&Date.now()<Date.parse(e.from)){toastNow("That code doesn't exist");return}
+ S.promo[h]=Date.now();const out=[];
+ const gm=Math.max(0,Math.min(6000,+e.gemMin||0));if(gm){const g=Math.max(baseGem(Math.max(S.stage,10))*gm*5*offM(),recentG(gm));if(isFinite(g)&&g>0){S.gems=Math.min(1e300,S.gems+g);S.total=Math.min(1e300,S.total+g);out.push('+'+fmt(g)+' gems')}}
+ const cn=Math.max(0,Math.min(1e6,Math.floor(+e.cores||0)));if(cn){const c2=pcN(cn);S.cores+=c2;out.push('+'+cf(c2)+' Star Cores')}
+ const bh=Math.max(0,Math.min(12,+e.boostH||0));if(bh){S.ad.gemUntil=Math.min(Date.now()+12*3600e3,Math.max(Date.now(),S.ad.gemUntil||0)+bh*3600e3);adHudK='';out.push(bh===1?'1 hour of ×2 gems':bh+' hours of ×2 gems')}
+ el.value='';el.blur();storeDirty=true;aDirty=true;save(true);banner('CODE REDEEMED!');A('trophy');flashA=.35;buzz(30);if(out.length&&!titleOn)spawnGems(W/2,CY,1e-9,10);ringFx(W/2,CY,160,'#ffd84d',8);
+ toastNow(out.length?'Code redeemed! '+out.join(', '):'Code redeemed!')}
+$('pcgo').addEventListener('click',()=>{A('init');promoRedeem()});
+$('pcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();promoRedeem()}});
+
 /* ---------- languages ---------- */
 window.RN_NOUNS=[...TYPES.map(t=>t.n),...BOSS,...UPS.map(u=>u.name),...PERKS.map(u=>u.name),...RELS.map(r=>r.n),...RSETS.map(r=>r.n),...EVS.map(e=>e.name),'Storm','Overcharge','Nova Bomb',...PRODUCTS.filter(p=>!p.n&&p.type!=='cons').map(p=>p.name),...SKINS.filter(k=>k.name!=='Supernova').map(k=>k.name)];
 {const sel=$('olang'),L=window.RN_LANGS||{en:'English'};sel.innerHTML=Object.keys(L).map(k=>`<option value="${k}"${k===(window.RN_LANG_CODE||'en')?' selected':''}>${L[k]}</option>`).join('');sel.addEventListener('change',()=>{try{localStorage.setItem('rocknova-lang',sel.value)}catch(e){}save();location.reload()})}
@@ -1624,7 +1650,7 @@ function load(data){let d=data&&typeof data.gems==='number'?data:null;
  {const ps=obj(d.pass);S.pass={until:Math.max(0,+ps.until||0),day:typeof ps.day==='string'?ps.day:''};S.offers={};const of=obj(d.offers);for(const k of ['boss','nova'])if(+of[k]>0)S.offers[k]=+of[k];const w=d.wk&&typeof d.wk==='object'?d.wk:null;S.wk=w&&typeof w.k==='string'?{k:w.k,base:Math.max(10,+w.base||10),best:Math.max(0,+w.best||0),got:Math.max(0,Math.min(3,w.got|0))}:null;const e=d.ev&&typeof d.ev==='object'?d.ev:null;S.ev=e&&typeof e.k==='string'?{k:e.k,pts:Math.max(0,+e.pts||0),got:Math.max(0,Math.min(5,e.got|0))}:null;S.evs={};const es=obj(d.evs);for(const k of ['gold','boss','ufo','met'])if(es[k])S.evs[k]=1;S.evSeen=typeof d.evSeen==='string'?d.evSeen:''}
  {const r=obj(d.rel),l=obj(r.lv);S.rel={lv:{},pity:Math.max(0,Math.min(9,r.pity|0)),bd:typeof r.bd==='string'?r.bd:'',bn:Math.max(0,r.bn|0)};for(const q of RELS){const v=Math.floor(+l[q.id]);if(v>0)S.rel.lv[q.id]=Math.min(v,RAR[q.r].mx)}
   const x=obj(d.ex),okO=o=>o&&typeof o==='object'&&Number.isInteger(o.z)&&o.z>=0&&o.z<12&&Number.isInteger(o.d)&&o.d>=0&&o.d<4;S.ex=d.ex?{n:Math.max(0,x.n|0),board:(Array.isArray(x.board)?x.board.filter(okO).map(o=>({z:o.z,d:o.d,g:o.g?1:0})):[]),slots:(Array.isArray(x.slots)?x.slots.filter(o=>okO(o)&&isFinite(+o.end)&&isFinite(+o.t0)).slice(0,4).map(o=>({z:o.z,d:o.d,g:o.g?1:0,t0:+o.t0,end:Math.min(+o.end,Date.now()+480*60e3),half:o.half?1:0,told:o.told?1:0})):[])}:null}
- S.acct=typeof d.acct==='string'?d.acct.slice(0,128):'';
+ S.acct=typeof d.acct==='string'?d.acct.slice(0,128):'';{const pr=obj(d.promo);S.promo={};for(const k in pr)if(/^[0-9a-f]{16}$/.test(k)&&+pr[k]>0)S.promo[k]=+pr[k]}
  if(typeof d.runBest!=='number')S.runBest=Math.max(S.stage,S.best||1);if(typeof d.tut!=='number')S.tut=S.smashed>0?3:0;if(S.tut===2&&S.smashed>30)S.tut=3;
  if(!isFinite(S.gems))S.gems=S.gems>0?1e300:0;if(isBoss(S.stage))S.stage=Math.max(1,S.stage-1);
  const away=(Date.now()-(+d.saved||Date.now()))/1000,earn=offlineCalc(away);if(earn>=1&&away>60){offEarn=earn;$('wbamt').textContent=fmt(earn)}
