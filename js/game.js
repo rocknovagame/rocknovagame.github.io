@@ -160,7 +160,7 @@ const PERKS=[
  {id:'yield',name:'Core magnet',c:'#ffd84d',K:5,max:10,mx2:5,cost:L=>pkC(20,2.1,5,L),eff:L=>'+'+L*2+'% cores'},
  {id:'rush',name:'Nova rush',c:'#ff6fe0',K:5,max:6,mx2:4,cost:L=>pkC(10,2,5,L),eff:L=>rushDur(L/5)+'s rush'},
  {id:'power',name:'Star power',c:'#ff8a4a',max:999,cost:L=>Math.round(50*Math.pow(1.25,L)),eff:L=>'+'+L*10+'% damage'},
- {id:'qc',name:'Quick charge',c:'#8fe9ff',K:4,max:5,mx2:3,cost:L=>pkC(15,2.1,4,L),eff:L=>'-'+L*2+'% cooldowns'}
+ {id:'qc',name:'Quick charge',c:'#8fe9ff',K:4,max:5,mx2:3,cost:L=>pkC(15,2.1,4,L),eff:L=>'-'+Math.round(L*12.5)/10+'% cooldowns'}
 ];
 const PDESC={start:'Begin every run further out, with the gems you would have earned',auto:'Hits a random rock for you',timer:'More time to beat bosses',luck:'More comets and golden rocks',mega:'Some crits hit three times harder',cargo:'Drones mine longer while you are away',yield:'More Star Cores from every Supernova',rush:'Longer Nova Rush (×5 damage) after each Supernova',qc:'Abilities recharge faster',power:'More damage. No max level'};
 const pmax=u=>(u.max+(u.mx2&&nm(3)?u.mx2:0)+(u.max<999?2*((nm(13)?1:0)+(nm(45)?1:0)+(nm(3000)?1:0)):0))*(u.K||1);
@@ -447,7 +447,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.6',BUILD='105';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.6',BUILD='106';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -920,7 +920,7 @@ const sro=new ResizeObserver(()=>navLayout());sro.observe(appEl);
 const AB={storm:{name:'Storm',un:15,cd:75,go(){stormT=6+(RV.storm||0);stormAcc=0;S.st.storm++;banner('STORM!');A('siren');flashA=.3}},over:{name:'Overcharge',un:30,cd:100,go(){if(!lv('drone')){toast('Buy laser drones first');return false}overT=10+(RV.over||0);banner('OVERCHARGE!');A('fanfare')}},
  nb:{name:'Nova Bomb',un:0,ok:()=>nm(7),cd:120,go(){if(!pieces.length)return false;const M=Math.max(W,H);flashA=.9;hstop(.12);if(S.opt.shake&&!RM){shake=24;zoom=.06}ringFx(W/2,CY,M*.8,'#ffd84d',14);ringFx(W/2,CY,M*.5,'#ff6fe0',10);flashFx(W/2,CY,M,'#ff9af0',.9);sparks(W/2,CY,60,'#ffd84d');A('tnt');buzz(90);banner('NOVA BOMB!');
   const td=tapD(lv('pick'))*novaM()*sbv('tap',1)*40;for(const p of pieces.slice()){const d=Math.max(td,p.max*(p.cls===4&&isBoss(S.stage)?.25:1.01));damage(p,d,p.x,p.y,true,'bomb')}}}};
-const abOn=a=>a.ok?a.ok():S.best>=a.un,abCdOf=k=>AB[k].cd*Math.max(.3,1-.08*pe('qc')-(RV.cd||0));
+const abOn=a=>a.ok?a.ok():S.best>=a.un,abCdOf=k=>AB[k].cd*Math.max(.3,1-.05*pe('qc')-(RV.cd||0));
 for(const k in AB){$('ab-'+k).addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();A('init');if(titleOn||abCd[k]>0||!abOn(AB[k]))return;if(AB[k].go()===false)return;abCd[k]=abCdOf(k);buzz(40)})}
 function refreshAb(){for(const k in AB){const a=AB[k],b=$('ab-'+k),on=abOn(a);b.hidden=!on||titleOn;if(!on)continue;if(!S.unl['ab_'+k]){S.unl['ab_'+k]=1;if(!titleOn){toast('New ability: '+a.name+'! Tap it to use it.');tip('ab_'+k,'Tap '+a.name+' on the right!')}}
  const act=(k==='storm'&&stormT>0)||(k==='over'&&overT>0);{const pv=Math.round(Math.min(1,abCd[k]/abCdOf(k))*200)/200;if(b._p!==pv){b._p=pv;b.style.setProperty('--p',String(pv))}}b.classList.toggle('ready',abCd[k]<=0);$('ab-'+k+'-t').textContent=act?'Active!':abCd[k]>0?Math.ceil(abCd[k])+'s':a.name}}
