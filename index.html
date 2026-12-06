@@ -645,7 +645,7 @@ var lc='en';try{lc=localStorage.getItem('rocknova-lang')||''}catch(e){}if(!L[lc]
 document.getElementById('rnlword').textContent=L[lc][0];document.getElementById('rnlgo').textContent=L[lc][1];
 var shown=4;function set(p){p=Math.max(cur,Math.min(100,p));cur=p}
 var creep=setInterval(function(){if(cur<88&&!done)cur+=(88-cur)*.04;shown=Math.min(cur,shown+6.5);if(bar)bar.style.width=shown+'%';if(done&&shown>=100&&!ready&&!wt){wt=1;setTimeout(function(){ready=true;el.classList.add('rl-ready');document.getElementById('rnlgo').hidden=false;if(window.RN_CG)setTimeout(leave,200)},Math.max(350,1800-(Date.now()-t0)))}},90);
-function leave(){if(!ready||gone)return;gone=true;el.classList.add('rl-out');try{onPlay&&onPlay()}catch(e){}setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},600)}
+function leave(){if(!ready||gone)return;gone=true;clearInterval(creep);el.classList.add('rl-out');try{onPlay&&onPlay()}catch(e){}setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},600)}
 el.addEventListener('pointerdown',function(e){if(ready){e.preventDefault();leave()}});
 window.RNL={step:set,ver:function(v){var e=document.getElementById('rnlv');if(e)e.textContent=v},id:function(t){var e=document.getElementById('rnlid');if(e)e.textContent=t},onPlay:function(f){onPlay=f},
  done:function(){if(done)return;done=true;set(100)}};
@@ -775,6 +775,7 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
       <div class="srow" id="nrow" hidden><label for="onot">Notifications</label><input type="checkbox" class="sw" id="onot"></div>
       <div class="srow"><label for="olang">Language</label><select id="olang" class="lsel" data-noi18n></select></div>
       <div class="srow"><span>Graphics</span><div class="seg" id="oq"><button data-q="auto">Auto</button><button data-q="high">High</button><button data-q="low">Low</button></div></div>
+      <div class="srow"><span>Frame rate</span><div class="seg" id="ofps"><button data-f="auto">Auto</button><button data-f="30" data-noi18n>30</button><button data-f="60" data-noi18n>60</button><button data-f="max" id="ofpsmax" data-noi18n hidden>120</button></div></div>
       <div class="sec">How to play</div>
       <div class="htpw" id="htp"></div>
       <div class="sec">Stats</div>

@@ -14,7 +14,7 @@
     var wantMusic = false, musicOn = false, timer = null;
     var intensity = 0, pendInt = 0, zone = 0, pendZone = 0;
     var step = 0, bar = 0, loop = 0, nextTime = 0;
-    var voices = [], last = {};
+    var voices = [], last = {}, sleepTm = null;
     var MAX_VOICES = 24, LOOKAHEAD = 0.12, TICK_MS = 25, LAYER_KEYS = ['drums', 'hats', 'bass', 'arp', 'pad'];
     var PENTA = [0, 2, 4, 7, 9];
 
@@ -101,7 +101,7 @@
     }
     // throttle + voice cap. Returns start time or -1.
     function begin(name, gapMs, dur) {
-      if (!ctx || !sfxBus || isHidden()) return -1;
+      if (!ctx || !sfxBus || isHidden() || muted || vol.sfx <= 0) return -1;
       if (gapMs) { var n = nowMs(); if (last[name] && n - last[name] < gapMs) return -1; last[name] = n; }
       var now = ctx.currentTime, keep = [];
       for (var i = 0; i < voices.length; i++) if (voices[i] > now) keep.push(voices[i]);
@@ -236,16 +236,28 @@
         }
       } catch (e) {}
     }
-    function startTimer() { if (!timer && musicOn && !isHidden()) timer = setInterval(tick, TICK_MS); }
+    function startTimer() { if (!timer && musicOn && !isHidden() && !silent() && vol.music > 0) timer = setInterval(tick, TICK_MS); }
     function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
 
-    function onVisibility() {
+    // Nothing to hear (muted, or both volumes at 0): stop the music scheduler and put the audio engine to sleep
+    // instead of generating silent sound. It sleeps 0.4s after going quiet so the fade and note tails finish.
+    function silent() { return muted || (vol.music <= 0 && vol.sfx <= 0); }
+    function power() {
       try {
         if (!ctx) return;
-        if (isHidden()) { stopTimer(); if (ctx.suspend) quiet(ctx.suspend()); }
-        else { if (ctx.resume) quiet(ctx.resume()); nextTime = ctx.currentTime + 0.06; startTimer(); }
+        if (sleepTm) { clearTimeout(sleepTm); sleepTm = null; }
+        if (isHidden()) { stopTimer(); if (ctx.suspend) quiet(ctx.suspend()); return; }
+        if (silent()) {
+          stopTimer();
+          sleepTm = setTimeout(function () { sleepTm = null; try { if (ctx && silent() && ctx.suspend) quiet(ctx.suspend()); } catch (e) {} }, 400);
+          return;
+        }
+        if (ctx.state !== 'running' && ctx.resume) quiet(ctx.resume());
+        if (vol.music > 0) { if (!timer) { nextTime = ctx.currentTime + 0.06; startTimer(); } }
+        else stopTimer();
       } catch (e) {}
     }
+    function onVisibility() { power(); }
     try { if (W.document && W.document.addEventListener) W.document.addEventListener('visibilitychange', onVisibility); } catch (e) {}
 
     // ---------- public API ----------
@@ -257,7 +269,8 @@
           try { ctx = new AC(); build(); } catch (e) { ctx = null; return; }
           if (wantMusic) api.startMusic();
         }
-        if (ctx.state === 'suspended' && ctx.resume) quiet(ctx.resume());
+        if (silent()) { if (ctx.state === 'running' && !sleepTm) power(); }
+        else if (ctx.state === 'suspended' && ctx.resume) quiet(ctx.resume());
       },
       startMusic: function () {
         wantMusic = true;
@@ -272,9 +285,9 @@
         if (!v) return;
         if (v.music != null) vol.music = clamp(v.music, 0, 1);
         if (v.sfx != null) vol.sfx = clamp(v.sfx, 0, 1);
-        if (ctx) { setP(musicBus.gain, vol.music * 0.5, 0, 0.05); setP(sfxBus.gain, vol.sfx, 0, 0.03); }
+        if (ctx) { setP(musicBus.gain, vol.music * 0.5, 0, 0.05); setP(sfxBus.gain, vol.sfx, 0, 0.03); power(); }
       },
-      setMuted: function (m) { muted = !!m; if (ctx) setP(master.gain, muted ? 0 : 1, 0, 0.03); },
+      setMuted: function (m) { muted = !!m; if (ctx) { setP(master.gain, muted ? 0 : 1, 0, 0.03); power(); } },
       setIntensity: function (n) { pendInt = Math.round(clamp(n, 0, 3)); },
       setZone: function (i) { pendZone = Math.round(clamp(i, 0, 7)); },
 

@@ -235,7 +235,7 @@ const QT=[
 
 /* ---------- state ---------- */
 const defSt=()=>({taps:0,crits:0,bosses:0,comets:0,maxCombo:0,novas:0,gold:0,tnt:0,haz:0,time:0,qall:0,ufo:0,shower:0,chest:0,storm:0,race:0,jack:0,j777:0,shares:0});
-const defOpt=()=>({music:55,sfx:80,shake:true,hap:true,q:'auto',muted:false,flash:!matchMedia('(prefers-reduced-motion: reduce)').matches,buy:1,buyk:1,notif:false,sheet:true,autob:true,aim:true});
+const defOpt=()=>({music:55,sfx:80,shake:true,hap:true,q:'auto',muted:false,flash:!matchMedia('(prefers-reduced-motion: reduce)').matches,buy:1,buyk:1,notif:false,sheet:true,autob:true,aim:true,fps:'auto'});
 const fresh=()=>({acct:'',gems:0,total:0,rate:0,pkv:2,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},promo:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
 let S=fresh(),RV={};
 const lv=id=>S.ups[id]||0, pk=id=>S.perks[id]||0;
@@ -305,7 +305,7 @@ const TEX=[0,1,2,3].map(()=>{const s=mkc(64,64),g=s.getContext('2d');for(let i=0
 let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
 /* ---------- canvas & background ---------- */
-const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
+const cv=$('cv'),cx=cv.getContext('2d',{alpha:false}),stage=$('stage');
 let W=360,H=400,dpr=1,bgc=null,neb2=null,bgm=null,bgmK=-1,bgmS=null,bgmN=null,vig=null,fedge=null,twk=[],dust=[],far=[],shoot=null,shootNext=4;
 function buildBg(z){let neb2,bgc,far;const Z=ZB[z];seed=7919+z*104729;const c=mkc(W*dpr,H*dpr),g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const M=Math.max(W,H),m=Math.min(W,H);
  const lg=g.createLinearGradient(0,0,0,H);if(LOOK==='vivid'){lg.addColorStop(0,mixC(Z.neb[2],'#08000c',.8));lg.addColorStop(.5,mixC(Z.neb[0],'#08000c',.68));lg.addColorStop(1,mixC(Z.neb[1],'#08000c',.86))}else if(LOOK==='sunset'){lg.addColorStop(0,mixC(Z.neb[2],'#1a0030',.58));lg.addColorStop(.5,mixC(Z.neb[0],'#1a0030',.42));lg.addColorStop(1,mixC(Z.neb[1],'#1a0030',.6))}else{lg.addColorStop(0,Z.top);lg.addColorStop(1,Z.bot)}g.fillStyle=lg;g.fillRect(0,0,W,H);
@@ -447,7 +447,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.7',BUILD='112';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.8',BUILD='113';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -561,7 +561,7 @@ function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();nov
  if(nw.length){A('trophy');nmsKey=-1}}
 
 /* ---------- input ---------- */
-function startGame(){if(!titleOn)return;titleOn=false;try{const g=CGS();if(g){g.game.loadingStop();g.game.gameplayStart();const mu=()=>{try{if(g.game.settings&&g.game.settings.muteAudio)A('setMuted',true);else A('setMuted',!!S.opt.muted)}catch(e){}};mu();try{g.game.addSettingsChangeListener(mu)}catch(e){}}}catch(e){}$('title').classList.add('off');audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
+function startGame(){if(!titleOn)return;titleOn=false;try{const g=CGS();if(g){g.game.loadingStop();g.game.gameplayStart();const mu=()=>{try{if(g.game.settings&&g.game.settings.muteAudio)A('setMuted',true);else A('setMuted',!!S.opt.muted)}catch(e){}};mu();try{g.game.addSettingsChangeListener(mu)}catch(e){}}}catch(e){}$('title').classList.add('off');setTimeout(()=>{$('title').style.display='none'},700);audioOn();if(ADS.native())setTimeout(()=>ADS.att().then(()=>ADS.init()),900);if(offEarn>0)$('wb').hidden=false;else checkDaily();if(autoRef){const c=autoRef;autoRef=0;setTimeout(()=>toast('Auto smasher is now Power taps. You got your '+fmt(c)+' Star Cores back.'),2500)}if(dlPend)setTimeout(dlRun,1800)}
 /* ---------- deep links: rocknova://event/<slug> (App Store In-App Event cards) ---------- */
 const DL_EV={'meteor-storm':'met',met:'met','gold-rush':'gold',gold:'gold','boss-blitz':'boss',boss:'boss','ufo-invasion':'ufo',ufo:'ufo','weekend-gem-rush':'rush','gem-rush':'rush',rush:'rush','comet-night':'comet',comet:'comet'};
 let dlPend=null,dlLast='',dlLastT=0;
@@ -777,7 +777,7 @@ const ACHM={a1:['rock',1],a2:['rock',2],a3:['rock',3],a4:['rock',4],a5:['flag',1
 const TIERC=[0,['#ffc48a','#b0612a','#6a3410'],['#ffffff','#ccaeb9','#5a6478'],['#fff3a0','#e0a20f','#8a5a0a'],['#ffd0fa','#ff6fe0','#6a1aa8']];
 function medalSvg(id,got){const [em,t]=ACHM[id]||['crit',1],c=TIERC[t],g=got?'':'filter:grayscale(1) brightness(.45)';return `<svg viewBox="0 0 40 44" style="${g}"><defs><linearGradient id="md-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><path d="M11 30 7 43l6-3 4 4 3-12Z" fill="${t===4?'#8a1aff':'#ff4f6a'}" stroke="#2c0e1e" stroke-width="1.4" stroke-linejoin="round"/><path d="M29 30l4 13-6-3-4 4-3-12Z" fill="${t===4?'#ff6fe0':'#3a6fd8'}" stroke="#2c0e1e" stroke-width="1.4" stroke-linejoin="round"/><circle cx="20" cy="19" r="17" fill="url(#md-${id})" stroke="#2c0e1e" stroke-width="2"/><circle cx="20" cy="19" r="13" fill="#3b1127" stroke="#2c0e1e" stroke-width="1.2"/><path d="M8 13a13 13 0 0 1 9-8.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>${t>=3?`<path d="M20 1.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4Z" fill="#fff6c0" stroke="#2c0e1e" stroke-width=".8"/>`:''}<svg x="8.5" y="7.5" width="23" height="23" viewBox="0 0 32 32">${ICONS[em]}</svg></svg>`}
 function renderAch(){const n=achN();$('achsum').textContent=`${n} of ${ACH.length} unlocked · each trophy adds 2% gems (now +${n*2}%)`;$('alist').innerHTML=ACH.map(([id,nm,ds])=>{const g=!!S.ach[id],t=(ACHM[id]||[0,1])[1];return `<div class="tr${g?' got t'+t:''}">${medalSvg(id,g)}<b>${nm}</b><small>${ds}</small></div>`}).join('')}
-function renderSet(){ttSync();{const n=$('bknote');if(n){const t=NP().RNCloud?'Your progress is saved to iCloud, so it comes back if you reinstall the game or switch iPhones. You can also copy a save code.':'Your progress is saved on this device. Copy a save code to keep it safe or move it to another device.';if(n.dataset.t!==t){n.dataset.t=t;n.textContent=t}}}$('ofl').checked=!!S.opt.flash;$('onot').checked=!!S.opt.notif;$('nrow').hidden=!NP().LocalNotifications;$('vm').value=S.opt.music;$('vs').value=S.opt.sfx;$('osh').checked=!!S.opt.shake;$('aimrow').hidden=!S.iap['rocknova.aim'];$('oaim').checked=S.opt.aim!==false;$('ohp').checked=!!S.opt.hap;document.querySelectorAll('#oq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.opt.q?'true':'false'))}
+function renderSet(){ttSync();{const n=$('bknote');if(n){const t=NP().RNCloud?'Your progress is saved to iCloud, so it comes back if you reinstall the game or switch iPhones. You can also copy a save code.':'Your progress is saved on this device. Copy a save code to keep it safe or move it to another device.';if(n.dataset.t!==t){n.dataset.t=t;n.textContent=t}}}$('ofl').checked=!!S.opt.flash;$('onot').checked=!!S.opt.notif;$('nrow').hidden=!NP().LocalNotifications;$('vm').value=S.opt.music;$('vs').value=S.opt.sfx;$('osh').checked=!!S.opt.shake;$('aimrow').hidden=!S.iap['rocknova.aim'];$('oaim').checked=S.opt.aim!==false;$('ohp').checked=!!S.opt.hap;document.querySelectorAll('#oq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.opt.q?'true':'false'));hzShow()}
 const vol=()=>A('setVolumes',{music:S.opt.music/100,sfx:S.opt.sfx/100});
 $('vm').addEventListener('input',e=>{S.opt.music=+e.target.value;A('init');vol()});
 $('vs').addEventListener('input',e=>{S.opt.sfx=+e.target.value;A('init');vol()});
@@ -824,6 +824,7 @@ $('bkload').addEventListener('click',()=>{const ta=$('savecode');if(ta.hidden||!
  if(!rsArm){rsArm=true;$('bkload').textContent='Tap again to overwrite';clearTimeout(rsT);rsT=setTimeout(()=>{rsArm=false;$('bkload').textContent='Restore from code'},4000);return}
  try{const d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!d||typeof d.gems!=='number')throw 0;d.saved=Date.now();noSave=true;{const j=JSON.stringify(d);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});nat('RNCloud','set',{key:CLOUD_KEY,value:j})}toast('Save restored!');setTimeout(()=>location.reload(),600)}catch(e){toast('That code did not work. Check it and try again.')}});
 $('oq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.opt.q=b.dataset.q;renderSet();save()});
+$('ofps').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.opt.fps=b.dataset.f;renderSet();save()});
 /* sharing: a picture of the player's moment + the App Store link through the iOS share sheet (never rewarded, never on CrazyGames) */
 const STORE_URL_IOS='https://apps.apple.com/app/id6841028678',STORE_URL_PLAY='https://play.google.com/store/apps/details?id=com.huntcollective.rocknova';
 const storeUrl=()=>AND?STORE_URL_PLAY:STORE_URL_IOS;
@@ -865,41 +866,43 @@ const trQ=[];let trBusy=false;
 function showTroph(){if(trBusy||!trQ.length)return;trBusy=true;const many=trQ.length>2,it=many?null:trQ.shift();$('trname').textContent=many?trQ.length+' trophies at once!':it[0];$('trmed').innerHTML=medalSvg(many?'a22':it[1],true);if(many)trQ.length=0;const e=$('troph');e.classList.add('on');A('trophy');setTimeout(()=>e.classList.remove('on'),2600);setTimeout(()=>{trBusy=false;showTroph()},3100)}
 function checkAch(){for(const[id,nm,,test]of ACH)if(!S.ach[id]){let ok=false;try{ok=test()}catch(e){}if(ok){S.ach[id]=1;trQ.push([nm,id]);aDirty=true;gcAch(id)}}showTroph()}
 
-let lastSlow=0,zdS=-1;
+let lastSlow=0,zdS=-1;const TABEL={};
+/* page writes only when the value changed (and nobody else rewrote the element): sT text, sW width in %, sH hidden, sD disabled, sC class, sA attribute */
+const sT=(el,v)=>{if(el._t!==v||el.firstChild!==el._n){el.textContent=v;el._t=v;el._n=el.firstChild}},sW=(el,p)=>{const v=(Math.round(p*10)/10)+'%';if(el._w!==v){el._w=v;el.style.width=v}},sH=(el,h)=>{if(el.hidden!==h)el.hidden=h},sD=(el,d)=>{if(el.disabled!==d)el.disabled=d},sC=(el,c)=>{if(el.className!==c)el.className=c},sA=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v)};
 function refresh(){
- const now=performance.now();
- {const f=Math.min(100,dealt/stageTotal*100);$('prog').style.width=(isBoss(S.stage)&&!clearing?100-f:f)+'%'}
- {const bt=$('btime');if(bossT>0&&!clearing){bt.textContent=Math.ceil(bossT)+'s left';bt.className='btime'}else{const pos=(S.stage-1)%5;bt.textContent=pos<4?`Boss in ${4-pos} stage${4-pos>1?'s':''}`:'';bt.className='btime soft'}}
+ const now=performance.now(),pv=!navOn||navOpen;/* pv: the menu's contents are on screen */
+ {const f=Math.min(100,dealt/stageTotal*100);sW($('prog'),isBoss(S.stage)&&!clearing?100-f:f)}
+ {const bt=$('btime');if(bossT>0&&!clearing){sT(bt,Math.ceil(bossT)+'s left');sC(bt,'btime')}else{const pos=(S.stage-1)%5;sT(bt,pos<4?`Boss in ${4-pos} stage${4-pos>1?'s':''}`:'');sC(bt,'btime soft')}}
  {const nx=S.tut>=3?nextUnlock():null,k=nx?nx[0]+nx[1]:'',el=$('nxu');if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=nx?`Next: <span class="nxn">${nx[0]}</span> at stage ${nx[1]}`:'';el.hidden=!nx}}
  if(zdS!==S.stage){zdS=S.stage;const pos=(S.stage-1)%5;$('zd').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<pos?'d':i===pos?'c':''}${i===4?' b':''}"></i>`).join('')}
- {const ev=evt(),e=$('evt');e.hidden=!ev||titleOn;if(ev)e.textContent=ev==='rush'?'Weekend Gem Rush ×2':'Comet Night (Wednesday)'}
- {const tv={shop:S.best>=3||Object.keys(S.iap).length>0,nova:S.best>=40||S.coresTotal>0||S.cores>0,quest:S.best>=4||S.st.novas>0,ach:S.best>=3||achN()>0||Object.keys(S.iap).length>0,exp:expOn()};for(const k in tv){const el=document.querySelector('.tab[data-tab='+k+']');if(!el)continue;el.hidden=!tv[k];if(!tv[k]&&tab===k)setTab('up');if(tv[k]&&!S.unl[k]&&S.coach.done&&performance.now()>unlNext){unlNext=performance.now()+3500;S.unl[k]=1;if(k==='ach')S.unl.inv=1;if(!titleOn)toast(({shop:'New: the Store is open! Check out pickaxe skins.',nova:'New: Supernova unlocked! Reach stage 100 to use it.',quest:'New: Daily quests unlocked!',ach:'New: Inventory! Your pickaxes, relics and trophies are here.',exp:'New: Expeditions! Send a ship out to find relics.'})[k])}}}
+ {const ev=evt(),e=$('evt');sH(e,!ev||titleOn);if(ev)sT(e,ev==='rush'?'Weekend Gem Rush ×2':'Comet Night (Wednesday)')}
+ {const tv={shop:S.best>=3||Object.keys(S.iap).length>0,nova:S.best>=40||S.coresTotal>0||S.cores>0,quest:S.best>=4||S.st.novas>0,ach:S.best>=3||achN()>0||Object.keys(S.iap).length>0,exp:expOn()};for(const k in tv){const el=TABEL[k]||(TABEL[k]=document.querySelector('.tab[data-tab='+k+']'));if(!el)continue;sH(el,!tv[k]);if(!tv[k]&&tab===k)setTab('up');if(tv[k]&&!S.unl[k]&&S.coach.done&&performance.now()>unlNext){unlNext=performance.now()+3500;S.unl[k]=1;if(k==='ach')S.unl.inv=1;if(!titleOn)toast(({shop:'New: the Store is open! Check out pickaxe skins.',nova:'New: Supernova unlocked! Reach stage 100 to use it.',quest:'New: Daily quests unlocked!',ach:'New: Inventory! Your pickaxes, relics and trophies are here.',exp:'New: Expeditions! Send a ship out to find relics.'})[k])}}}
  if(S.unl.ach&&!S.unl.inv&&!titleOn){S.unl.inv=1;toast('Trophies, pickaxes and relics are now in Inventory.')}
  $('meter').classList.toggle('on',frenLeft>0);
- $('fbar').style.width=(frenLeft>0?frenLeft/frenDur(lv('fren'))*100:fren/fNeed()*100)+'%';
- const cb=$('combo');cb.textContent=frenLeft>0?'FRENZY ×1.5':combo>1?`Combo ${combo} ×${comboMult().toFixed(2)}`:'Build frenzy';cb.className='combo'+(frenLeft>0||combo>=50?' t3':combo>=25?' t2':combo>=10?' t1':'');
- $('corehud').hidden=!(S.coresTotal||S.cores);$('corec').textContent=fmt(S.cores);$('novac').hidden=!S.st.novas;$('novan').textContent=fmt(S.st.novas);
+ sW($('fbar'),frenLeft>0?frenLeft/frenDur(lv('fren'))*100:fren/fNeed()*100);
+ const cb=$('combo');sT(cb,frenLeft>0?'FRENZY ×1.5':combo>1?`Combo ${combo} ×${comboMult().toFixed(2)}`:'Build frenzy');sC(cb,'combo'+(frenLeft>0||combo>=50?' t3':combo>=25?' t2':combo>=10?' t1':''));
+ sH($('corehud'),!(S.coresTotal||S.cores));sT($('corec'),fmt(S.cores));sH($('novac'),!S.st.novas);sT($('novan'),fmt(S.st.novas));
  const gain=novaGain();
- $('bd-nova').textContent=gain>0?'!':'';
- $('bd-exp').textContent=String(exReady()||'');
- $('bd-quest').textContent=S.qd?String(S.qd.list.filter(q=>!q.claimed&&q.p>=q.n).length||''):'';
- if(tab==='up'){document.querySelectorAll('#buyn button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.n)===String(S.opt.buy)?'true':'false'));let lk=0;UPS.forEach(u=>{const b0=$('u-'+u.id);if(u.un&&S.best<u.un){b0.hidden=lk++>=2;b0.classList.add('locked');b0.classList.remove('ok');b0.disabled=true;$('ul-'+u.id).textContent='Locked';$('ue-'+u.id).textContent='Unlocks at stage '+u.un;$('uc-'+u.id).textContent='—';$('ua-'+u.id).style.width='0%';return}b0.hidden=false;b0.classList.remove('locked');const L=lv(u.id),done=L>=umax(u),P=plan(u),c=P.c,b=$('u-'+u.id),ms=u.id==='pick'||u.id==='dpow';
-  $('ul-'+u.id).textContent=done?'Max'+(u.id==='drone'&&nextOC()?' · more at Nova #'+nextOC():''):'Lv '+L+(P.n>1?' → '+(L+P.n):'')+(ms&&P.n<=1&&nextMs(L)<=umax(u)?' · ×2 at '+nextMs(L):'');$('ue-'+u.id).textContent=done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`;$('uc-'+u.id).textContent=done?'—':fmt(c);
-  $('ua-'+u.id).style.width=(done?100:Math.min(100,S.gems/c*100))+'%';b.disabled=done||S.gems<c;b.classList.toggle('ok',!done&&S.gems>=c)})}
- if(tab==='nova'){{const n=S.st.novas,e=$('nv-count');e.hidden=!n;e.textContent=`${fmt(n)} Supernova${n===1?"":"s"} done`}$('nv-cores').textContent=`${fmt(S.cores)} Star Core${S.cores===1?'':'s'}`;$('nv-bonus').textContent=S.st.novas<1?`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}. Each Supernova you do adds +10% more.`:`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}, and each of your ${fmt(S.st.novas)} Supernova${S.st.novas===1?'':'s'} adds +10% on top.`;
-  if(!novaArm){const b=$('novabtn');b.disabled=gain<=0;b.textContent=gain>0?`Go Supernova: +${fmt(gain)} core${gain===1?'':'s'}`:S.runBest<novaAt()?'Reach stage '+novaAt()+' to go Supernova':'Reach stage '+nextCore()+' for your next core'}
+ sT($('bd-nova'),gain>0?'!':'');
+ sT($('bd-exp'),String(exReady()||''));
+ sT($('bd-quest'),S.qd?String(S.qd.list.filter(q=>!q.claimed&&q.p>=q.n).length||''):'');
+ if(tab==='up'&&pv){document.querySelectorAll('#buyn button').forEach(x=>sA(x,'aria-pressed',String(x.dataset.n)===String(S.opt.buy)?'true':'false'));let lk=0;UPS.forEach(u=>{const b0=$('u-'+u.id);if(u.un&&S.best<u.un){sH(b0,lk++>=2);b0.classList.add('locked');b0.classList.remove('ok');sD(b0,true);sT($('ul-'+u.id),'Locked');sT($('ue-'+u.id),'Unlocks at stage '+u.un);sT($('uc-'+u.id),'—');sW($('ua-'+u.id),0);return}sH(b0,false);b0.classList.remove('locked');const L=lv(u.id),done=L>=umax(u),P=plan(u),c=P.c,b=$('u-'+u.id),ms=u.id==='pick'||u.id==='dpow';
+  sT($('ul-'+u.id),done?'Max'+(u.id==='drone'&&nextOC()?' · more at Nova #'+nextOC():''):'Lv '+L+(P.n>1?' → '+(L+P.n):'')+(ms&&P.n<=1&&nextMs(L)<=umax(u)?' · ×2 at '+nextMs(L):''));sT($('ue-'+u.id),done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`);sT($('uc-'+u.id),done?'—':fmt(c));
+  sW($('ua-'+u.id),done?100:Math.min(100,S.gems/c*100));sD(b,done||S.gems<c);b.classList.toggle('ok',!done&&S.gems>=c)})}
+ if(tab==='nova'&&pv){{const n=S.st.novas,e=$('nv-count');sH(e,!n);sT(e,`${fmt(n)} Supernova${n===1?"":"s"} done`)}sT($('nv-cores'),`${fmt(S.cores)} Star Core${S.cores===1?'':'s'}`);sT($('nv-bonus'),S.st.novas<1?`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}. Each Supernova you do adds +10% more.`:`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}, and each of your ${fmt(S.st.novas)} Supernova${S.st.novas===1?'':'s'} adds +10% on top.`);
+  if(!novaArm){const b=$('novabtn');sD(b,gain<=0);sT(b,gain>0?`Go Supernova: +${fmt(gain)} core${gain===1?'':'s'}`:S.runBest<novaAt()?'Reach stage '+novaAt()+' to go Supernova':'Reach stage '+nextCore()+' for your next core')}
   const nx=nextCore();
   {const P=[pk('start')?`You'll restart at stage ${startStage()} with about ${fmt(hsGems(1,startStage()))} gems to rebuy upgrades (Head start perk).`:`You'll restart at stage ${startStage()}.`,'Resets gems and gem upgrades. Keeps cores, perks, trophies and quests.',`This run's best: stage ${S.runBest}.`,gain>0?`More cores at stage ${nx}.`:`First cores at stage ${novaAt()}.`];if(gain>0)P.push(`After going Supernova: ${dmgB(novaML(gain,1))} damage (now ${dmgB(novaML())}).`);const k=P.join('|');const el=$('nv-note');if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=P.map(x=>'<span>'+x+'</span>').join(' ')}}
   if(nmsKey!==S.st.novas){nmsKey=S.st.novas;const n=S.st.novas;const G=[];NOVA_MS.forEach(m=>{const g=G[G.length-1];if(g&&g[0].n===m.n)g.push(m);else G.push([m])});$('nms').innerHTML=G.map(g=>{const N=g[0].n,d=n>=N;return `<div class="nm${d?' done':''}${g.some(m=>m.sk==='eternity')?' leg':''}${g.length>1?' multi':''}"><div class="nmr">${g.map(m=>`<div class="nmi">${msIco(m,'nm-')}<div><b>#${N} · ${m.t}</b><small>${m.d}</small></div></div>`).join('')}</div><i>${d?'✓':(N-n)+' more'}</i></div>`}).join('')}
-  document.querySelectorAll('#buyk button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.n)===String(S.opt.buyk)?'true':'false'));
-  PERKS.forEach(u=>{const P=planK(u),L=P.L,done=!P.n,c=P.c,b=$('k-'+u.id);$('kl-'+u.id).textContent=done?'Max':'Lv '+L+(P.n>1?' → '+(L+P.n):'');$('ke-'+u.id).textContent=done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`;$('kc-'+u.id).textContent=done?'—':fmt(c);$('ka-'+u.id).style.width=(done?100:Math.min(100,S.cores/c*100))+'%';b.disabled=done||S.cores<c;b.classList.toggle('ok',!done&&S.cores>=c);b.title=PDESC[u.id]})}
- if(tab==='set')ttSync();
+  document.querySelectorAll('#buyk button').forEach(x=>sA(x,'aria-pressed',String(x.dataset.n)===String(S.opt.buyk)?'true':'false'));
+  PERKS.forEach(u=>{const P=planK(u),L=P.L,done=!P.n,c=P.c,b=$('k-'+u.id);sT($('kl-'+u.id),done?'Max':'Lv '+L+(P.n>1?' → '+(L+P.n):''));sT($('ke-'+u.id),done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`);sT($('kc-'+u.id),done?'—':fmt(c));sW($('ka-'+u.id),done?100:Math.min(100,S.cores/c*100));sD(b,done||S.cores<c);b.classList.toggle('ok',!done&&S.cores>=c);if(b._ti!==u.id){b._ti=u.id;b.title=PDESC[u.id]}})}
+ if(tab==='set'&&pv)ttSync();
  if(tab==='quest'&&qDirty){qDirty=false;renderQuests()}
  if(tab==='shop'&&storeDirty){storeDirty=false;renderStore()}
- $('bd-shop').textContent=shopN?String(shopN):S.unl.shopSeen?'':'!';
+ sT($('bd-shop'),shopN?String(shopN):S.unl.shopSeen?'':'!');
  if(tab==='ach'&&aDirty){aDirty=false;renderInv()}
  if(tab==='exp'){if(expDirty){expDirty=false;renderExplore()}else exTick()}else if(now-lastSlow>800)exTick();
- if(now-lastSlow>800){lastSlow=now;ensureQuests();if(!titleOn)checkAch();unlockToasts();if(tab==='set'){renderStats();renderHelp()}if(tab==='quest'){const m=new Date();m.setHours(24,0,0,0);$('qreset').textContent='New quests in '+hm((m-Date.now())/1000)}}
+ if(now-lastSlow>800){lastSlow=now;ensureQuests();if(!titleOn)checkAch();unlockToasts();if(tab==='set'&&pv){renderStats();renderHelp()}if(tab==='quest'&&pv){const m=new Date();m.setHours(24,0,0,0);sT($('qreset'),'New quests in '+hm((m-Date.now())/1000))}}
  refreshAb();
  const it=titleOn?0:(bossT>0&&!clearing)?3:frenLeft>0?2:1;if(it!==inten){inten=it;A('setIntensity',it)}}
 
@@ -910,7 +913,7 @@ const TABN={up:'Upgrades',shop:'Store',nova:'Supernova',exp:'Explore',quest:'Que
 let navOn=false,navOpen=false;
 function navLayout(){navOn=!sideMQ.matches;shopEl.classList.toggle('nav',navOn);appEl.classList.toggle('sheetmode',navOn);appEl.style.setProperty('--tabh',tabsEl.offsetHeight+'px');if(!navOn){navOpen=false;shopEl.classList.remove('open');setTab(tab)}else if(!navOpen)markTabs()}
 function markTabs(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',navOpen&&b.dataset.tab===tab?'true':'false'))}
-function openPanel(t){setTab(t);if(!navOn)return;navOpen=true;shopEl.classList.add('open');$('ptitle').textContent=TABN[t]||'';markTabs();const tb=document.querySelector('.tab[data-tab='+t+']');if(tb)tb.classList.remove('pulse');if(t==='nova'&&!S.tips.novaInfo){S.tips.novaInfo=1;$('nx').hidden=false}}
+function openPanel(t){setTab(t);if(!navOn)return;navOpen=true;lastUI=0;shopEl.classList.add('open');$('ptitle').textContent=TABN[t]||'';markTabs();const tb=document.querySelector('.tab[data-tab='+t+']');if(tb)tb.classList.remove('pulse');if(t==='nova'&&!S.tips.novaInfo){S.tips.novaInfo=1;$('nx').hidden=false}}
 function closePanel(){if(!navOn)return;navOpen=false;shopEl.classList.remove('open');markTabs()}
 $('pclose').addEventListener('click',()=>{A('init');closePanel()});
 $('gear').addEventListener('click',()=>{A('init');if(navOn){if(navOpen&&tab==='set')closePanel();else openPanel('set')}else setTab('set')});
@@ -926,8 +929,8 @@ const AB={storm:{name:'Storm',un:15,cd:75,go(){stormT=6+(RV.storm||0);stormAcc=0
   const td=tapD(lv('pick'))*novaM()*sbv('tap',1)*40;for(const p of pieces.slice()){const d=Math.max(td,p.max*(p.cls===4&&isBoss(S.stage)?.25:1.01));damage(p,d,p.x,p.y,true,'bomb')}}}};
 const abOn=a=>a.ok?a.ok():S.best>=a.un,abCdOf=k=>AB[k].cd*Math.max(.2,(1-.05*pe('qc'))*(1-(RV.cd||0)));
 for(const k in AB){$('ab-'+k).addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();A('init');if(titleOn||abCd[k]>0||!abOn(AB[k]))return;if(AB[k].go()===false)return;abCd[k]=abCdOf(k);buzz(40)})}
-function refreshAb(){for(const k in AB){const a=AB[k],b=$('ab-'+k),on=abOn(a);b.hidden=!on||titleOn;if(!on)continue;if(!S.unl['ab_'+k]){S.unl['ab_'+k]=1;if(!titleOn){toast('New ability: '+a.name+'! Tap it to use it.');tip('ab_'+k,'Tap '+a.name+' on the right!')}}
- const act=(k==='storm'&&stormT>0)||(k==='over'&&overT>0);{const pv=Math.round(Math.min(1,abCd[k]/abCdOf(k))*200)/200;if(b._p!==pv){b._p=pv;b.style.setProperty('--p',String(pv))}}b.classList.toggle('ready',abCd[k]<=0);$('ab-'+k+'-t').textContent=act?'Active!':abCd[k]>0?Math.ceil(abCd[k])+'s':a.name}}
+function refreshAb(){for(const k in AB){const a=AB[k],b=$('ab-'+k),on=abOn(a);sH(b,!on||titleOn);if(!on)continue;if(!S.unl['ab_'+k]){S.unl['ab_'+k]=1;if(!titleOn){toast('New ability: '+a.name+'! Tap it to use it.');tip('ab_'+k,'Tap '+a.name+' on the right!')}}
+ const act=(k==='storm'&&stormT>0)||(k==='over'&&overT>0);{const pv=Math.round(Math.min(1,abCd[k]/abCdOf(k))*200)/200;if(b._p!==pv){b._p=pv;b.style.setProperty('--p',String(pv))}}b.classList.toggle('ready',abCd[k]<=0);sT($('ab-'+k+'-t'),act?'Active!':abCd[k]>0?Math.ceil(abCd[k])+'s':a.name)}}
 function unlockToasts(){if(!S.coach.done)return;for(const u of UPS)if(u.un&&S.best>=u.un&&!S.unl['u_'+u.id]&&performance.now()>unlNext){unlNext=performance.now()+3500;S.unl['u_'+u.id]=1;if(!titleOn)toast('New upgrade unlocked: '+u.name+'!')}}
 
 /* ---------- store & in-app purchases ---------- */
@@ -1384,14 +1387,17 @@ setInterval(()=>save(),5000);addEventListener('pagehide',()=>save('hard'));
 
 
 let last=performance.now(),lastUI=0;
-/* frame pacing: redraw at 30fps when nobody has touched the screen for a while or a menu covers the play area; any touch or big moment brings 60 back */
+/* frame pacing (Settings > Frame rate). Auto: 60 while playing, 30 when nobody has touched the screen for 6s, a menu covers the play area or Graphics is Low; the Supernova animation always runs at 60. 30 and 60 are fixed caps; max = the screen's own rate (only offered on screens faster than 60Hz) */
 const IDLE_MS=6000;let lastIn=performance.now(),wasSlow=false;
+let hzP=0,hzA=[],dispHz=60;const hzName=()=>{let b=120,bd=1e9;for(const v of[75,90,120,144,165,240]){const d=Math.abs(v-dispHz);if(d<bd){bd=d;b=v}}return String(b)};
+function hzShow(){const b=$('ofpsmax');if(!b)return;const on=dispHz>70;if(b.hidden===on)b.hidden=!on;if(on&&b.textContent!==hzName())b.textContent=hzName();const cur=S.opt.fps==='max'&&!on?'60':(S.opt.fps||'auto');document.querySelectorAll('#ofps button').forEach(x=>{const v=x.dataset.f===cur?'true':'false';if(x.getAttribute('aria-pressed')!==v)x.setAttribute('aria-pressed',v)})}
+function hzTick(now){const d=now-hzP;hzP=now;if(d>2&&d<50)hzA.push(d);if(hzA.length>=90){hzA.sort((a,b)=>a-b);const h=1000/hzA[45];hzA=[];if(h>dispHz+8){dispHz=h;hzShow()}}}
 /* pop-ups wait for a pause in tapping, and ignore taps for 0.8s after they appear, so spam taps can't close them */
 function busyTap(){return performance.now()-lastIn<1400}
 {const mods=[...document.querySelectorAll('.modal')],guard=m=>{m.classList.add('mguard');clearTimeout(m._gt);m._gt=setTimeout(()=>m.classList.remove('mguard'),800)};const mo=new MutationObserver(l=>{for(const r of l){const m=r.target;if(!m.hidden&&r.oldValue!==null)guard(m)}});for(const m of mods)mo.observe(m,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true})}
 const markIn=()=>{lastIn=performance.now()};for(const ev of['pointerdown','pointermove','touchstart','keydown','wheel'])window.addEventListener(ev,markIn,{capture:true,passive:true});
 function fxBusy(){return frenLeft>0||!!comet||!!ufo||shower.length>0||!!hole||!!jack||!!reel||!!orbit||novaT>0||hs>0||warp>.02||clearing||flashA>.02||flashR>.02}
-let fc=0,errN=0,lagT=0;
+let fc=0,errN=0,lagT=0,gemsTx=null;const gemsEl=$('gems');
 /* ---------- coach: first-session guidance (arrow + bubble) ---------- */
 let unlNext=0,coachK='',coachGS=0,coachGT=0,coachP=null,coachKT=0,cThru=false,cUp=0,cBT=0,cBW=0,cBH=0,cBX=-1,cBY=-1,intro=null;const cEl=$('coach'),cBub=$('cbub'),cWrap=$('cwrap');
 function coachEl(el){if(!el||el.offsetParent===null)return null;const R=el.getBoundingClientRect();return R.width?{x:R.left+R.width/2,y:R.top+R.height/2,r:Math.min(R.width,R.height)/2}:null}
@@ -1625,7 +1631,7 @@ function coachTick(){
  {let th=false;if(!hold){const L=bx-sr.left,Tp=by-sr.top,R=L+cBW,B=Tp+cBH,ov=o=>o&&o.x+o.r>L&&o.x-o.r<R&&o.y+o.r>Tp&&o.y-o.r<B;for(const q of pieces)if(ov(q)){th=true;break}if(!th)th=ov(jack)||ov(comet&&{x:comet.x,y:comet.y,r:26})||ov(ufo&&{x:ufo.x,y:ufo.y,r:40})}
   if(th!==cThru){cThru=th;cBub.classList.toggle('thru',th)}}
  if(nw||Math.abs(bx-cBX)>.5||Math.abs(by-cBY)>.5){cBX=bx;cBY=by;cBub.style.left=bx.toFixed(1)+'px';cBub.style.top=by.toFixed(1)+'px'}}
-function frame(now){requestAnimationFrame(frame);const slow=(navOn&&navOpen)||(now-lastIn>IDLE_MS&&!fxBusy());if(slow&&now-last<30)return;const raw=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!slow&&!wasSlow)ft=ft*.95+raw*1000*.05;wasSlow=slow;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
+function frame(now){requestAnimationFrame(frame);hzTick(now);const fo=S.opt.fps,lim=fo==='30'?28:fo==='60'?12:fo==='max'?0:(S.opt.q==='low'||(navOn&&navOpen)||(now-lastIn>IDLE_MS&&novaT<=0))?28:12;if(now-last<lim)return;const slow=lim>20,raw=Math.min(.05,Math.max(0,(now-last)/1000));if(slow===wasSlow)ft=ft*.95+Math.min(80,now-last)*(slow?.5:1)*.05;last=now;wasSlow=slow;if(S.skin==='eternity')etH+=raw*(36+Math.min(combo,120)*1.5+(frenLeft>0?200:0));
  if(S.opt.q==='high')Q=1;else if(S.opt.q==='low')Q=.5;else if(ft>25)Q=.55;else if(ft<18)Q=1;
  {if(S.opt.q==='low'){if(dprCap!==1.25){dprCap=1.25;size()}}else if(S.opt.q==='high'){if(dprCap!==2){dprCap=2;size()}}else if(dprCap===2&&!titleOn){lagT=ft>30?lagT+raw:Math.max(0,lagT-raw*2);if(lagT>4){dprCap=1.25;size()}}}
  if(!S.opt.shake){shake=0;zoom=0}
@@ -1634,8 +1640,8 @@ function frame(now){requestAnimationFrame(frame);const slow=(navOn&&navOpen)||(n
  if(fc%30===0||layoutDirty){layoutDirty=false;const a=$('gemi').getBoundingClientRect(),b=stage.getBoundingClientRect();stageR=b;gemT={x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2};const sb=$('stgbox').getBoundingClientRect();hudB=Math.min(H*.3,sb.bottom-b.top);tabsH=navOn?tabsEl.offsetHeight:0}
  {const v=navOn?tabsH:0;if(Math.abs(v-VIS)>.5){VIS=v;appEl.style.setProperty('--vis',v+'px');appEl.style.setProperty('--tabh',v+'px')}}
  PB=Math.max(hudB+H*.35,H-VIS);{const ty=hudB+(PB-hudB)*.5;CY+=(ty-CY)*Math.min(1,raw*7)}
- fc++;try{update(dt,now/1000);if(!titleOn||!cEl.hidden)coachTick();if(!(S.opt.q==='low'&&(fc&1)))draw(now/1000);errN=Math.max(0,errN-.01)}catch(e){errN++;if(errN<4)console.error(e);try{if(cx.reset)cx.reset();cx.setTransform(dpr,0,0,dpr,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}catch(_){}if(errN>8){errN=0;try{parts=[];floats=[];gemsF=[];hazards=[];clearing=false;spawnStage()}catch(_){}}}
- shown+=(S.gems-shown)*Math.min(1,raw*12);if(Math.abs(S.gems-shown)<.5)shown=S.gems;$('gems').textContent=fmt(shown);
+ fc++;try{update(dt,now/1000);if(!titleOn||!cEl.hidden)coachTick();draw(now/1000);errN=Math.max(0,errN-.01)}catch(e){errN++;if(errN<4)console.error(e);try{if(cx.reset)cx.reset();cx.setTransform(dpr,0,0,dpr,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}catch(_){}if(errN>8){errN=0;try{parts=[];floats=[];gemsF=[];hazards=[];clearing=false;spawnStage()}catch(_){}}}
+ shown+=(S.gems-shown)*Math.min(1,raw*12);if(Math.abs(S.gems-shown)<.5)shown=S.gems;{const g=fmt(shown);if(g!==gemsTx){gemsTx=g;gemsEl.textContent=g}}
  if(now-lastUI>120){lastUI=now;try{refresh()}catch(e){if(errN<4)console.error(e)}}}
 function offlineCalc(sec){const cp=S.iap&&S.iap['rocknova.cargo']?1:0;sec=Math.max(0,Math.min((8+4*pe('cargo')+12*cp)*3600,sec||0));const dps=lv('drone')*droneD(lv('dpow'))/.8*novaM()*sbv('drone',1);const cap=baseGem(S.stage)*21*offM()/90*sec*.65;const e=Math.max(Math.min(cap,dps*sec*3.5*baseGem(S.stage)/hpFor(S.stage)*offM()),recentG(sec/60*.05));return isFinite(e)?e*(1+cp)*(passOn()?2:1)*(1+(RV.off||0)):0}
 function load(data){let d=data&&typeof data.gems==='number'?data:null;
