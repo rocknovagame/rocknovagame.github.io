@@ -131,21 +131,22 @@ const droneD=L=>10*Math.pow(1.5,L)*Math.pow(2,msN(L))*(nm(6)?1.5:1)*(nm(22)?2:1)
 const bombN=L=>Math.max(L>10?3:6,26-2*L);
 const frenDur=L=>6+L+(nm(14)?2:0);
 const luckyC=L=>Math.min(.6,.02+.02*L),chainC=L=>Math.min(L>12?.95:.8,.1+.06*L),chainN=L=>Math.min(8,2+Math.floor(L/3)),comboCap=L=>100+50*L,shockP=L=>.15+.05*L,orbitT=L=>Math.max(L>10?4:8,30-2*L),holeT=L=>Math.max(L>10?10:20,50-3*L);
+const r1=x=>Math.round(x*10)/10;
 const UPS=[
  {id:'pick',name:'Pickaxe',c:'#f0c6d5',base:25,grow:1.5,max:999,eff:L=>fmtL(Math.log10(tapD(L))+novaML())+' dmg'},
  {id:'crit',name:'Crit chance',c:'#ffd84d',base:40,grow:3,max:24,eff:L=>Math.round(critC(L)*100)+'%'},
  {id:'critp',name:'Crit power',c:'#ff8a4a',base:120,grow:3,max:40,eff:L=>'×'+critM(L)},
  {id:'drone',name:'Laser drones',c:'#7fe3ff',base:60,grow:1.5,max:20,eff:L=>L+(L===1?' drone':' drones')},
  {id:'dpow',name:'Laser power',c:'#5ff2d6',base:40,grow:1.6,max:999,eff:L=>fmtL(Math.log10(droneD(L))+novaML())+' dmg'},
- {id:'bomb',name:'Bombs',c:'#ff6fae',base:300,grow:3,max:20,eff:L=>L?'every '+bombN(L)+' taps':'none'},
+ {id:'bomb',name:'Bombs',c:'#ff6fae',base:300,grow:3,max:20,eff:L=>L?'every '+bombN(L)+' taps · ×'+r1(1+L*.5)+' dmg':'none'},
  {id:'greed',name:'Greed',c:'#8ffbe6',base:200,grow:1.8,max:999,eff:L=>'+'+L*10+'% gems'},
  {id:'fren',name:'Frenzy',c:'#ff9ac6',base:500,grow:3,max:16,eff:L=>frenDur(L)+'s'},
- {id:'lucky',name:'Lucky gems',c:'#7dff3a',un:6,base:150,grow:3,max:29,eff:L=>L?Math.round(luckyC(L)*100)+'% for ×10':'off'},
+ {id:'lucky',name:'Lucky gems',c:'#7dff3a',un:6,base:150,grow:3,max:15,eff:L=>L?Math.round(luckyC(L)*100)+'% for ×10':'off'},
  {id:'chain',name:'Chain lightning',c:'#8fe9ff',un:8,base:400,grow:3,max:18,eff:L=>L?Math.round(chainC(L)*100)+'% · '+chainN(L)+' arcs':'off'},
- {id:'combo',name:'Overdrive',c:'#ff9a3d',un:10,base:800,grow:3,max:20,eff:L=>'combo ×'+(1+comboCap(L)*.02).toFixed(0)+' max'},
+ {id:'combo',name:'Overdrive',c:'#ff9a3d',un:10,base:800,grow:3,max:10,eff:L=>'combo ×'+(1+comboCap(L)*.02).toFixed(0)+' max'},
  {id:'shock',name:'Shockwave',c:'#b48bff',un:12,base:3000,grow:3,max:20,eff:L=>L?Math.round(shockP(L)*100)+'% blast':'off'},
- {id:'orbit',name:'Orbital strike',c:'#ff4f6a',un:18,base:2e4,grow:3,max:20,eff:L=>L?'every '+orbitT(L)+'s':'off'},
- {id:'hole',name:'Black hole',c:'#7a3dff',un:24,base:1.5e5,grow:3,max:20,eff:L=>L?'every '+holeT(L)+'s':'off'}
+ {id:'orbit',name:'Orbital strike',c:'#ff4f6a',un:18,base:2e4,grow:3,max:20,eff:L=>L?'every '+orbitT(L)+'s · ×'+r1(1+.25*L)+' dmg':'off'},
+ {id:'hole',name:'Black hole',c:'#7a3dff',un:24,base:1.5e5,grow:3,max:20,eff:L=>L?'every '+holeT(L)+'s · ×'+r1(1+.3*L)+' dmg':'off'}
 ];
 const PERKS=[
  {id:'start',name:'Head start',c:'#8fb8ff',max:6,mx2:4,cost:L=>Math.round(10*Math.pow(1.9,L)),eff:L=>'stage '+(1+5*L)+(L?' + gems':'')},
@@ -161,10 +162,10 @@ const PERKS=[
 ];
 const PDESC={start:'Begin every run further out, with the gems you would have earned',auto:'Hits a random rock for you',timer:'More time to beat bosses',luck:'More comets and golden rocks',mega:'Some crits hit three times harder',cargo:'Drones mine longer while you are away',yield:'More Star Cores from every Supernova',rush:'Longer Nova Rush (×5 damage) after each Supernova',qc:'Abilities recharge faster',power:'More damage. No max level'};
 const pmax=u=>u.max+(u.mx2&&nm(3)?u.mx2:0)+(u.max<999?2*((nm(13)?1:0)+(nm(45)?1:0)+(nm(3000)?1:0)):0);
-const OC_AT=[2,4,6,8,10,13,16,20,25,30,40,50,60,75,90,125,175,250,400,750,1500,4000];const DR_AT=[2,6,10,16,25,40,60,90,125,175,250,400];/* Overclock tiers that also add +5 drone slots (max 80) */const drN=()=>DR_AT.filter(n=>nm(n)).length;const ocN=()=>OC_AT.filter(n=>nm(n)).length;
+const OC_AT=[2,6,10,16,25,40,60,90,125,175,250,400];/* Overclock = +5 drone slots each (max 80); other capped upgrades have fixed limits */const ocN=()=>OC_AT.filter(n=>nm(n)).length;
 const nextOC=()=>OC_AT.find(n=>S.st.novas<n);
-const UHC={crit:24,lucky:29,chain:18};/* past these levels the effect is already at its ceiling */
-const umax=u=>{if(u.max>=999)return u.max;const n=ocN();const m=u.id==='drone'?u.max+5*drN():u.max+5*n;return UHC[u.id]?Math.min(UHC[u.id],m):m};
+const UHC={crit:24,chain:18};/* past these levels the effect is already at its ceiling */
+const umax=u=>{if(u.max>=999)return u.max;const n=ocN();const m=u.id==='drone'?u.max+5*n:u.max;return UHC[u.id]?Math.min(UHC[u.id],m):m};
 const rushDur=L=>Math.round((60+15*L)*(nm(30)?2:1)*(1+(RV.rush||0)));
 const NOVA_MS=[
  {n:1,ic:'drone',c:'#7fe3ff',t:'Starting fleet',d:'Every run starts with 3 laser drones'},
@@ -201,8 +202,8 @@ const NOVA_MS=[
  {n:3000,ic:'perk2',c:'#ffffff',t:'Star perks V',d:'+2 more max levels on every star perk'},
  {n:5000,ic:'pick',sk:'eternity',c:'#ffffff',t:'Eternity pickaxe',d:'Color-shifting skin that reacts to your hits: 3× damage, 3× gems, +10% crit, +3s frenzy'}
 ];
-{const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII'],C=['#ff8a4a','#ff6a3a','#ff3d9a','#b48bff'];
- OC_AT.forEach((n,k)=>NOVA_MS.push({n,ic:'overclock',c:C[k%4],t:'Overclock '+R[k],d:k===0?'+5 drone slots (max 25) and +5 max level on every capped upgrade':DR_AT.includes(n)?'+5 more drone slots (max '+(20+5*(DR_AT.indexOf(n)+1))+') and +5 more max levels':'+5 more max levels on every capped upgrade'}));
+{const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],C=['#ff8a4a','#ff6a3a','#ff3d9a','#b48bff'];
+ OC_AT.forEach((n,k)=>NOVA_MS.push({n,ic:'overclock',c:C[k%4],t:'Overclock '+R[k],d:k===0?'+5 drone slots (max 25)':'+5 more drone slots (max '+(25+5*k)+')'}));
  NOVA_MS.sort((a,b)=>a.n-b.n)};
 const ACH=[
  ['a1','First Crack','Smash a rock',()=>S.smashed>=1],['a2','Rock Breaker','Smash 100 rocks',()=>S.smashed>=100],['a3','Demolition Crew','Smash 1,000 rocks',()=>S.smashed>=1000],['a4','Planet Cracker','Smash 10,000 rocks',()=>S.smashed>=1e4],
@@ -233,7 +234,7 @@ const QT=[
 /* ---------- state ---------- */
 const defSt=()=>({taps:0,crits:0,bosses:0,comets:0,maxCombo:0,novas:0,gold:0,tnt:0,haz:0,time:0,qall:0,ufo:0,shower:0,chest:0,storm:0,race:0,jack:0,j777:0,shares:0});
 const defOpt=()=>({music:55,sfx:80,shake:true,hap:true,q:'auto',muted:false,flash:!matchMedia('(prefers-reduced-motion: reduce)').matches,buy:1,notif:false,sheet:true,autob:true,aim:true});
-const fresh=()=>({acct:'',gems:0,total:0,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
+const fresh=()=>({acct:'',gems:0,total:0,rate:0,stage:1,best:1,runBest:1,ups:{},saved:Date.now(),smashed:0,cores:0,coresTotal:0,perks:{},ach:{},st:defSt(),opt:defOpt(),qd:null,tut:0,coach:{},login:{last:'',streak:0},tips:{},unl:{},iap:{},cdmg:{},skin:'classic',ad:{gemUntil:0,chest:''},vault:0,vgain:0,vfull:0,pass:{until:0,day:''},offers:{},wk:null,ev:null,evs:{},evSeen:'',rel:{lv:{},pity:0},ex:null,v:3});
 let S=fresh(),RV={};
 const lv=id=>S.ups[id]||0, pk=id=>S.perks[id]||0;
 const novaML=(dc,dn)=>Math.log10(1+.1*(S.coresTotal+(dc||0)))+Math.log10(1+.1*pk('power'))+(S.st.novas+(dn||0))*0.0413927;
@@ -442,12 +443,12 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.6',BUILD='100';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.6',BUILD='103';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
 function busyOff(){clearTimeout(busyT);const b=$('busy');if(b)b.hidden=true}
-function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;showToast(tq.shift())}
+function nextToast(){if(!tq.length){tBusy=false;return}tBusy=true;if(document.querySelector('.modal:not([hidden])')){setTimeout(nextToast,700);return}showToast(tq.shift())}
 function hint(t){const h=$('hint');if(t){h.dataset.src=t;h.textContent=t;h.dataset.off='0'}else h.dataset.off='1'}
 function spawnGems(x,y,val,n,c){n=Math.max(1,Math.min(n,10));if(gemsF.length>36)n=Math.max(1,Math.ceil(n*(1-(gemsF.length-36)/54)));if(!(val>0))return;if(gemsF.length>90){S.gems+=val;S.total+=val;return}
  for(let i=0;i<n;i++){const a=Math.random()*6.28,v=120+Math.random()*240;gemsF.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t:0,val:val/n,c:c!=null?c:i%4,sp:Math.random()*6,sx:0,sy:0})}}
@@ -458,7 +459,7 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
 function ensureQuests(){const k=dayKey();if(S.qd&&S.qd.day===k&&Array.isArray(S.qd.list)&&S.qd.list.length===3&&S.qd.list.every(q=>q&&QT[q.i]&&Number.isInteger(q.tier)&&q.n===QT[q.i].ns[q.tier]&&typeof q.p==='number'&&q.p>=0&&q.p<=q.n&&typeof q.claimed==='boolean'))return;let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))%2147483647;seed=h||7;const pool=QT.map((q,i)=>i);const list=[];
  while(list.length<3){const i=pool.splice(Math.floor(rnd()*pool.length),1)[0],tier=Math.floor(rnd()*3);list.push({k:QT[i].k,i,n:QT[i].ns[tier],tier,p:0,claimed:false})}
  S.qd={day:k,list,bonus:false};qDirty=true}
-let qDirty=true,aDirty=true;
+let qDirty=true,aDirty=true,actG=0,rateT=0;
 function bump(k,v){if(!S.qd||!Array.isArray(S.qd.list))return;for(const q of S.qd.list)if(q.k===k&&!q.claimed){const np=k==='combo'?Math.max(q.p,v):q.p+(v||1);if(Math.min(q.n,np)!==q.p){q.p=Math.min(q.n,np);qDirty=true}}}
 
 /* ---------- game ---------- */
@@ -489,7 +490,7 @@ function shatter(p){const i=pieces.indexOf(p);if(i<0)return;pieces.splice(i,1);S
  if(p.v==='chest'){S.st.chest++;float(p.x,p.y-p.r,'TREASURE!','#ffd84d',32,1);if(Math.random()<.5)startFrenzy(3);else{gemBoostT=Math.min(180,gemBoostT+30);banner(gemBoostT>30?'GEM BOOST +30s':'GEM BOOST ×2')}}
  if(p.v==='rainbow'){float(p.x,p.y-p.r,'RAINBOW!','#ff9df0',30,1);startFrenzy(3)}
  if(p.v==='gold'){S.st.gold++;bump('gold');tip('gold','Golden rocks drop 8× gems');float(p.x,p.y-p.r,'GOLDEN!','#ffd84d',30,1)}
- spawnGems(p.x,p.y,baseGem(S.stage)*[0,1,2,4,15][p.cls]*gemM()*comboMult()*(frenLeft>0?2:1)*gm,2+p.cls*2+(gm>1?4:0),gm>1?2:null);
+ {const v=baseGem(S.stage)*[0,1,2,4,15][p.cls]*gemM()*comboMult()*(frenLeft>0?2:1)*gm;actG+=v;spawnGems(p.x,p.y,v,2+p.cls*2+(gm>1?4:0),gm>1?2:null)}
  if(S.tut===0&&p.cls>=3)S.tut=1;
  const kids=p.cls===4?4:p.cls===3?3:p.cls===2?2:0,kc=p.cls===4?2:p.cls-1,kr=p.r*(p.cls===4?.5:p.cls===3?.52:.6);
  for(let k=0;k<kids;k++){const a=k/kids*6.28+Math.random()*.8,v=150+Math.random()*130,roll=Math.random(),vv=roll<.008*luck()?'rainbow':roll<.033*luck()?'gold':(kc===1&&S.stage>=8&&roll<.033*luck()+.06)?'tnt':'',c=rock(p.x+Math.cos(a)*p.r*.35,p.y+Math.sin(a)*p.r*.35,kr,kc,stageH*(kc===2?.35:.15),vv);c.vx=Math.cos(a)*v+p.vx*.3;c.vy=Math.sin(a)*v+p.vy*.3;c.spawn=.4;pieces.push(c)}
@@ -499,7 +500,7 @@ function shatter(p){const i=pieces.indexOf(p);if(i<0)return;pieces.splice(i,1);S
 
 function stageClear(){const boss=isBoss(S.stage);clearing=true;bossT=0;if(S.stage>=S.runBest)vaultAdd(vaultCap()/120*(boss?3:1)*(1+(RV.vault||0)));
  for(const h of hazards){sparks(h.x,h.y,8,'#ff8a2a')}hazards=[];
- spawnGems(W/2,CY,baseGem(S.stage)*(boss?25:5)*gemM(),boss?10:6);
+ {const v=baseGem(S.stage)*(boss?25:5)*gemM();actG+=v;spawnGems(W/2,CY,v,boss?10:6)}
  if(boss){S.st.bosses++;bump('boss');bossRelic();evPts('boss',3);if(S.st.bosses===3)setTimeout(notifAsk,2600);if(S.st.bosses>=5&&!S.unl.rvb&&(S.st.time||0)>=420)S.unl.rvp=1}bump('stage');
  banner(boss?'BOSS DOWN!':'CLEAR!');A('fanfare');A('warp');S.stage+=(S.stage<S.best*.5?(nm(300)?5:nm(150)?3:nm(75)?2:1):1);{const ob=S.best;S.best=Math.max(S.best,S.stage);if(S.best>ob)gcScore()}S.runBest=Math.max(S.runBest,S.stage);wkCheck();if(S.stage>S.wk.best){S.wk.best=S.stage;if(wkOn())wkAward()}clearT=.9;
  if(S.tut===1){S.tut=2;setTab('up');if(navOn){const tb=document.querySelector('.tab[data-tab=up]');if(tb)tb.classList.add('pulse')}const c=$('u-pick');if(c)c.classList.add('pulse')}
@@ -512,7 +513,7 @@ function bolt(x1,y1,x2,y2,c,w,life,bg){const d=Math.hypot(x2-x1,y2-y1),n=Math.ma
  const B=[];if(d>80&&Math.random()<.7){const k=Math.floor(n*(.3+Math.random()*.4)),[bx,by]=P[k],a=Math.atan2(y2-y1,x2-x1)+(Math.random()<.5?-1:1)*(.5+Math.random()*.6),L=d*(.15+Math.random()*.2);let px=bx,py=by;B.push([px,py]);for(let j=0;j<4;j++){px+=Math.cos(a)*L/4+(Math.random()-.5)*10;py+=Math.sin(a)*L/4+(Math.random()-.5)*10;B.push([px,py])}}
  bolts.push({P,B,c,w:w||2,t:0,life:life||.18,bg:!!bg});if(bolts.length>60)bolts.splice(0,bolts.length-60)}
 function ufoDown(){const u=ufo;ufo=null;evPts('ufo',5);ufoNext=150+Math.random()*90;S.st.ufo++;ringFx(u.x,u.y,150,'#7dff3a',9);ringFx(u.x,u.y,90,'#ffffff',5);flashFx(u.x,u.y,200,'#7dff3a',.4);sparks(u.x,u.y,34,'#bfffa0');debris(u.x,u.y,16,true);if(S.opt.shake&&!RM)shake=14;hstop(.08);A('tnt');buzz(50);banner('UFO DOWN!');
- spawnGems(u.x,u.y,baseGem(S.stage)*40*gemM()*(1+(RV.ufo||0)),10,0);if(Math.random()<.3){S.cores++;S.coresTotal++;float(u.x,u.y-40,'+1 STAR CORE','#ffd84d',30,1)}}
+ spawnGems(u.x,u.y,Math.max(baseGem(S.stage)*40*gemM(),recentG(.75))*(1+(RV.ufo||0)),10,0);if(Math.random()<.3){S.cores++;S.coresTotal++;float(u.x,u.y-40,'+1 STAR CORE','#ffd84d',30,1)}}
 const aimOn=()=>!!S.iap['rocknova.aim']&&S.opt.aim!==false;
 function aimFx(x1,y1,x2,y2){bolt(x1,y1,x2,y2,'#7dff3a',1.6,.12);ringFx(x1,y1,14,'#7dff3a',2)}
 function hit(x,y){lookX=x;lookY=y;
@@ -538,19 +539,19 @@ function hit(x,y){lookX=x;lookY=y;
  if(frenLeft<=0){fren++;if(fren>=fNeed())startFrenzy()}
  taps++;if(lv('bomb')>0&&taps%bombN(lv('bomb'))===0)bomb(x,y)}
 function cometHit(){const c=comet;comet=null;cometNext=(40+Math.random()*40)/luck()/(evt()==='comet'?3:1)/sbv('comet',1);ringFx(c.x,c.y,110,'#ffd84d',8);flashFx(c.x,c.y,160,'#ffd84d',.4);sparks(c.x,c.y,30,'#ffd84d');A('comet');buzz(30);hstop(.07);S.st.comets++;bump('comet');
- const r=Math.random();if(r<.45)startFrenzy(4);else if(r<.8){banner('GEM BURST!');spawnGems(c.x,c.y,baseGem(S.stage)*60*gemM(),10,2)}else{swarmT=15;banner('DRONE SWARM!')}}
+ const r=Math.random();if(r<.45)startFrenzy(4);else if(r<.8){banner('GEM BURST!');spawnGems(c.x,c.y,Math.max(baseGem(S.stage)*60*gemM(),recentG(1)),10,2)}else{swarmT=15;banner('DRONE SWARM!')}}
 
 function startNova(force){const g=novaGain();if((g<=0&&force!==true)||novaT>0)return;novaB={m:novaML(),g};novaT=3.4;clearing=true;clearT=0;bossT=0;hazards=[];ufo=null;shower=[];hole=null;orbit=null;
  for(const p of pieces){p.vx=p.vy=0;flashFx(p.x,p.y,p.r*2,'#ffffff',.3)}A('warp');buzz(40);if(S.opt.shake&&!RM)shake=6}
 function novaBlast(){for(const p of pieces){debris(p.x,p.y,12,true);sparks(p.x,p.y,10,'#ffd84d')}pieces=[];
  const M=Math.max(W,H);ringFx(W/2,CY,M,'#ffd84d',18);ringFx(W/2,CY,M*.75,'#ffffff',14);ringFx(W/2,CY,M*.5,'#ff6fe0',10);ringFx(W/2,CY,M*.3,'#8fe9ff',8);flashFx(W/2,CY,M,'#ffe27a',1.4);sparks(W/2,CY,90,'#ffd84d');sparks(W/2,CY,60,'#ff9af0');debris(W/2,CY,40,true);
  flashA=1;hs=.25;banner('SUPERNOVA!');A('supernova');A('tnt');buzz(160);if(S.opt.shake&&!RM){shake=30;zoom=.09}}
-function doNova(){if(testMode())try{localStorage.setItem(PNK(),JSON.stringify(S))}catch(e){}ttFree=false;ufo=null;shower=[];hole=null;orbit=null;stormT=0;overT=0;gemBoostT=0;showerT=0;const g=novaGain();S.cores+=g;S.coresTotal+=g;S.vgain=Math.max(S.vgain||0,g);S.st.novas++;S.gems=0;shown=0;S.ups={};if(nm(5)){S.ups.drone=8;S.ups.pick=10}else if(nm(1))S.ups.drone=3;if(nm(100)){S.ups.pick=100;S.ups.dpow=100}S.stage=startStage();S.runBest=S.stage;const hg=giveHS(1,S.stage);rushT=rushDur(pk('rush'));abCd.storm=abCd.over=abCd.nb=0;combo=0;fren=0;frenLeft=0;swarmT=0;gemsF=[];droneCd=[];prevDr=0;clearing=false;
+function doNova(){if(testMode())try{localStorage.setItem(PNK(),JSON.stringify(S))}catch(e){}ttFree=false;ufo=null;shower=[];hole=null;orbit=null;stormT=0;overT=0;gemBoostT=0;showerT=0;const g=novaGain();S.rate=0;actG=0;rateT=0;S.cores+=g;S.coresTotal+=g;S.vgain=Math.max(S.vgain||0,g);S.st.novas++;S.gems=0;shown=0;S.ups={};if(nm(5)){S.ups.drone=8;S.ups.pick=10}else if(nm(1))S.ups.drone=3;if(nm(100)){S.ups.pick=100;S.ups.dpow=100}S.stage=startStage();S.runBest=S.stage;const hg=giveHS(1,S.stage);rushT=rushDur(pk('rush'));abCd.storm=abCd.over=abCd.nb=0;combo=0;fren=0;frenLeft=0;swarmT=0;gemsF=[];droneCd=[];prevDr=0;clearing=false;
  spawnStage();flashA=.8;aDirty=true;save();novaSummary(g,hg)}
 function novaSummary(g,hg){const n=S.st.novas,mb=novaB?novaB.m:0,ma=novaML();novaB=null;$('nsn').textContent='SUPERNOVA #'+fmt(n);$("nsm").textContent=`${dmgB(mb)} → ${dmgB(ma)}`;
  $('nsr').textContent='Stage '+S.stage+(hg?' · '+fmt(hg)+' gems':'');$('nsu').textContent=`×5 damage for ${Math.round(rushT)}s`;
  const nw=NOVA_MS.filter(m=>m.n===n),nx=NOVA_MS.find(m=>m.n>n);
- $('nsms').innerHTML=nw.map(m=>`<div class="nsnew">${msIco(m,'ns-')}<div><small>MILESTONE UNLOCKED</small><b>${m.t}</b><span>${m.d}</span></div></div>`).join('')+(nx?`<p class="note">Next milestone at Supernova #${nx.n}: ${nx.t}</p>`:'<p class="note">Every milestone unlocked. Legend.</p>');
+ $('nsms').innerHTML=nw.map(m=>`<div class="nsnew">${msIco(m,'ns-')}<div><small>MILESTONE UNLOCKED</small><b>${m.t}</b><span>${m.d}</span></div></div>`).join('')+(nx?`<p class="note"><span>Next milestone at Supernova #${nx.n}:</span> <span>${nx.t}</span></p>`:'<p class="note">Every milestone unlocked. Legend.</p>');
  nsAdG=g;nsMb=mb;$('nsad').hidden=!(vOn()&&g>=1);$('nsad').innerHTML=vIc()+vT('Watch a video: double it (+'+fmt(g)+')');
  $('ns').hidden=false;$('nsg').textContent='0';nsAnim={g,t:0};
  if(nw.length){A('trophy');nmsKey=-1}}
@@ -569,7 +570,7 @@ function dlRun(){const d=dlPend;dlPend=null;if(!d||!d.ev||titleOn)return;
  try{const r=P.getLaunchUrl();if(r&&r.then)r.then(x=>{if(x&&x.url)dlOpen(x.url)}).catch(()=>{})}catch(e){}})();
 window.__dl=dlOpen;
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-let dlN=0;const dayGem=i=>baseGem(Math.max(S.stage,5))*25*i*gemM();
+let dlN=0;const dayGem=i=>Math.max(baseGem(Math.max(S.stage,5))*25*i*gemM(),recentG(i));
 function checkDaily(){if(S.smashed<1&&S.tut<3)return;const k=dayKey();if(S.login.last===k)return;const y=new Date();y.setDate(y.getDate()-1);dlN=S.login.last===dk(y)?S.login.streak+1:1;const d=(dlN-1)%7+1;
  $('dlstreak').textContent=dlN>1?`${dlN} day streak!`:'Day 1';
  $('days').innerHTML=[1,2,3,4,5,6,7].map(i=>`<div class="day${i<d?' got':''}${i===d?' now':''}">Day ${i}<svg><use href="#${i===7?'core':'gm'}"/></svg><b>${i===7?'2 cores':fmt(dayGem(i))}</b></div>`).join('');
@@ -591,6 +592,7 @@ function dronePos(i,n,t){const ring=i<20?0:i<40?1:2,rn=Math.min(20,n-ring*20),k=
 /* ---------- update ---------- */
 let gemT={x:30,y:30},hudB=60,VIS=0,PB=400,CY=208;
 function update(dt,t){
+ if(!titleOn&&dt>0){rateT+=dt;if(rateT>=5){const inst=actG/rateT*60;S.rate=isFinite(inst)?Math.min(1e300,S.rate>0?S.rate*.96+inst*.04:inst):S.rate||0;actG=0;rateT=0}}
  if(novaT>0){const pv=novaT;novaT-=dt;if(novaT>1.5){const k=Math.min(1,dt*(1.5+(3.4-novaT)*2.2));for(const p of pieces){p.x+=(W/2-p.x)*k;p.y+=(CY-p.y)*k;p.r*=Math.exp(-dt*1.1);p.vx=p.vy=0;p.rot=(p.rot||0)+dt*8}
    if(Math.random()<.8){const a=Math.random()*6.283,r=Math.max(W,H)*.6;glowP(W/2+Math.cos(a)*r,CY+Math.sin(a)*r,-Math.cos(a)*r*1.6,-Math.sin(a)*r*1.6,10+Math.random()*14,Math.random()<.5?'#ffd84d':'#ff9af0',.6)}if(S.opt.shake&&!RM)shake=Math.max(shake,(3.4-novaT)*5)}
   if(pv>1.5&&novaT<=1.5)novaBlast();if(novaT<=0)doNova()}
@@ -759,9 +761,10 @@ function novaConfirm(){const g=novaGain();if(g<=0||novaT>0)return;const n=S.st.n
 $('novabtn').addEventListener('click',()=>{A('init');novaConfirm()});
 $('ncok').addEventListener('click',()=>{A('init');$('nc').hidden=true;if(novaGain()<=0||novaT>0)return;closePanel();startNova()});
 $('ncno').addEventListener('click',()=>{A('init');$('nc').hidden=true});
-$('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!S.qd)return;A('init');const q=S.qd.list[+b.dataset.q];if(!q||q.claimed||q.p<q.n)return;q.claimed=true;const g=baseGem(S.stage)*40*(q.tier+1)*gemM();spawnGems(W/2,CY,g,10);A('trophy');
+$('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!S.qd)return;A('init');const q=S.qd.list[+b.dataset.q];if(!q||q.claimed||q.p<q.n)return;q.claimed=true;const g=qG(q);spawnGems(W/2,CY,g,10);A('trophy');
  if(S.qd.list.every(x=>x.claimed)&&!S.qd.bonus){S.qd.bonus=true;S.cores++;S.coresTotal++;S.st.qall++;toast('All quests done! +1 Star Core');flashA=.4}qDirty=true;refresh();save()});
-function renderQuests(){renderEvent();renderRace();if(!S.qd)return;$('qlist').innerHTML=S.qd.list.map((q,i)=>{const T=QT[q.i],g=baseGem(S.stage)*40*(q.tier+1)*gemM(),done=q.p>=q.n;return `<div class="q${q.claimed?' done':''}"><span class="ico" style="--ic:${UPS.concat(PERKS).find(u=>u.id===T.ic)?.c||'#5ff2d6'}"><svg viewBox="0 0 32 32">${ICONS[T.ic]}</svg></span><b>${T.t(q.n)}</b><div class="rw"><span><svg><use href="#gm"/></svg>${fmt(g)}</span><button class="claim" data-q="${i}"${q.claimed||!done?' disabled':''}>${q.claimed?'Done':done?'Claim':fmt(q.p)+'/'+fmt(q.n)}</button></div><div class="bar"><i style="width:${q.p/q.n*100}%"></i></div></div>`}).join('');
+const qG=q=>Math.max(baseGem(S.stage)*40*(q.tier+1)*gemM(),recentG(q.tier+1));
+  function renderQuests(){renderEvent();renderRace();if(!S.qd)return;$('qlist').innerHTML=S.qd.list.map((q,i)=>{const T=QT[q.i],g=qG(q),done=q.p>=q.n;return `<div class="q${q.claimed?' done':''}"><span class="ico" style="--ic:${UPS.concat(PERKS).find(u=>u.id===T.ic)?.c||'#5ff2d6'}"><svg viewBox="0 0 32 32">${ICONS[T.ic]}</svg></span><b>${T.t(q.n)}</b><div class="rw"><span><svg><use href="#gm"/></svg>${fmt(g)}</span><button class="claim" data-q="${i}"${q.claimed||!done?' disabled':''}>${q.claimed?'Done':done?'Claim':fmt(q.p)+'/'+fmt(q.n)}</button></div><div class="bar"><i style="width:${q.p/q.n*100}%"></i></div></div>`}).join('');
  $('qbonus').textContent=S.qd.bonus?'Bonus Star Core collected today. New quests at midnight.':'Finish all 3 quests today for a bonus Star Core.'}
 const ACHM={a1:['rock',1],a2:['rock',2],a3:['rock',3],a4:['rock',4],a5:['flag',1],a6:['flag',2],a7:['flag',3],a8:['flag',4],a29:['flag',3],a9:['skull',2],a10:['skull',3],a11:['fren',1],a12:['fren',2],a13:['fren',4],a14:['crit',2],a15:['comet',1],a16:['comet',3],a17:['goldrock',2],a18:['bomb',2],a19:['shield',3],a20:['drone',3],a21:['greed',3],a22:['nb',3],a23:['nb',4],a24:['quest',2],a25:['ufo',2],a26:['meteor',3],a27:['chest',2],a28:['storm',3],a30:['flag',3],a31:['flag',4],a32:['flag',4],a33:['flag',4],a34:['flag',4],a35:['nb',3],a36:['nb',4],a37:['nb',4],a38:['quest',3],a39:['goldrock',4],a40:['flag',3],a41:['rocket',1],a42:['rocket',3],a43:['relic',2],a44:['relic',3],a45:['relic',4],a46:['jackpot',1],a47:['jackpot',4]};
 const TIERC=[0,['#ffc48a','#b0612a','#6a3410'],['#ffffff','#ccaeb9','#5a6478'],['#fff3a0','#e0a20f','#8a5a0a'],['#ffd0fa','#ff6fe0','#6a1aa8']];
@@ -874,7 +877,7 @@ function refresh(){
  $('bd-exp').textContent=String(exReady()||'');
  $('bd-quest').textContent=S.qd?String(S.qd.list.filter(q=>!q.claimed&&q.p>=q.n).length||''):'';
  if(tab==='up'){document.querySelectorAll('#buyn button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.n)===String(S.opt.buy)?'true':'false'));let lk=0;UPS.forEach(u=>{const b0=$('u-'+u.id);if(u.un&&S.best<u.un){b0.hidden=lk++>=2;b0.classList.add('locked');b0.classList.remove('ok');b0.disabled=true;$('ul-'+u.id).textContent='Locked';$('ue-'+u.id).textContent='Unlocks at stage '+u.un;$('uc-'+u.id).textContent='—';$('ua-'+u.id).style.width='0%';return}b0.hidden=false;b0.classList.remove('locked');const L=lv(u.id),done=L>=umax(u),P=plan(u),c=P.c,b=$('u-'+u.id),ms=u.id==='pick'||u.id==='dpow';
-  $('ul-'+u.id).textContent=done?'Max'+(u.max<999&&nextOC()?' · more at Nova #'+nextOC():''):'Lv '+L+(P.n>1?' → '+(L+P.n):'')+(ms&&P.n<=1&&nextMs(L)<=umax(u)?' · ×2 at '+nextMs(L):'');$('ue-'+u.id).textContent=done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`;$('uc-'+u.id).textContent=done?'—':fmt(c);
+  $('ul-'+u.id).textContent=done?'Max'+(u.id==='drone'&&nextOC()?' · more at Nova #'+nextOC():''):'Lv '+L+(P.n>1?' → '+(L+P.n):'')+(ms&&P.n<=1&&nextMs(L)<=umax(u)?' · ×2 at '+nextMs(L):'');$('ue-'+u.id).textContent=done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`;$('uc-'+u.id).textContent=done?'—':fmt(c);
   $('ua-'+u.id).style.width=(done?100:Math.min(100,S.gems/c*100))+'%';b.disabled=done||S.gems<c;b.classList.toggle('ok',!done&&S.gems>=c)})}
  if(tab==='nova'){{const n=S.st.novas,e=$('nv-count');e.hidden=!n;e.textContent=`${fmt(n)} Supernova${n===1?"":"s"} done`}$('nv-cores').textContent=`${fmt(S.cores)} Star Core${S.cores===1?'':'s'}`;$('nv-bonus').textContent=S.st.novas<1?`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}. Each Supernova you do adds +10% more.`:`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}, and each of your ${fmt(S.st.novas)} Supernova${S.st.novas===1?'':'s'} adds +10% on top.`;
   if(!novaArm){const b=$('novabtn');b.disabled=gain<=0;b.textContent=gain>0?`Go Supernova: +${fmt(gain)} core${gain===1?'':'s'}`:S.runBest<novaAt()?'Reach stage '+novaAt()+' to go Supernova':'Reach stage '+nextCore()+' for your next core'}
@@ -1039,12 +1042,14 @@ const clk=sec=>{sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600),m=Ma
 function adGem(){if(adBusy)return;const left=S.ad.gemUntil-Date.now();if(left>AD_GCAP-AD_GSTEP+1000){toast('Gem boost is maxed at 4 hours');return}
  const add=ms=>{S.ad.gemUntil=Math.min(Date.now()+AD_GCAP,Math.max(Date.now(),S.ad.gemUntil)+ms);storeDirty=true;adHudK='';save()};
  watchAd(()=>{add(AD_GSTEP);toast('×2 gems! +10 minutes')},()=>add(AD_GSTEP/2))}
-const chestR=()=>({g:baseGem(Math.max(S.stage,10))*40*offM(),c:S.st.novas>=1?2:0});
+/* free rewards are sized from the player's own recent gem income (S.rate, gems per minute of play), never less than the old stage-based amount */
+const recentG=m=>Math.max(0,(S&&S.rate)||0)*m;
+const chestR=()=>({g:Math.max(baseGem(Math.max(S.stage,10))*40*offM(),recentG(3)),c:S.st.novas>=1?2:0});
 function adChest(){if(adBusy||S.ad.chest===dayKey())return;const R=chestR();
  const give=(g,c)=>{S.ad.chest=dayKey();S.gems+=g;S.total+=g;spawnGems(W/2,CY,1e-9,12);ringFx(W/2,CY,160,'#ffd84d',8);if(c){S.cores+=c;S.coresTotal+=c}A('fanfare');banner('DAILY CHEST!');toast('+'+fmt(g)+' gems'+(c?` and +${c} Star Cores`:''));storeDirty=true;aDirty=true;save()};
  watchAd(()=>give(R.g,R.c),()=>give(R.g/2,0))}
 const WARP_CD=24*3600e3,WARP_S=1800;let warpTo=0;
-const warpG=()=>Math.max(offlineCalc(WARP_S),baseGem(Math.max(S.stage,10))*15*offM());
+const warpG=()=>Math.max(offlineCalc(WARP_S),baseGem(Math.max(S.stage,10))*15*offM(),recentG(5));
 function adWarp(){if(adBusy)return;const now=Date.now();if(now-(S.ad.warp||0)<WARP_CD)return;
  const give=f=>{const t=Date.now();S.ad.warp=t;const g=warpG()*f;S.gems+=g;S.total+=g;let n=0;
   for(const s of ((S.ex&&S.ex.slots)||[]))if(s&&s.end>t){s.end=Math.max(t,s.end-WARP_S*1000*f);n++}
@@ -1135,7 +1140,7 @@ const curEv=()=>{const c=curEvF();return c?c.e:null};
 const evIs=id=>{const c=curEvF();return !!c&&c.e.id===id};
 function nextEv(){const m=wkStart();let at=m.getTime()+3*864e5;let mm=m;if(Date.now()>=at){mm=new Date(m.getTime()+7*864e5+3600e3);mm.setHours(0,0,0,0);at=mm.getTime()+3*864e5}return {e:EVS[evIdx(mm)],at}}
 function evCheck(){const c=curEvF();if(!c)return;const k=(evForce?'F'+evForce:wkKey())+c.e.id;if(!S.ev||S.ev.k!==k)S.ev={k,pts:0,got:0}}
-const evRw=i=>({g:baseGem(Math.max(S.stage,10))*[30,60,100,160][i]*offM(),c:[2,4,6,10][i]});
+const evRw=i=>({g:Math.max(baseGem(Math.max(S.stage,10))*[30,60,100,160][i]*offM(),recentG([2,4,7,12][i])),c:[2,4,6,10][i]});
 function evPts(id,n){if(titleOn||!evIs(id)||S.best<5)return;evCheck();S.ev.pts+=n;qDirty=true;while(S.ev.got<5&&S.ev.pts>=EV_T[S.ev.got]){const i=S.ev.got++,e=curEv();if(i<4){const r=evRw(i);S.gems+=r.g;S.total+=r.g;S.cores+=r.c;setTimeout(()=>{banner('EVENT TIER '+(i+1)+'!');toast(`${e.name}: +${fmt(r.g)} gems, +${r.c} Star Cores`)},700)}else{S.evs[e.id]=1;S.cores+=15;const sk=SKINS.find(k=>k.id===e.skin);S.skin=sk.id;setTimeout(()=>{banner('EVENT COMPLETE!');A('trophy');toast(`${sk.name} pickaxe unlocked and equipped: ${sk.bt}`)},700);storeDirty=true}aDirty=true;save()}}
 function renderEvent(){const c=curEvF(),el=$('evcard');if(!c){const n=nextEv(),sk=SKINS.find(k=>k.id===n.e.skin);el.innerHTML=`<div class="evc soon">${icoH(n.e.ic,n.e.c)}<div><em>Next event · starts in <span class="cd" data-end="${n.at}"></span></em><b>${n.e.name}</b><small>3 days, Thursday to Saturday. Win the ${sk.name} pickaxe (${sk.bt}).</small></div></div>`;cdTick(true);return}
  evCheck();const e=c.e,P=S.ev.pts,sk=SKINS.find(k=>k.id===e.skin),top=EV_T[4],done=S.ev.got>=5;
@@ -1242,7 +1247,7 @@ let expDirty=true;
 const exZ=()=>Math.floor(Math.random()*(Math.min(11,Math.floor((Math.max(1,S.best)-1)/5))+1));
 const exOffer=d=>({z:exZ(),d});
 function exBoard(){if(!S.ex)S.ex={slots:[],board:[],n:0};const b=S.ex.board;if(!Array.isArray(b)||b.length!==3){S.ex.board=[S.ex.n?exOffer(Math.random()<.5?0:1):Object.assign(exOffer(0),{z:0,g:1}),exOffer(2),exOffer(3)]}}
-const exLoot=s=>{const D=EXD[s.d],v=vaultCap();return{g:baseGem(Math.max(S.stage,10))*D.K*offM()*(1+(RV.expr||0)),c:S.st.novas>=1&&D.c?Math.max(s.d===1?1:3,Math.round(v*D.c)):0}};
+const exLoot=s=>{const D=EXD[s.d],v=vaultCap();return{g:Math.max(baseGem(Math.max(S.stage,10))*D.K*offM(),recentG([1,3,8,15][s.d]))*(1+(RV.expr||0)),c:S.st.novas>=1&&D.c?Math.max(s.d===1?1:3,Math.round(v*D.c)):0}};
 function exLaunch(i){exBoard();const o=S.ex.board[i];if(!o)return;if(S.ex.slots.length>=exSlots()){toast('All ships are out. '+(exSlots()<4?'More hangars come with Supernovas.':'Wait for one to come back.'));return}
  const ms=EXD[o.d].m*60e3*Math.max(.5,1-(RV.exps||0)),now=Date.now();S.ex.slots.push({z:o.z,d:o.d,g:o.g?1:0,t0:now,end:now+ms,half:0});S.ex.board[i]=exOffer(o.d);
  A('warp');buzz(30);banner('LAUNCHED!');toast('Ship sent to the '+TYPES[o.z].n+'. Back in '+exDur(ms));tip('exp1','Ships keep flying while the game is closed');expDirty=true;save()}
@@ -1294,10 +1299,10 @@ function jackHit(){const j=jack;jack=null;jackNext=38+Math.random()*20;S.st.jack
  const rx=Math.max(96,Math.min(W-96,j.x)),ry=Math.max(hudB+60,Math.min(PB-140,j.y));reel={x:rx,y:ry,t:0,sym:S7,out,done:false}}
 function jackPay(r){const o=r.out,bg=baseGem(Math.max(S.stage,5))*gemM();
  if(o==='rush'||o==='mega'){jackT=10;flashA=.4;A('fanfare')}
- if(o==='mega'){S.st.j777=(S.st.j777||0)+1;banner('MEGA JACKPOT ×777!');spawnGems(r.x,r.y,bg*777,10,2);flashA=.8;if(S.opt.shake&&!RM){shake=22;zoom=.05}A('supernova');buzz(120);for(let i=0;i<4;i++)setTimeout(()=>ringFx(W/2,CY,200+i*60,i%2?'#ff4fd0':'#ffc23d',9),i*120)}
+ if(o==='mega'){S.st.j777=(S.st.j777||0)+1;banner('MEGA JACKPOT ×777!');spawnGems(r.x,r.y,Math.max(bg*777,recentG(10)),10,2);flashA=.8;if(S.opt.shake&&!RM){shake=22;zoom=.05}A('supernova');buzz(120);for(let i=0;i<4;i++)setTimeout(()=>ringFx(W/2,CY,200+i*60,i%2?'#ff4fd0':'#ffc23d',9),i*120)}
  else if(o==='rush'){banner('LUCKY 7s! ×7 FOR 10s')}
- else if(o==='gem'){banner('GEM BURST ×77!');spawnGems(r.x,r.y,bg*77,10,null);A('fanfare')}
- else{const c=S.st.novas>=1?Math.max(2,Math.round(vaultCap()*.03)):0;if(c){S.cores+=c;banner('+'+c+' STAR CORES!');float(r.x,r.y-60,'+'+c+' STAR CORES','#ffc23d',30,1)}else{banner('GEM BURST ×77!');spawnGems(r.x,r.y,bg*77,10,2)}A('trophy')}
+ else if(o==='gem'){banner('GEM BURST ×77!');spawnGems(r.x,r.y,Math.max(bg*77,recentG(1.5)),10,null);A('fanfare')}
+ else{const c=S.st.novas>=1?Math.max(2,Math.round(vaultCap()*.03)):0;if(c){S.cores+=c;banner('+'+c+' STAR CORES!');float(r.x,r.y-60,'+'+c+' STAR CORES','#ffc23d',30,1)}else{banner('GEM BURST ×77!');spawnGems(r.x,r.y,Math.max(bg*77,recentG(1.5)),10,2)}A('trophy')}
  save()}
 function jackUpd(dt,live){if(jackT>0&&live)jackT=Math.max(0,jackT-dt);
  if(live&&!jack&&!reel&&jackOn()&&!isBoss(S.stage)&&!clearing){jackNext-=dt*(1+(RV.jack||0));if(jackNext<=0)jackSpawn()}
@@ -1333,7 +1338,7 @@ let cloudAt=0,cloudOk=false,cloudLast=null,hadSave=false;
    goes through. */
 function cloudPush(j,wipe){if(!NP().RNCloud||S.acct)return;if(!wipe&&(!cloudOk||(cloudLast&&svAhead(cloudLast,S))))return;
  cloudAt=Date.now();cloudLast=null;try{cloudLast=JSON.parse(j)}catch(e){}nat('RNCloud','set',{key:CLOUD_KEY,value:j})}
-function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(force==='hard'||force==='wipe'||now-acAt>30000)acPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SVK+'-bak',j)}}catch(e){}}
+function save(force){if(noSave)return;const now=Date.now();if(!force&&now-saveAt<2500){if(!saveTm)saveTm=setTimeout(()=>{saveTm=0;save(true)},2500-(now-saveAt));return}if(saveTm){clearTimeout(saveTm);saveTm=0}saveAt=now;S.saved=now;for(const k of ['gems','total','cores','coresTotal','rate'])if(!isFinite(S[k])||S[k]>1e300)S[k]=S[k]>0?1e300:0;try{const j=JSON.stringify(S);localStorage.setItem(SVK,j);nat('Preferences','set',{key:SVK,value:j});if(force==='hard'||force==='wipe'||now-cloudAt>10000)cloudPush(j,force==='wipe');if(force==='hard'||force==='wipe'||now-acAt>30000)acPush(j,force==='wipe');if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SVK+'-bak',j)}}catch(e){}}
 function notifSchedule(){if(!S.opt.notif)return;const list=[];if(lv('drone')>0)list.push({id:1,title:TR('Cargo hold full!'),body:TR('Your drones filled up on gems. Come collect them.'),schedule:{at:new Date(Date.now()+(8+4*pk('cargo'))*3600e3)}});const t=new Date();t.setDate(t.getDate()+1);t.setHours(10,0,0,0);list.push({id:2,title:TR('New daily quests'),body:TR('Fresh quests and your daily reward are waiting.'),schedule:{at:t}});{const n=nextEv();if(n&&n.at>Date.now()+3600e3)list.push({id:3,title:TR(n.e.name+' starts now!'),body:TR('A 3-day event with an exclusive pickaxe. Tap to jump in.'),schedule:{at:new Date(n.at+10*3600e3)}})}{const sl=S.ex&&S.ex.slots.filter(x=>x.end>Date.now()+60e3).sort((a,b)=>a.end-b.end)[0];if(sl)list.push({id:4,title:TR('Your ship is back!'),body:TR('Back from the '+TYPES[sl.z].n+' with loot. Tap to collect.'),schedule:{at:new Date(sl.end)}})}nat('LocalNotifications','schedule',{notifications:list})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save('hard');notifSchedule();gcW(true)}else{IAP.refresh();nat('LocalNotifications','cancel',{notifications:[{id:1},{id:2},{id:3},{id:4}]});expDirty=true;if(hiddenAt){const away=(Date.now()-hiddenAt)/1000;hiddenAt=0;const e=offlineCalc(away);if(e>=1&&away>60){offEarn+=e;$('wbamt').textContent=fmt(offEarn);if(!titleOn)$('wb').hidden=false}else if(!titleOn)checkDaily()}last=performance.now()}});
 setInterval(()=>save(),5000);addEventListener('pagehide',()=>save('hard'));
@@ -1593,13 +1598,13 @@ function frame(now){requestAnimationFrame(frame);const slow=(navOn&&navOpen)||(n
  fc++;try{update(dt,now/1000);if(!titleOn||!cEl.hidden)coachTick();if(!(S.opt.q==='low'&&(fc&1)))draw(now/1000);errN=Math.max(0,errN-.01)}catch(e){errN++;if(errN<4)console.error(e);try{if(cx.reset)cx.reset();cx.setTransform(dpr,0,0,dpr,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}catch(_){}if(errN>8){errN=0;try{parts=[];floats=[];gemsF=[];hazards=[];clearing=false;spawnStage()}catch(_){}}}
  shown+=(S.gems-shown)*Math.min(1,raw*12);if(Math.abs(S.gems-shown)<.5)shown=S.gems;$('gems').textContent=fmt(shown);
  if(now-lastUI>120){lastUI=now;try{refresh()}catch(e){if(errN<4)console.error(e)}}}
-function offlineCalc(sec){const cp=S.iap&&S.iap['rocknova.cargo']?1:0;sec=Math.max(0,Math.min((8+4*pk('cargo')+12*cp)*3600,sec||0));const dps=lv('drone')*droneD(lv('dpow'))/.8*novaM()*sbv('drone',1);const cap=baseGem(S.stage)*21*offM()/90*sec*.65;const e=Math.min(cap,dps*sec*3.5*baseGem(S.stage)/hpFor(S.stage)*offM());return isFinite(e)?e*(1+cp)*(passOn()?2:1)*(1+(RV.off||0)):0}
+function offlineCalc(sec){const cp=S.iap&&S.iap['rocknova.cargo']?1:0;sec=Math.max(0,Math.min((8+4*pk('cargo')+12*cp)*3600,sec||0));const dps=lv('drone')*droneD(lv('dpow'))/.8*novaM()*sbv('drone',1);const cap=baseGem(S.stage)*21*offM()/90*sec*.65;const e=Math.max(Math.min(cap,dps*sec*3.5*baseGem(S.stage)/hpFor(S.stage)*offM()),recentG(sec/60*.05));return isFinite(e)?e*(1+cp)*(passOn()?2:1)*(1+(RV.off||0)):0}
 function load(data){let d=data&&typeof data.gems==='number'?data:null;
  const ok=o=>o&&typeof o==='object'&&!Array.isArray(o)&&('gems' in o||'stage' in o);
  if(!ok(d)){d=null;for(const key of [SVK,SVK+'-bak']){try{d=JSON.parse(localStorage.getItem(key)||'null')}catch(e){d=null}if(ok(d))break;d=null}}
  if(!d)return;hadSave=true;
- const f=fresh();S=Object.assign(f,d);const lvl=(o,list)=>{const r={};if(o&&typeof o==='object')for(const u of list){const v=Math.floor(+o[u.id]);if(isFinite(v)&&v>0)r[u.id]=Math.min(v,u.max>=999?u.max:u.max+(u.mx2||0)+(u.id==='drone'?40:20))}return r};S.ups=lvl(d.ups,UPS);S.perks=lvl(d.perks,PERKS);S.ach=d.ach&&typeof d.ach==='object'?d.ach:{};S.st=defSt();if(d.st&&typeof d.st==='object')for(const k in S.st){const v=+d.st[k];if(isFinite(v)&&v>=0)S.st[k]=v}S.opt=Object.assign(defOpt(),d.opt&&typeof d.opt==='object'?d.opt:{});if(!['auto','high','low'].includes(S.opt.q))S.opt.q='auto';for(const k of ['music','sfx'])S.opt[k]=Math.max(0,Math.min(100,+S.opt[k]||0));if(![1,10,'max'].includes(S.opt.buy))S.opt.buy=1;S.login=Object.assign({last:'',streak:0},d.login||{});S.tips=d.tips||{};S.unl=d.unl||{};
- for(const k of ['gems','total','cores','coresTotal','smashed']){const v=+S[k];S[k]=isFinite(v)&&v>=0?Math.min(v,1e300):0}{const aL=Math.min(40,Math.floor(+(d.perks&&d.perks.auto))||0);if(aL>0){let c=0;for(let i=0;i<aL;i++)c+=Math.round(8*Math.pow(1.8,i));S.cores=Math.min(1e300,S.cores+c);autoRef=c}}const st3=v=>Math.min(1e6,Math.max(1,Math.floor(+v)||1));S.stage=st3(S.stage);S.best=Math.max(S.stage,st3(S.best));S.runBest=Math.max(S.stage,st3(S.runBest));S.tut=[0,1,2,3].includes(+S.tut)?+S.tut:3;
+ const f=fresh();S=Object.assign(f,d);const lvl=(o,list)=>{const r={};if(o&&typeof o==='object')for(const u of list){const v=Math.floor(+o[u.id]);if(isFinite(v)&&v>0)r[u.id]=Math.min(v,u.max>=999?u.max:u.max+(u.mx2||0)+(u.id==='drone'?60:20))}return r};S.ups=lvl(d.ups,UPS);S.perks=lvl(d.perks,PERKS);S.ach=d.ach&&typeof d.ach==='object'?d.ach:{};S.st=defSt();if(d.st&&typeof d.st==='object')for(const k in S.st){const v=+d.st[k];if(isFinite(v)&&v>=0)S.st[k]=v}S.opt=Object.assign(defOpt(),d.opt&&typeof d.opt==='object'?d.opt:{});if(!['auto','high','low'].includes(S.opt.q))S.opt.q='auto';for(const k of ['music','sfx'])S.opt[k]=Math.max(0,Math.min(100,+S.opt[k]||0));if(![1,10,'max'].includes(S.opt.buy))S.opt.buy=1;S.login=Object.assign({last:'',streak:0},d.login||{});S.tips=d.tips||{};S.unl=d.unl||{};
+ for(const k of ['gems','total','cores','coresTotal','smashed','rate']){const v=+S[k];S[k]=isFinite(v)&&v>=0?Math.min(v,1e300):0}{const aL=Math.min(40,Math.floor(+(d.perks&&d.perks.auto))||0);if(aL>0){let c=0;for(let i=0;i<aL;i++)c+=Math.round(8*Math.pow(1.8,i));S.cores=Math.min(1e300,S.cores+c);autoRef=c}}const st3=v=>Math.min(1e6,Math.max(1,Math.floor(+v)||1));S.stage=st3(S.stage);S.best=Math.max(S.stage,st3(S.best));S.runBest=Math.max(S.stage,st3(S.runBest));S.tut=[0,1,2,3].includes(+S.tut)?+S.tut:3;
  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};S.unl=obj(d.unl);S.tips=obj(d.tips);S.coach=d.coach&&typeof d.coach==='object'?obj(d.coach):(S.tut>=3?{done:1}:{});{const mig=o=>{const r={};for(const k in o)r[k.replace(/^shatter\./,'rocknova.')]=o[k];return r};d.iap=mig(obj(d.iap));d.cdmg=mig(obj(d.cdmg));const io=obj(d.iap);S.iap={};for(const p of PRODUCTS)if(p.type==='once'&&io[p.id]===true)S.iap[p.id]=true;const cd=obj(d.cdmg);S.cdmg={};for(const p of PRODUCTS)if(p.n&&cd[p.id])S.cdmg[p.id]=1}S.skin=SKINS.some(k=>k.id===d.skin)?d.skin:'classic';S.ach=obj(d.ach);const lg=obj(d.login);S.login={last:typeof lg.last==='string'?lg.last:'',streak:Math.max(0,Math.floor(+lg.streak)||0)};
  {const D=defOpt();for(const k of ['shake','hap','flash','notif','muted','sheet','autob','aim'])S.opt[k]=typeof S.opt[k]==='boolean'?S.opt[k]:D[k]}
  {const a=obj(d.ad);S.ad={gemUntil:Math.min(Date.now()+12*3600e3,Math.max(0,+a.gemUntil||0)),chest:typeof a.chest==='string'?a.chest:''};for(const k of ['vault','vgain']){const v=+d[k];S[k]=isFinite(v)&&v>0?Math.min(v,1e300):0}S.vfull=d.vfull?1:0;if(!S.vgain&&S.st.novas>0)S.vgain=coresFor(S.best)}
