@@ -282,9 +282,12 @@ button{font:inherit;color:inherit}
 .up.ok{border-color:rgba(255,179,92,.55);box-shadow:0 4px 0 color-mix(in srgb,var(--zn) 26%,#0a0a0d),0 0 14px rgba(255,179,92,.25),inset 0 1px 0 rgba(255,255,255,.15)}
 .up.core.ok{border-color:rgba(255,216,77,.6);box-shadow:0 4px 0 color-mix(in srgb,var(--zn) 26%,#0a0a0d),0 0 14px rgba(255,216,77,.3)}
 .up.ok:hover{background:linear-gradient(color-mix(in srgb,var(--zn) 32%,#353538),#5f1c40)}
-.up:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--zn) 26%,#0a0a0d)}
-.up:disabled{cursor:default;opacity:.5}
-.up:disabled .cost{color:var(--mute)}
+.up:active:not(:disabled):not(.dis){transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--zn) 26%,#0a0a0d)}
+.up:disabled,.up.dis{cursor:default}.up:disabled>:not(.ico),.up.dis>:not(.ico){opacity:.5}.up.dis .ico>svg{opacity:.5}
+.up:disabled .cost,.up.dis .cost{color:var(--mute)}
+.up .ico{position:relative;cursor:help}.ico .inf{position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;background:#fff;color:#2c0e1e;font:italic 800 11px/15px Georgia,serif;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+#acm.acinfo .acmerr{display:none}
+.htph{font:400 18px 'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;margin:14px 2px 4px;color:var(--gold)}
 .up.ok .ico{animation:ic 1.6s ease-in-out infinite}
 @keyframes ic{50%{transform:translateY(-2px) rotate(-5deg)}}
 .af{position:absolute;left:10px;right:10px;bottom:4px;height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
