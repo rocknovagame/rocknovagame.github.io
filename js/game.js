@@ -460,7 +460,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.8',BUILD='116';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.8',BUILD='117';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -480,7 +480,9 @@ let qDirty=true,aDirty=true,actG=0,rateT=0;
 function bump(k,v){if(!S.qd||!Array.isArray(S.qd.list))return;for(const q of S.qd.list)if(q.k===k&&!q.claimed){const np=k==='combo'?Math.max(q.p,v):q.p+(v||1);if(Math.min(q.n,np)!==q.p){q.p=Math.min(q.n,np);qDirty=true}}}
 
 /* ---------- game ---------- */
-function spawnStage(){if(S.stage<startStage()&&!ttFree){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage)}const s=S.stage,boss=isBoss(s),z=zone(s);type=TYPES[z];if(s%5>=3)preBg((z+1)%12);if(z!==curZone){curZone=z;makeBg(z);document.documentElement.style.setProperty('--acc',type.acc);document.documentElement.style.setProperty('--zn',ZB[z].neb[0]);document.documentElement.style.setProperty('--zn2',ZB[z].neb[1]);document.documentElement.style.setProperty('--zn3',ZB[z].neb[2]);A('setZone',z%8)}stageH=hpFor(s);
+/* bosses: extra HP so the timer matters (build 117). 1x at stages 5 (tutorial), ramps to BHP x by stage 30 */
+const BHP=4,BRMP=25,bossHp=s=>s<10?1:Math.min(BHP,1+(BHP-1)*(s-5)/BRMP);
+function spawnStage(){if(S.stage<startStage()&&!ttFree){giveHS(S.stage,startStage());S.stage=startStage();S.runBest=Math.max(S.runBest,S.stage)}const s=S.stage,boss=isBoss(s),z=zone(s);type=TYPES[z];if(s%5>=3)preBg((z+1)%12);if(z!==curZone){curZone=z;makeBg(z);document.documentElement.style.setProperty('--acc',type.acc);document.documentElement.style.setProperty('--zn',ZB[z].neb[0]);document.documentElement.style.setProperty('--zn2',ZB[z].neb[1]);document.documentElement.style.setProperty('--zn3',ZB[z].neb[2]);A('setZone',z%8)}stageH=hpFor(s)*(boss?bossHp(s):1);
  const gold=!boss&&Math.random()<.04*luck()*(evIs('gold')?3:1)*(1+(RV.goldc||0)),chest=!boss&&!gold&&S.stage>=5&&Math.random()<.035*luck();
  const r=Math.max(24,Math.min(W,(PB-hudB)*1.1)*(boss?.27:.22)),p=rock(W/2,CY,r,boss?4:3,stageH*(boss?0.8:1),gold?'gold':chest?'chest':'');p.spawn=0;pieces=[p];hazards=[];
  ringFx(W/2,CY,r*1.6,type.acc,6);flashFx(W/2,CY,r*2.2,type.acc,.4);
