@@ -1042,18 +1042,18 @@ const IAP={objs:{},prices:{},ready:false,busy:false,
 const ADMOB_REWARDED=AND?'ca-app-pub-3651966969093544/4716389915':'ca-app-pub-3651966969093544/5214271298';
 const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5Z" fill="currentColor"/></svg>';
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
-const ADLOG=[];function adl(m){const d=new Date();ADLOG.push(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);while(ADLOG.length>24)ADLOG.shift();const e=$('adlog');if(e&&TF){e.hidden=false;e.textContent='Ad debug (TestFlight only, tap for the LevelPlay test suite)\n'+ADLOG.join('\n');if(!e.onclick)e.onclick=()=>LP.suite()}}
+const ADLOG=[];function adl(m){const d=new Date();ADLOG.push(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);while(ADLOG.length>24)ADLOG.shift();const e=$('adlog');if(e&&TF){e.hidden=false;e.textContent='Ad debug (TestFlight only, tap for the LevelPlay test suite)\n'+(LP.id?'Ad ID: '+LP.id+'\n':'')+ADLOG.join('\n');if(!e.onclick)e.onclick=()=>LP.suite()}}
 const emsg=e=>{try{const v=e&&(e.message||e.errorMessage||e.code);return String(v||e).slice(0,140)}catch(x){return '?'}};
 /* Unity LevelPlay (iOS): tried first; AdMob second; then the usual half reward */
 const LP_KEY='2a4e89ea5',LP_UNIT='0cjbd86uks7fjf7d';
 const LP={sp:null,
  P(){return NP().RNLevelPlay},
  on(){return !AND&&!!this.P()},
- start(){if(!this.on())return Promise.resolve(false);if(!this.sp)this.sp=this.P().start({appKey:LP_KEY,adUnitId:LP_UNIT,testSuite:!!TF}).then(r=>{if(r&&r.ok){adl('LevelPlay init ok');return true}adl('LevelPlay init error: '+emsg(r&&r.error));this.sp=null;return false},e=>{adl('LevelPlay init error: '+emsg(e));this.sp=null;return false});return this.sp},
+ start(){if(!this.on())return Promise.resolve(false);this.getId();if(!this.sp)this.sp=this.P().start({appKey:LP_KEY,adUnitId:LP_UNIT,testSuite:!!TF}).then(r=>{if(r&&r.ok){adl('LevelPlay init ok');return true}adl('LevelPlay init error: '+emsg(r&&r.error));this.sp=null;return false},e=>{adl('LevelPlay init error: '+emsg(e));this.sp=null;return false});return this.sp},
  async play(){const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(null),ms))]);if(!await tmo(this.start(),10000))return 'none';
   const l=await tmo(this.P().load(),8000);adl('LevelPlay: '+(l&&l.ready?'loaded':'no video'+(l&&l.error?' ('+emsg(l.error)+')':l?'':' (timeout)')));if(!(l&&l.ready))return 'none';
   const r=await tmo(this.P().show(),150000);const v=(r&&r.result)||'none';adl('LevelPlay video: '+v+(r&&r.error?' ('+emsg(r.error)+')':''));return v},
- suite(){if(!TF||!this.on())return;this.start().then(ok=>{if(ok)this.P().testSuite().then(r=>{if(!(r&&r.ok))adl('LevelPlay test suite not available')},()=>{})})}
+ id:'',getId(){if(!TF||!this.on()||this.id||!this.P().adId)return;try{this.P().adId().then(r=>{if(r&&r.id){this.id=r.id;adl('Ad ID ready')}}).catch(()=>{})}catch(e){}},suite(){if(!TF||!this.on())return;this.start().then(ok=>{if(ok)this.P().testSuite().then(r=>{if(!(r&&r.ok))adl('LevelPlay test suite not available')},()=>{})})}
 };
 const ADS={prep:null,inited:false,attAsked:false,failAt:0,
  P(){return NP().AdMob},
