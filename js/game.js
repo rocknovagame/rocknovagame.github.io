@@ -162,8 +162,8 @@ const PERKS=[
  {id:'power',name:'Star power',c:'#ff8a4a',max:999,cost:L=>Math.round(50*Math.pow(1.25,L)),eff:L=>'+'+L*10+'%'},
  {id:'qc',name:'Quick charge',c:'#8fe9ff',K:4,max:5,mx2:3,cost:L=>pkC(15,2.1,4,L),eff:L=>'-'+Math.round(L*12.5)/10+'%'}
 ];
-const UDESC={pick:'Damage from each tap.',crit:'Chance that a tap is a critical hit.',critp:'How many times harder a critical hit is.',drone:'Drones shoot rocks for you, even while you are away.',dpow:'Damage from each drone shot.',bomb:'Every few taps a bomb blasts the rocks around it. The number is its damage boost.',greed:'More gems from every rock.',fren:'Tapping fills the Frenzy bar. In a Frenzy every hit is a crit. This is how long it lasts.',lucky:'Chance that a rock drops 10× the gems.',chain:'Chance that a tap sends lightning to nearby rocks.',combo:'Tapping fast builds a combo for more damage. This is the biggest combo boost.',shock:'When a rock breaks, it hurts the rocks around it. This is how much of its health.',orbit:'A space laser hits the biggest rock every few seconds. The number is its damage boost.',hole:'A black hole opens every few seconds and crushes the rocks near it. The number is its damage boost.'};
-const PDESC={ptap:'Every tap does more damage',start:'Begin every run further out, with the gems you would have earned',auto:'Hits a random rock for you',timer:'More time to beat bosses',luck:'More comets and golden rocks',mega:'Some crits hit three times harder',cargo:'Drones mine longer while you are away',yield:'More Star Cores from every Supernova',rush:'Longer Nova Rush (×5 damage) after each Supernova',qc:'Abilities recharge faster',power:'More damage. No max level'};
+const UDESC={pick:'Damage per tap.',crit:'Chance a tap is a critical hit.',critp:'How much harder critical hits are.',drone:'Drones that shoot rocks for you.',dpow:'Damage per drone shot.',bomb:'A bomb goes off every few taps. Bigger number, bigger blast.',greed:'More gems from every rock.',fren:'Tap to fill the Frenzy bar. When it is full, every hit is a crit for this long.',lucky:'Chance a rock drops 10× gems.',chain:'Chance a tap also zaps nearby rocks.',combo:'Tapping fast builds a combo. This is the biggest boost it can give.',shock:'Breaking a rock also damages the rocks around it.',orbit:'A laser from space hits the biggest rock every few seconds. Bigger number, bigger hit.',hole:'A black hole crushes nearby rocks every few seconds. Bigger number, bigger hit.'};
+const PDESC={ptap:'More damage per tap',start:'Start each run at a later stage, with the gems you skipped',auto:'Hits a random rock for you',timer:'More time to beat bosses',luck:'More comets and golden rocks',mega:'Some crits hit 3× harder',cargo:'Drones mine longer while the game is closed',yield:'More Star Cores from each Supernova',rush:'Nova Rush (×5 damage after a Supernova) lasts longer',qc:'Abilities recharge faster',power:'More damage. No max level'};
 function upDet(u,core){const L=core?planK(u).L:lv(u.id);if(core)return '';
  if((u.id==='pick'||u.id==='dpow')&&nextMs(L)<=umax(u))return 'Damage doubles at Lv '+nextMs(L);
  if(u.id==='drone'&&L>=umax(u)&&nextOC())return 'More drones at Supernova #'+nextOC();
@@ -467,7 +467,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.9',BUILD='119';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.9',BUILD='120';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -909,7 +909,7 @@ function refresh(){
  sT($('bd-nova'),gain>0?'!':'');
  sT($('bd-exp'),String(exReady()||''));
  sT($('bd-quest'),S.qd?String(S.qd.list.filter(q=>!q.claimed&&q.p>=q.n).length||''):'');
- if(tab==='up'&&pv){document.querySelectorAll('#buyn button').forEach(x=>sA(x,'aria-pressed',String(x.dataset.n)===String(S.opt.buy)?'true':'false'));let lk=0;UPS.forEach(u=>{const b0=$('u-'+u.id);if(u.un&&S.best<u.un){sH(b0,lk++>=2);b0.classList.add('locked');b0.classList.remove('ok');cdis(b0,true);sT($('ul-'+u.id),'Locked');sT($('ue-'+u.id),'Unlocks at stage '+u.un);sT($('uc-'+u.id),'—');sW($('ua-'+u.id),0);return}sH(b0,false);b0.classList.remove('locked');const L=lv(u.id),done=L>=umax(u),P=plan(u),c=P.c,b=$('u-'+u.id),ms=u.id==='pick'||u.id==='dpow';
+ if(tab==='up'&&pv){document.querySelectorAll('#buyn button').forEach(x=>sA(x,'aria-pressed',String(x.dataset.n)===String(S.opt.buy)?'true':'false'));UPS.forEach(u=>{const b0=$('u-'+u.id);if(u.un&&S.best<u.un){sH(b0,false);b0.classList.add('locked');b0.classList.remove('ok');cdis(b0,true);sT($('ul-'+u.id),'');sT($('ue-'+u.id),'Stage '+u.un);sT($('uc-'+u.id),'');sW($('ua-'+u.id),0);return}sH(b0,false);b0.classList.remove('locked');const L=lv(u.id),done=L>=umax(u),P=plan(u),c=P.c,b=$('u-'+u.id),ms=u.id==='pick'||u.id==='dpow';
   sT($('ul-'+u.id),done?'Max':'Lv '+L+(P.n>1?' → '+(L+P.n):''));sT($('ue-'+u.id),done?u.eff(L):`${u.eff(L)} → ${u.eff(L+P.n)}`);sT($('uc-'+u.id),done?'—':fmt(c));
   sW($('ua-'+u.id),done?100:Math.min(100,S.gems/c*100));cdis(b,done||S.gems<c);b.classList.toggle('ok',!done&&S.gems>=c)})}
  if(tab==='nova'&&pv){{const n=S.st.novas,e=$('nv-count');sH(e,!n);sT(e,`${fmt(n)} Supernova${n===1?"":"s"} done`)}sT($('nv-cores'),`${fmt(S.cores)} Star Core${S.cores===1?'':'s'}`);sT($('nv-bonus'),S.st.novas<1?`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}. Each Supernova you do adds +10% more.`:`Damage ${dmgB(novaML())} forever. Your cores give ${dmgB(Math.log10((1+.1*S.coresTotal)*(1+.1*pk('power'))))}, and each of your ${fmt(S.st.novas)} Supernova${S.st.novas===1?'':'s'} adds +10% on top.`);
@@ -1164,19 +1164,22 @@ function renderRace(){if(!wkOn()){$('race').innerHTML='';return}wkCheck();const 
  $('race').innerHTML=`<div class="race"><div class="rh">${icoH('flag','#5ff2d6')}<div><b>Weekly Rock Race</b><small>Best stage this week: <span class="hi">${S.wk.best||'none yet'}</span> · resets in <span class="cd" data-end="${end}"></span></small></div></div><div class="rtiers">${T.map((t,i)=>`<div class="rt${S.wk.got>i?' got':''}"><em>Stage ${t}</em><span>+${wkR(i)} cores</span></div>`).join('')}</div>${gc&&lbOk()?'<button class="restore" id="lbw">See this week\'s leaderboard</button>':''}</div>`;cdTick(true)}
 /* ---------- How to play (Settings) ---------- */
 const HTP=[
- ["rock","#ffb15a","Smash rocks","Tap a rock to crack it into chunks, then smash the chunks for gems. Fill the bar to clear the stage.",null,null],
- ["pick","#ffd84d","Upgrades","Spend gems in Upgrades to hit harder. Laser drones keep mining for you, even while you're away.",null,null],
- ["skull","#ff4f6a","Bosses","A boss shows up every 5 stages. Break it before the timer runs out. If it gets away, you drop back one stage.",null,null],
- ["storm","#c58bff","Abilities","Storm (stage 15) rains lightning on the rocks. Overcharge (stage 30) makes your drones fire 4× as fast. Nova Bomb (Supernova #7) hits every rock at once. Tap an ability's button to use it; it recharges over time.",()=>S.best>=15||S.st.novas>0,15],
- ["quest","#5ff2d6","Events","Thursday to Saturday there's a 3-day event. Score points to win gems, Star Cores and an exclusive pickaxe. Weekends bring Weekend Gem Rush (×2 gems) and Wednesdays bring Comet Night (3× the comets). See Quests and events.",()=>S.best>=4||S.st.novas>0,4],
- ["jackpot","#ffd84d","Jackpot rock","Now and then a glowing geode with a 7 drifts by. Tap it to spin the reels: Lucky 7s (×7 damage and gems for 10 seconds), a gem burst, Star Cores, or the rare mega jackpot.",()=>S.best>=12||S.st.novas>0,12],
- ["rocket","#7fd0ff","Expeditions","Send ships on trips from 15 minutes to 8 hours. They keep flying while the game is closed and bring back gems, relics and, after your first Supernova, Star Cores.",()=>expOn(),15],
- ["relic","#ff9af0","Relics","Relics come from expeditions and boost you for good, even after a Supernova. Duplicates level them up. Find all 4 in a set for a big set bonus.",()=>expOn(),15],
- ["core","#ffb43d","Supernova","Your first Supernova needs stage 100, and each one after needs 10 more stages, up to stage 500. You start over without your gems and upgrades, but you earn Star Cores. Every Star Core adds +10% damage forever, and every Supernova adds +10% more. Spend Star Cores on Star perks. Relics, pickaxes and trophies stay.",null,null]];
+ ["rock","#ffb15a","Smash rocks","Tap rocks to break them. The pieces drop gems. Break enough to clear the stage.",null,null],
+ ["pick","#ffd84d","Upgrades","Spend gems to hit harder. Drones mine for you, even when the game is closed.",null,null],
+ ["skull","#ff4f6a","Bosses","A boss shows up every 5 stages. Break it before time runs out, or you go back one stage.",null,null],
+ ["storm","#c58bff","Abilities","Special moves you tap to use. They recharge over time. Storm at stage 15, Overcharge at stage 30, Nova Bomb at Supernova #7.",()=>S.best>=15||S.st.novas>0,15],
+ ["quest","#5ff2d6","Events","Thursday to Saturday: a 3-day event with prizes. Weekends: double gems. Wednesdays: more comets.",()=>S.best>=4||S.st.novas>0,4],
+ ["jackpot","#ffd84d","Jackpot rock","A glowing rock with a 7 on it. Tap it to spin for a prize.",()=>S.best>=12||S.st.novas>0,12],
+ ["rocket","#7fd0ff","Expeditions","Send ships on trips. They bring back gems and relics, even when the game is closed.",()=>expOn(),15],
+ ["relic","#ff9af0","Relics","Items that boost you forever. Duplicates make them stronger. Collect a full set of 4 for a bonus.",()=>expOn(),15],
+ ["core","#ffb43d","Supernova","From stage 100 you can start over for Star Cores. Star Cores give more damage forever and buy Star perks. You keep relics, pickaxes and trophies.",null,null]];
 let htpK='';function renderHelp(){const el=$('htp');if(!el)return;const nv=S.st.novas>0,k=HTP.map(h=>h[4]&&!h[4]()?0:1).join('')+UPS.map(u=>u.un&&S.best<u.un?0:1).join('')+(nv?1:0);if(k===htpK&&el.childElementCount)return;htpK=k;
- el.innerHTML=HTP.map(h=>{const lk=!!(h[4]&&!h[4]());return `<div class="htp${lk?' lk':''}">${icoH(h[0],h[1])}<b>${h[2]}</b><small>${h[3]}</small>${lk?`<em>Unlocks at stage ${h[5]}</em>`:''}</div>`}).join('')
-  +'<div class="htph">Upgrades</div>'+UPS.map(u=>{const lk=!!(u.un&&S.best<u.un);return `<div class="htp${lk?' lk':''}">${icoH(u.id,u.c)}<b>${u.name}</b><small>${UDESC[u.id]}</small>${lk?`<em>Unlocks at stage ${u.un}</em>`:''}</div>`}).join('')
-  +'<div class="htph">Star perks</div>'+PERKS.map(u=>`<div class="htp${nv?'':' lk'}">${icoH(u.id,u.c)}<b>${u.name}</b><small>${PDESC[u.id]}</small>${nv?'':'<em>Unlocks after your first Supernova</em>'}</div>`).join('')}
+ const op=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k));
+ const row=(key,ic,c,name,desc,lk)=>`<details class="htp${lk?' lk':''}" data-k="${key}"${op.has(key)?' open':''}><summary>${icoH(ic,c)}<span class="hn"><b>${name}</b>${lk?`<em>${lk}</em>`:''}</span></summary><small>${desc}</small></details>`;
+ const grp=(key,t,rows)=>`<details class="hg" data-k="${key}"${op.has(key)?' open':''}><summary>${t}</summary><div class="hgw">${rows}</div></details>`;
+ el.innerHTML=grp('g-basic','Basics',HTP.map(h=>row('h-'+h[0]+h[2].length,h[0],h[1],h[2],h[3],h[4]&&!h[4]()?'Unlocks at stage '+h[5]:'')).join(''))
+  +grp('g-up','Upgrades',UPS.map(u=>row('u-'+u.id,u.id,u.c,u.name,UDESC[u.id],u.un&&S.best<u.un?'Unlocks at stage '+u.un:'')).join(''))
+  +grp('g-perk','Star perks',PERKS.map(u=>row('k-'+u.id,u.id,u.c,u.name,PDESC[u.id],nv?'':'Unlocks after your first Supernova')).join(''))}
 /* ---------- 3-day events (Thursday to Saturday), rotating weekly ---------- */
 const EVS=[
  {id:'gold',name:'Gold Rush',ic:'goldrock',c:'#ffd84d',txt:'Gold rocks are 3× as common. Every gold chunk you smash scores a point.',skin:'gilded'},
