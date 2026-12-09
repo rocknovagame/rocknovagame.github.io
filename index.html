@@ -11,7 +11,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>@font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:block}html.cg #p-shop>*:not(#freesec):not(#freebies):not(#vault):not(#cgnote){display:none!important}html.web #p-shop>*:not(#freesec):not(#freebies):not(#vault):not(#iapnote){display:none!important}html.cg #reset,html.cg #testtools,html.cg .tt-only,html.cg .share,html.and .ios-only,html:not(.and) .and-only{display:none!important}html.noiap #p-shop>*:not(#freesec):not(#freebies):not(#vault){display:none!important}</style>
 <style>
 /* VOICE occasion: loud, juicy arcade game
@@ -661,7 +661,7 @@ var L={en:['Loading','Tap to play'],es:['Cargando','Toca para jugar'],pt:['Carre
 var lc='en';try{lc=localStorage.getItem('rocknova-lang')||''}catch(e){}if(!L[lc]){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').slice(0,2).toLowerCase();lc=L[n]?n:'en'}
 document.getElementById('rnlword').textContent=L[lc][0];document.getElementById('rnlgo').textContent=L[lc][1];
 var shown=4;function set(p){p=Math.max(cur,Math.min(100,p));cur=p}
-var creep=setInterval(function(){if(cur<88&&!done)cur+=(88-cur)*.04;shown=Math.min(cur,shown+6.5);if(bar)bar.style.width=shown+'%';if(done&&shown>=100&&!ready&&!wt){wt=1;setTimeout(function(){ready=true;el.classList.add('rl-ready');document.getElementById('rnlgo').hidden=false;if(window.RN_CG)setTimeout(leave,200)},Math.max(350,1800-(Date.now()-t0)))}},90);
+var creep=setInterval(function(){if(cur<88&&!done)cur+=(88-cur)*.06;shown=Math.min(cur,shown+(done?16:6.5));if(bar)bar.style.width=shown+'%';if(done&&shown>=100&&!ready&&!wt){wt=1;setTimeout(function(){ready=true;el.classList.add('rl-ready');document.getElementById('rnlgo').hidden=false;if(window.RN_CG)setTimeout(leave,200)},Math.max(120,700-(Date.now()-t0)))}},60);
 function leave(){if(!ready||gone)return;gone=true;clearInterval(creep);el.classList.add('rl-out');try{onPlay&&onPlay()}catch(e){}setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},600)}
 el.addEventListener('pointerdown',function(e){if(ready){e.preventDefault();leave()}});
 window.RNL={step:set,ver:function(v){var e=document.getElementById('rnlv');if(e)e.textContent=v},id:function(t){var e=document.getElementById('rnlid');if(e)e.textContent=t},onPlay:function(f){onPlay=f},
@@ -803,6 +803,8 @@ setTimeout(function(){window.RNL.done()},15000);})();</script>
       <textarea id="savecode" hidden placeholder="Paste a save code here, then tap Restore again" aria-label="Save code"></textarea>
       <div class="sec">Promo code</div>
       <div class="mini promo"><input id="pcode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Enter a code" aria-label="Promo code"><button id="pcgo">Redeem</button></div>
+      <div id="adpsec" hidden><div class="sec">Ad privacy</div>
+      <div class="mini"><button id="adpb">Change my ad choice</button></div></div>
       <div id="testtools" hidden><div class="sec">Cheat menu (preview only) · build <span id="ttbld"></span></div>
       <div class="ttcard"><div class="tthead">Stage <b id="tt-stg">1</b><small id="tt-stb"></small></div>
       <div class="ttctl"><button data-tt="st-10">−10</button><button data-tt="st-1">−1</button><input id="tt-stin" type="number" inputmode="numeric" min="1" aria-label="Stage number"><button data-tt="st+1">+1</button><button data-tt="st+10">+10</button></div>
