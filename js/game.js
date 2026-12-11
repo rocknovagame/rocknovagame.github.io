@@ -467,7 +467,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.11',BUILD='125';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.11',BUILD='126';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -1099,7 +1099,8 @@ function adAsk(force){if(!adsNat())return Promise.resolve();if(!force&&(!adEU()|
   try{const P=LP.on()&&LP.P();if(P&&P.setConsent)P.setConsent({consent:S.opt.adc===1}).catch(()=>{})}catch(e){}if(force)toast('Ad choice saved')},()=>{adAskP=null});return adAskP}
 /* When no video is available the player gets a smaller bonus instead, at most FB_MAX times a day and only while online.
    Not capped on CrazyGames: during Basic Launch their ads are switched off (adError 'adsDisabled') and their rules say a video button must never do nothing. */
-const FB_MAX=5,fbOk=()=>{const k=dayKey();if(S.ad.fbd!==k){S.ad.fbd=k;S.ad.fbn=0}return CG||(navigator.onLine!==false&&(S.ad.fbn||0)<FB_MAX)};
+/* No cap where no ad network can fill yet: CrazyGames Basic Launch (ads off) and Android (AdMob rejected, no LevelPlay on Android yet), or the video buttons would go dead after 5 taps (build 126). */
+const FB_MAX=5,fbOk=()=>{const k=dayKey();if(S.ad.fbd!==k){S.ad.fbd=k;S.ad.fbn=0}return CG||AND||(navigator.onLine!==false&&(S.ad.fbn||0)<FB_MAX)};
 async function watchAd(full,half,sec){if(passOn()){full();A('trophy');buzz(20);return true}if(adBusy)return false;await adAsk();if(adBusy)return false;busyOn('Loading video...');TK.hit('ad_tap');let r;try{r=await ADS.show(sec)}finally{busyOff()}TK.hit(r==='ok'?'ad_ok':r==='none'?'ad_none':'ad_skip');if(r==='ok'){full();A('trophy');buzz(20);return true}
  if(r==='none'){if(half&&fbOk()){S.ad.fbn=(S.ad.fbn||0)+1;half();toastNow('No video right now, so here is a smaller bonus');save();return true}toastNow('No video right now. Try again soon.');return !half}
  if(r==='skip')toastNow('Watch to the end to get the reward');return false}
