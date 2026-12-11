@@ -467,7 +467,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.11',BUILD='126';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.11',BUILD='127';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -1052,11 +1052,12 @@ const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12">
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
 const ADLOG=[];function adl(m){const d=new Date();ADLOG.push(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);while(ADLOG.length>24)ADLOG.shift();const e=$('adlog');if(e&&TF){e.hidden=false;e.textContent='Ad debug (TestFlight only, tap for the LevelPlay test suite)\n'+(LP.id?'Ad ID: '+LP.id+'\n':'')+ADLOG.join('\n');if(!e.onclick)e.onclick=()=>LP.suite()}}
 const emsg=e=>{try{const v=e&&(e.message||e.errorMessage||e.code);return String(v||e).slice(0,140)}catch(x){return '?'}};
-/* Unity LevelPlay (iOS): tried first; AdMob second; then the usual half reward */
-const LP_KEY='2a4e89ea5',LP_UNIT='0cjbd86uks7fjf7d';
+/* Unity LevelPlay (iOS and, from build 127, Android): tried first; AdMob second; then the usual half reward.
+   iOS app 2a4e89ea5 / ad unit Rewarded_iOS; Android app 2a747d815 / ad unit Rewarded_Android (networks: ironSource Ads + Unity Ads, Android game 800525008) */
+const LP_KEY=AND?'2a747d815':'2a4e89ea5',LP_UNIT=AND?'y7wzoaepp5b3ybbl':'0cjbd86uks7fjf7d';
 const LP={sp:null,
  P(){return NP().RNLevelPlay},
- on(){return !AND&&!!this.P()},
+ on(){return !!this.P()&&!!LP_KEY&&!!LP_UNIT},
  start(){if(!this.on())return Promise.resolve(false);this.getId();if(!this.sp)this.sp=this.P().start(Object.assign({appKey:LP_KEY,adUnitId:LP_UNIT,testSuite:!!TF},S.opt.adc?{consent:S.opt.adc===1}:{})).then(r=>{if(r&&r.ok){adl('LevelPlay init ok');return true}adl('LevelPlay init error: '+emsg(r&&r.error));this.sp=null;return false},e=>{adl('LevelPlay init error: '+emsg(e));this.sp=null;return false});return this.sp},
  async play(){const tmo=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(()=>r(null),ms))]);if(!await tmo(this.start(),10000))return 'none';
   const l=await tmo(this.P().load(),8000);adl('LevelPlay: '+(l&&l.ready?'loaded':'no video'+(l&&l.error?' ('+emsg(l.error)+')':l?'':' (timeout)')));if(!(l&&l.ready))return 'none';
@@ -1099,8 +1100,8 @@ function adAsk(force){if(!adsNat())return Promise.resolve();if(!force&&(!adEU()|
   try{const P=LP.on()&&LP.P();if(P&&P.setConsent)P.setConsent({consent:S.opt.adc===1}).catch(()=>{})}catch(e){}if(force)toast('Ad choice saved')},()=>{adAskP=null});return adAskP}
 /* When no video is available the player gets a smaller bonus instead, at most FB_MAX times a day and only while online.
    Not capped on CrazyGames: during Basic Launch their ads are switched off (adError 'adsDisabled') and their rules say a video button must never do nothing. */
-/* No cap where no ad network can fill yet: CrazyGames Basic Launch (ads off) and Android (AdMob rejected, no LevelPlay on Android yet), or the video buttons would go dead after 5 taps (build 126). */
-const FB_MAX=5,fbOk=()=>{const k=dayKey();if(S.ad.fbd!==k){S.ad.fbd=k;S.ad.fbn=0}return CG||AND||(navigator.onLine!==false&&(S.ad.fbn||0)<FB_MAX)};
+/* No cap where no ad network can fill: CrazyGames Basic Launch (ads off) and an Android app without the LevelPlay plugin (builds before 127), or the video buttons would go dead after 5 taps. */
+const FB_MAX=5,fbOk=()=>{const k=dayKey();if(S.ad.fbd!==k){S.ad.fbd=k;S.ad.fbn=0}return CG||(AND&&!LP.on())||(navigator.onLine!==false&&(S.ad.fbn||0)<FB_MAX)};
 async function watchAd(full,half,sec){if(passOn()){full();A('trophy');buzz(20);return true}if(adBusy)return false;await adAsk();if(adBusy)return false;busyOn('Loading video...');TK.hit('ad_tap');let r;try{r=await ADS.show(sec)}finally{busyOff()}TK.hit(r==='ok'?'ad_ok':r==='none'?'ad_none':'ad_skip');if(r==='ok'){full();A('trophy');buzz(20);return true}
  if(r==='none'){if(half&&fbOk()){S.ad.fbn=(S.ad.fbn||0)+1;half();toastNow('No video right now, so here is a smaller bonus');save();return true}toastNow('No video right now. Try again soon.');return !half}
  if(r==='skip')toastNow('Watch to the end to get the reward');return false}
