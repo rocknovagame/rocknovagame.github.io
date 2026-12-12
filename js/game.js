@@ -467,7 +467,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.11',BUILD='127';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.12',BUILD='128';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
@@ -1047,12 +1047,16 @@ const IAP={objs:{},prices:{},ready:false,busy:false,
  async restore(){if(!this.avail()){toast(testMode()?'Test mode: your test purchases are saved on this device':'The store is not set up yet');return}try{const r=await this.P().restorePurchases();const wp=passOn(),n=this.apply(r&&r.customerInfo,true);toast(n||(!wp&&passOn())?'Purchases restored!':'Nothing new to restore')}catch(e){toast('Could not restore right now. Try again soon.')}}
 };
 /* ---------- rewarded videos (opt-in only, never forced) ---------- */
+const ADMOB_OFF=true;
 const ADMOB_REWARDED=AND?'ca-app-pub-3651966969093544/4716389915':'ca-app-pub-3651966969093544/5214271298';
 const AD_GSTEP=600e3,AD_GCAP=4*3600e3,PLAY='<svg class="pl" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5Z" fill="currentColor"/></svg>';
 let shopN=0,adBusy=false,adSimR=null,adSimI=0,bossAdUsed=false,ttNoFill=false,nsAdG=0,nsMb=1,adHudK='',adBossK='',shopDotK='';
 const ADLOG=[];function adl(m){const d=new Date();ADLOG.push(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);while(ADLOG.length>24)ADLOG.shift();const e=$('adlog');if(e&&TF){e.hidden=false;e.textContent='Ad debug (TestFlight only, tap for the LevelPlay test suite)\n'+(LP.id?'Ad ID: '+LP.id+'\n':'')+ADLOG.join('\n');if(!e.onclick)e.onclick=()=>LP.suite()}}
 const emsg=e=>{try{const v=e&&(e.message||e.errorMessage||e.code);return String(v||e).slice(0,140)}catch(x){return '?'}};
-/* Unity LevelPlay (iOS and, from build 127, Android): tried first; AdMob second; then the usual half reward.
+/* Unity LevelPlay (iOS and, from build 127, Android) serves every reward video; with no video the player gets the usual half reward.
+   AdMob is off from build 128 (ADMOB_OFF): the AdMob account was rejected (Dec 7), so it could never fill and only made players wait.
+   The AdMob plugin stays in the apps for one job only: the iPhone tracking prompt (ADS.att). If Google ever approves the account,
+   add AdMob inside LevelPlay as a bidding network instead of turning this back on.
    iOS app 2a4e89ea5 / ad unit Rewarded_iOS; Android app 2a747d815 / ad unit Rewarded_Android (networks: ironSource Ads + Unity Ads, Android game 800525008) */
 const LP_KEY=AND?'2a747d815':'2a4e89ea5',LP_UNIT=AND?'y7wzoaepp5b3ybbl':'0cjbd86uks7fjf7d';
 const LP={sp:null,
@@ -1066,7 +1070,7 @@ const LP={sp:null,
 };
 const ADS={prep:null,inited:false,attAsked:false,failAt:0,
  P(){return NP().AdMob},
- native(){return !!this.P()&&ADMOB_REWARDED.indexOf('REPLACE')<0},
+ native(){return !ADMOB_OFF&&!!this.P()&&ADMOB_REWARDED.indexOf('REPLACE')<0},
  on(){return this.native()||LP.on()||testMode()},
  cgShow(){adBusy=true;A('setMuted',true);return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;adBusy=false;let cm=false;try{const q=CGS();cm=!!(q&&q.game.settings&&q.game.settings.muteAudio)}catch(e){}A('setMuted',!!S.opt.muted||cm);last=performance.now();res(v)};try{const sdk=CGS();if(!sdk){fin('none');return}sdk.ad.requestAd('rewarded',{adStarted:()=>{},adFinished:()=>fin('ok'),adError:()=>fin('none')})}catch(e){fin('none')}setTimeout(()=>fin('none'),90000)})},
  async init(){if(!this.native()||this.inited)return;this.inited=true;const P=this.P();try{await P.initialize({maxAdContentRating:'General'});try{const c=await P.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await P.showConsentForm()}catch(e){}this.load();adl('AdMob init ok')}catch(e){adl('AdMob init error: '+emsg(e))}},
