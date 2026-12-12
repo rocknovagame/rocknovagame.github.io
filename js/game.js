@@ -314,9 +314,10 @@ let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 /* ---------- canvas & background ---------- */
 const cv=$('cv'),cx=cv.getContext('2d',{alpha:false}),stage=$('stage');
 let W=360,H=400,dpr=1,bgc=null,neb2=null,bgm=null,bgmK=-1,bgmS=null,bgmN=null,vig=null,fedge=null,twk=[],dust=[],far=[],shoot=null,shootNext=4;
+function bgFx(cv,f){try{const o=mkc(cv.width,cv.height),x=o.getContext('2d');if(!('filter' in x))return cv;x.filter=f;x.drawImage(cv,0,0);return o}catch(e){return cv}}
 function buildBg(z){let neb2,bgc,far;const Z=ZB[z];seed=7919+z*104729;const c=mkc(W*dpr,H*dpr),g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const M=Math.max(W,H),m=Math.min(W,H);
- const lg=g.createLinearGradient(0,0,0,H);if(LOOK==='vivid'){lg.addColorStop(0,mixC(Z.neb[2],'#08000c',.8));lg.addColorStop(.5,mixC(Z.neb[0],'#08000c',.68));lg.addColorStop(1,mixC(Z.neb[1],'#08000c',.86))}else if(LOOK==='sunset'){lg.addColorStop(0,mixC(Z.neb[2],'#1a0030',.58));lg.addColorStop(.5,mixC(Z.neb[0],'#1a0030',.42));lg.addColorStop(1,mixC(Z.neb[1],'#1a0030',.6))}else{lg.addColorStop(0,Z.top);lg.addColorStop(1,Z.bot)}g.fillStyle=lg;g.fillRect(0,0,W,H);
- const NA=LOOK==='vivid'?2.6:LOOK==='sunset'?2.2:1;
+ const lg=g.createLinearGradient(0,0,0,H);if(LOOK==='vivid'){lg.addColorStop(0,mixC(Z.neb[2],'#12002a',.6));lg.addColorStop(.5,mixC(Z.neb[0],'#12002a',.46));lg.addColorStop(1,mixC(Z.neb[1],'#12002a',.68))}else if(LOOK==='sunset'){lg.addColorStop(0,mixC(Z.neb[2],'#1a0030',.58));lg.addColorStop(.5,mixC(Z.neb[0],'#1a0030',.42));lg.addColorStop(1,mixC(Z.neb[1],'#1a0030',.6))}else{lg.addColorStop(0,Z.top);lg.addColorStop(1,Z.bot)}g.fillStyle=lg;g.fillRect(0,0,W,H);
+ const NA=LOOK==='vivid'?3.4:LOOK==='sunset'?2.2:1;
  g.globalCompositeOperation=LOOK==='classic'?'lighter':'source-over';
  Z.neb.forEach(col=>{const x0=W*(.1+rnd()*.8),y0=H*(.1+rnd()*.8),sp=glow(col);for(let j=0;j<50;j++){const a=rnd()*6.283,d=Math.pow(rnd(),1.5)*M*.5,r=M*(.05+rnd()*.2);g.globalAlpha=Math.min(.5,(.03+rnd()*.07)*NA);g.drawImage(sp,x0+Math.cos(a)*d*1.4-r,y0+Math.sin(a)*d*.7-r,r*2,r*2)}});
  g.globalCompositeOperation='source-over';
@@ -333,7 +334,8 @@ function buildBg(z){let neb2,bgc,far;const Z=ZB[z];seed=7919+z*104729;const c=mk
  g.globalAlpha=.7;const sh=g.createRadialGradient(px-pr*.6,py-pr*.6,pr*.9,px-pr*.3,py-pr*.3,pr*2);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.35,'rgba(0,0,0,.85)');g.fillStyle=sh;g.fillRect(px-pr,py-pr,pr*2,pr*2);g.restore();g.globalAlpha=1;
  if(Z.ring)ring(0);
  neb2=mkc(W,H);const n2=neb2.getContext('2d');n2.globalCompositeOperation=LOOK==='classic'?'lighter':'source-over';for(let j=0;j<24;j++){const col=Z.neb[j%3],x=rnd()*W,y=rnd()*H,r=M*(.08+rnd()*.16);n2.globalAlpha=(.035+rnd()*.05)*NA;for(const ox of[-W,0,W])n2.drawImage(glow(col),x+ox-r,y-r*.6,r*2,r*1.2)}
- bgc=c;
+ /* Neon Pop (build 129): the vivid look gets an extra colour boost baked into the cached background once (not per frame) */
+ bgc=LOOK==='vivid'?bgFx(c,'saturate(1.45) contrast(1.1)'):c;if(LOOK==='vivid')neb2=bgFx(neb2,'saturate(1.45)');
  far=Array.from({length:5},(_,k)=>{const p=[];for(let i=0;i<9;i++)p.push(.75+rnd()*.3);const nc=Z.neb[(k+1)%3];return{x:rnd()*W,y:H*(.15+rnd()*.75),r:m*(.025+rnd()*.05),rot:rnd()*6,vr:(rnd()-.5)*.3,v:4+rnd()*8,p,c1:mixC(nc,'#ffffff',.28),c2:mixC(nc,'#120a1e',.5),rim:'#ffffff'}});return{bgc,neb2,far}}
 /* backgrounds are painted ahead of time and kept for the current and next zone, so a zone change never stalls */
 const BGC=new Map(),bgKey=z=>z+'|'+W+'x'+H+'@'+dpr+LOOK;
@@ -344,9 +346,9 @@ let dprCap=2,layoutDirty=true,stageR=null,tabsH=0,pwLow=false,pwHeat=0,ecoD=fals
 let LOOK='vivid';try{LOOK=localStorage.getItem('rn-look')||'vivid'}catch(e){}
 const mixC=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const satA=(c,k,l)=>{const m=(c[0]+c[1]+c[2])/3;return c.map(v=>Math.max(0,Math.min(255,Math.round((m+(v-m)*k)*l))))};
-const BOOST={};function tyL(t){if(LOOK==='classic')return t;const k=LOOK+t.n;if(BOOST[k])return BOOST[k];const S=LOOK==='sunset'?1.75:1.55,L=LOOK==='sunset'?1.12:1.08;return BOOST[k]=Object.assign({},t,{base:satA(t.base,S,L),rim:satA(t.rim,1.3,1.1)})}
+const BOOST={};function tyL(t){if(LOOK==='classic')return t;const k=LOOK+t.n;if(BOOST[k])return BOOST[k];const V=LOOK==='vivid',S=LOOK==='sunset'?1.75:V?2.25:1.55,L=LOOK==='sunset'?1.12:V?1.15:1.08;return BOOST[k]=Object.assign({},t,{base:satA(t.base,S,L),rim:satA(t.rim,V?1.7:1.3,V?1.22:1.1)})}
 function size(){layoutDirty=true;const b=stage.getBoundingClientRect();dpr=Math.min(ecoD?Math.min(dprCap,1.25):dprCap,window.devicePixelRatio||1);W=Math.max(200,b.width);H=Math.max(200,b.height);cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
- vig=null;{const ve=$('vigl');if(ve)ve.style.background='radial-gradient(circle '+(Math.max(W,H)*.75)+'px at 50% 50%,rgba(0,0,0,0) '+(Math.min(W,H)*.35)+'px,rgba(0,0,0,'+(LOOK==='classic'?.6:LOOK==='vivid'?.32:.22)+') '+(Math.max(W,H)*.75)+'px)'}let g,rg;
+ vig=null;{const ve=$('vigl');if(ve)ve.style.background='radial-gradient(circle '+(Math.max(W,H)*.75)+'px at 50% 50%,rgba(0,0,0,0) '+(Math.min(W,H)*.35)+'px,rgba(0,0,0,'+(LOOK==='classic'?.6:LOOK==='vivid'?.18:.22)+') '+(Math.max(W,H)*.75)+'px)'}let g,rg;
  fedge=mkc(W,H);g=fedge.getContext('2d');rg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);rg.addColorStop(0,'rgba(255,79,154,0)');rg.addColorStop(1,'rgba(255,79,154,.55)');g.fillStyle=rg;g.fillRect(0,0,W,H);
  twk=Array.from({length:24},()=>({x:Math.random()*W,y:Math.random()*H,p:Math.random()*6,s:5+Math.random()*9}));
  dust=Array.from({length:46},()=>({x:Math.random()*W,y:Math.random()*H,z:.25+Math.random()*.75}));
@@ -467,7 +469,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.12',BUILD='128';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.12',BUILD='129';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
