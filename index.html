@@ -572,13 +572,13 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-#rnload{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0b0718;color:#fff;font-family:'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;transition:opacity .5s ease;contain:strict}
+#rnload{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#12002a;color:#fff;font-family:'Lilita One','Arial Rounded MT Bold','Avenir Next',sans-serif;transition:opacity .5s ease;contain:strict}
 #rnload.rl-out{opacity:0;pointer-events:none}
-#rnload .rl-sky{position:absolute;inset:-10%;background:radial-gradient(120% 70% at 50% 0%,#3a0f4a 0%,#1a0b2e 45%,#07060f 100%)}
-#rnload .rl-neb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.75;will-change:transform}
-#rnload .rl-n1{width:120vw;height:70vh;left:-40vw;top:8vh;background:radial-gradient(closest-side,#ff3d9a,rgba(255,61,154,0));animation:rnd1 18s ease-in-out infinite alternate}
-#rnload .rl-n2{width:110vw;height:60vh;right:-45vw;top:38vh;background:radial-gradient(closest-side,#5b3dff,rgba(91,61,255,0));animation:rnd2 22s ease-in-out infinite alternate}
-#rnload .rl-n3{width:90vw;height:50vh;left:5vw;bottom:-18vh;background:radial-gradient(closest-side,#ff8a2a,rgba(255,138,42,0));opacity:.45;animation:rnd1 26s ease-in-out infinite alternate-reverse}
+#rnload .rl-sky{position:absolute;inset:-10%;background:radial-gradient(120% 75% at 50% 0%,#8a22c8 0%,#4a1496 34%,#1c0752 70%,#0c0228 100%)}
+#rnload .rl-neb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.9;will-change:transform}
+#rnload .rl-n1{width:120vw;height:70vh;left:-40vw;top:8vh;background:radial-gradient(closest-side,#ff2fb0,rgba(255,47,176,0));animation:rnd1 18s ease-in-out infinite alternate}
+#rnload .rl-n2{width:110vw;height:60vh;right:-45vw;top:38vh;background:radial-gradient(closest-side,#22c8ff,rgba(34,200,255,0));animation:rnd2 22s ease-in-out infinite alternate}
+#rnload .rl-n3{width:90vw;height:50vh;left:5vw;bottom:-18vh;background:radial-gradient(closest-side,#ff8a2a,rgba(255,138,42,0));opacity:.6;animation:rnd1 26s ease-in-out infinite alternate-reverse}
 @keyframes rnd1{to{transform:translate(18vw,4vh) scale(1.15)}}
 @keyframes rnd2{to{transform:translate(-20vw,-6vh) scale(1.1)}}
 #rnload .rl-st{position:absolute;inset:0;background-repeat:repeat;will-change:opacity}
@@ -609,9 +609,9 @@ button{font:inherit;color:inherit}
 @keyframes rnpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes rnbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 #rnload .rl-stage{position:absolute;left:50%;top:56%;width:min(82vw,420px);aspect-ratio:720/693;transform:translate(-50%,-50%)}
-#rnload .rl-halo{position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,216,77,.55),rgba(255,61,154,.25) 55%,rgba(255,61,154,0));animation:rnhalo 1.6s ease-in-out infinite alternate;will-change:transform,opacity}
+#rnload .rl-halo{position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,216,77,.7),rgba(255,47,176,.35) 55%,rgba(255,47,176,0));animation:rnhalo 1.6s ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes rnhalo{from{transform:scale(.9);opacity:.6}to{transform:scale(1.06);opacity:1}}
-#rnload .rl-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.10) 0 6deg,rgba(255,240,200,0) 6deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 72%);mask:radial-gradient(closest-side,#000 30%,transparent 72%);animation:rnspin 30s linear infinite}
+#rnload .rl-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.15) 0 6deg,rgba(255,240,200,0) 6deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 72%);mask:radial-gradient(closest-side,#000 30%,transparent 72%);animation:rnspin 30s linear infinite}
 @keyframes rnspin{to{transform:rotate(360deg)}}
 #rnload .rl-rkw{position:absolute;inset:0;animation:rnwob 5s ease-in-out infinite;will-change:transform}
 @keyframes rnwob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-8px)}}
@@ -632,7 +632,7 @@ button{font:inherit;color:inherit}
 #rnload .rl-lt span{display:inline-block;animation:rndot 1.2s ease-in-out infinite}
 #rnload .rl-lt span:nth-child(2){animation-delay:.15s}#rnload .rl-lt span:nth-child(3){animation-delay:.3s}
 @keyframes rndot{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
-#rnload .rl-bar{width:min(78vw,380px);height:22px;border:3px solid #05060c;border-radius:14px;background:rgba(12,6,24,.75);box-shadow:0 4px 0 #05060c,inset 0 2px 0 rgba(255,255,255,.08);overflow:hidden;position:relative}
+#rnload .rl-bar{width:min(78vw,380px);height:22px;border:3px solid #05060c;border-radius:14px;background:rgba(16,6,40,.8);box-shadow:0 4px 0 #05060c,0 0 22px rgba(95,242,255,.5),inset 0 2px 0 rgba(255,255,255,.08);overflow:hidden;position:relative}
 #rnload .rl-bar i{position:absolute;left:0;top:0;bottom:0;width:4%;border-radius:10px;background:linear-gradient(#fff3b0,#ffd84d 45%,#ff6a3a 80%,#ff3d9a);transition:width .09s linear;overflow:hidden}
 #rnload .rl-bar i::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-100%);animation:rnshine 1.4s ease-in-out infinite}
 @keyframes rnshine{to{transform:translateX(100%)}}

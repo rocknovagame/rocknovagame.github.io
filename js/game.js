@@ -314,7 +314,7 @@ let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 /* ---------- canvas & background ---------- */
 const cv=$('cv'),cx=cv.getContext('2d',{alpha:false}),stage=$('stage');
 let W=360,H=400,dpr=1,bgc=null,neb2=null,bgm=null,bgmK=-1,bgmS=null,bgmN=null,vig=null,fedge=null,twk=[],dust=[],far=[],shoot=null,shootNext=4;
-function bgFx(cv,f){try{const o=mkc(cv.width,cv.height),x=o.getContext('2d');if(!('filter' in x))return cv;x.filter=f;x.drawImage(cv,0,0);return o}catch(e){return cv}}
+/* Neon Pop boost baked into a cached layer: saturate s then contrast k. Safari (iPhone/iPad) has canvas filters off, so it gets the same math done on the pixels (build 130) */let FXOK=null;function fxOK(){if(FXOK!==null)return FXOK;try{const c=mkc(2,2),x=c.getContext('2d');x.filter='grayscale(1)';x.fillStyle='#ff0000';x.fillRect(0,0,2,2);const d=x.getImageData(0,0,1,1).data;FXOK=x.filter==='grayscale(1)'&&Math.abs(d[0]-d[1])<40}catch(e){FXOK=false}return FXOK}function bgFx(cv,s,k){try{const o=mkc(cv.width,cv.height),x=o.getContext('2d');if(!window.__noFx&&fxOK()){x.filter='saturate('+s+')'+(k!==1?' contrast('+k+')':'');x.drawImage(cv,0,0);return o}x.drawImage(cv,0,0);const im=x.getImageData(0,0,o.width,o.height),d=im.data,a=.213,b=.715,c=.072,off=127.5*(1-k),m0=(a+(1-a)*s)*k,m1=(b-b*s)*k,m2=(c-c*s)*k,m3=(a-a*s)*k,m4=(b+(1-b)*s)*k,m5=(c-c*s)*k,m6=(a-a*s)*k,m7=(b-b*s)*k,m8=(c+(1-c)*s)*k;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i],g=d[i+1],bl=d[i+2];d[i]=m0*r+m1*g+m2*bl+off;d[i+1]=m3*r+m4*g+m5*bl+off;d[i+2]=m6*r+m7*g+m8*bl+off}x.putImageData(im,0,0);return o}catch(e){return cv}}
 function buildBg(z){let neb2,bgc,far;const Z=ZB[z];seed=7919+z*104729;const c=mkc(W*dpr,H*dpr),g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const M=Math.max(W,H),m=Math.min(W,H);
  const lg=g.createLinearGradient(0,0,0,H);if(LOOK==='vivid'){lg.addColorStop(0,mixC(Z.neb[2],'#12002a',.6));lg.addColorStop(.5,mixC(Z.neb[0],'#12002a',.46));lg.addColorStop(1,mixC(Z.neb[1],'#12002a',.68))}else if(LOOK==='sunset'){lg.addColorStop(0,mixC(Z.neb[2],'#1a0030',.58));lg.addColorStop(.5,mixC(Z.neb[0],'#1a0030',.42));lg.addColorStop(1,mixC(Z.neb[1],'#1a0030',.6))}else{lg.addColorStop(0,Z.top);lg.addColorStop(1,Z.bot)}g.fillStyle=lg;g.fillRect(0,0,W,H);
  const NA=LOOK==='vivid'?3.4:LOOK==='sunset'?2.2:1;
@@ -335,7 +335,7 @@ function buildBg(z){let neb2,bgc,far;const Z=ZB[z];seed=7919+z*104729;const c=mk
  if(Z.ring)ring(0);
  neb2=mkc(W,H);const n2=neb2.getContext('2d');n2.globalCompositeOperation=LOOK==='classic'?'lighter':'source-over';for(let j=0;j<24;j++){const col=Z.neb[j%3],x=rnd()*W,y=rnd()*H,r=M*(.08+rnd()*.16);n2.globalAlpha=(.035+rnd()*.05)*NA;for(const ox of[-W,0,W])n2.drawImage(glow(col),x+ox-r,y-r*.6,r*2,r*1.2)}
  /* Neon Pop (build 129): the vivid look gets an extra colour boost baked into the cached background once (not per frame) */
- bgc=LOOK==='vivid'?bgFx(c,'saturate(1.45) contrast(1.1)'):c;if(LOOK==='vivid')neb2=bgFx(neb2,'saturate(1.45)');
+ bgc=LOOK==='vivid'?bgFx(c,1.45,1.1):c;if(LOOK==='vivid')neb2=bgFx(neb2,1.45,1);
  far=Array.from({length:5},(_,k)=>{const p=[];for(let i=0;i<9;i++)p.push(.75+rnd()*.3);const nc=Z.neb[(k+1)%3];return{x:rnd()*W,y:H*(.15+rnd()*.75),r:m*(.025+rnd()*.05),rot:rnd()*6,vr:(rnd()-.5)*.3,v:4+rnd()*8,p,c1:mixC(nc,'#ffffff',.28),c2:mixC(nc,'#120a1e',.5),rim:'#ffffff'}});return{bgc,neb2,far}}
 /* backgrounds are painted ahead of time and kept for the current and next zone, so a zone change never stalls */
 const BGC=new Map(),bgKey=z=>z+'|'+W+'x'+H+'@'+dpr+LOOK;
@@ -469,7 +469,7 @@ const reanim=(el,c)=>{el.classList.remove(c);requestAnimationFrame(()=>requestAn
 let bnQ=[],bnBusy=false,warnUntil=0;
 function banner(t){if(bnQ[bnQ.length-1]===t)return;bnQ.push(t);if(bnQ.length>2)bnQ.splice(0,bnQ.length-2);if(!bnBusy)bnNext()}
 function bnNext(){const w=warnUntil-performance.now();if(w>0){bnBusy=true;setTimeout(bnNext,w);return}const t=bnQ.shift();if(t==null){bnBusy=false;return}bnBusy=true;const b=$('banner');b.textContent=t;reanim(b,'on');setTimeout(bnNext,850)}
-const APPV='1.0.12',BUILD='129';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
+const APPV='1.0.13',BUILD='130';const tq=[];let tBusy=false,tT=0,ttNow=false;function toast(m){if(ttNow){tBusy=true;showToast(m);return}if(tq[tq.length-1]!==m)tq.push(m);if(!tBusy)nextToast()}
 function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>{t.classList.remove('on');tT=setTimeout(nextToast,350)},2600)}
 function toastNow(m){clearTimeout(tT);tBusy=true;showToast(m)}
 let busyT=0;function busyOn(m){const b=$('busy');if(!b)return;b.textContent=m;b.hidden=false;clearTimeout(busyT);busyT=setTimeout(busyOff,20000)}
